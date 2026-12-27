@@ -1,0 +1,17 @@
+const pronto = p => p.ev(() => { const D = DEBUG; D.Historia.pular(); D.adv(1); D.Treino.concluir('espada_madeira'); D.adv(6); D.P.pos.set(D.AMORA.x + 5, 0, 12); D.Zone.snap(); document.getElementById('panel').classList.add('min'); D.adv(1); });
+{ const p = await open(); await pronto(p);
+  const q = await p.ev(() => { const D = DEBUG, M = D.Missoes, h = () => document.getElementById('jornal').hidden, o = []; D.adv(.5); const na = () => M.tela().includes('pacto_elemental'); o.push(na()); M.rastrear('pacto_elemental'); D.adv(.1); o.push(na()); M.rastrear('pacto_elemental'); D.adv(.1); o.push(na()); return o; }); ok('Pacto: tirar e pôr na tela funciona', q.join() === 'true,false,true', q);
+  // ---- Alt + número antes do Pacto
+  const tec = (c, alt = true) => p.ev(([c, alt]) => { const D = DEBUG; dispatchEvent(new KeyboardEvent('keydown', { code: c, altKey: alt, bubbles: true, cancelable: true })); dispatchEvent(new KeyboardEvent('keyup', { code: c, altKey: alt, bubbles: true })); D.adv(.7); return D.P.weapon; }, [c, alt]);
+  const s0 = await p.ev(() => { const D = DEBUG; return { pacto: D.P.essence, tem: D.AtalhosArma.tem(), n: Object.keys(D.CONFIG_WEAPONS).length, lab: D.LS?.lab }; }); console.log(JSON.stringify(s0));
+  let w = []; for (const c of ['Digit1', 'Digit2', 'Digit3', 'Digit0', 'Minus', 'Equal']) w.push(await tec(c)); ok('só com a arma que tem, nada é liberado', w.every(x => x === 'espada_madeira'), w);
+  const dar = await p.ev(() => { const D = DEBUG, L = Object.keys(D.CONFIG_WEAPONS).filter(k => k !== 'katana' && k !== 'foice'); L.forEach(k => D.Posse.dar('armas', k)); return { tem: D.AtalhosArma.tem() }; }); console.log(JSON.stringify(dar));
+  const T = dar.tem; w = []; for (let i = 1; i <= 10; i++) w.push(await tec('Digit' + i % 10)); ok('Alt+1..0 sem Pacto, na ordem das que tem', w.every((x, i) => x === (T[i] || w[i - 1])), w);
+  w = []; for (let i = 0; i < T.length + 1; i++) w.push(await tec('Equal')); ok('Alt+= passa por todas', new Set(w).size === T.length, w.length + ' ' + T.length);
+  const cons = await p.ev(() => { const D = DEBUG; D.Prog.items.pocao = 3; D.Slots.por(0, 'pocao'); D.P.hp = 100; return [D.P.weapon, D.Prog.items.pocao]; }); await tec('Digit1', false); const c2 = await p.ev(() => [DEBUG.P.weapon, DEBUG.Prog.items.pocao]); ok('número sozinho usa o item, não troca arma', c2[0] === cons[0] && c2[1] === cons[1] - 1, [cons, c2]);
+  const alt1 = await tec('Digit1'); ok('Alt+1 não gasta item', (await p.ev(() => DEBUG.Prog.items.pocao)) === c2[1] && alt1 === T[0], alt1);
+  await p.ev(T => { const A = DEBUG.AtalhosArma; A.por(0, T[3]); A.por(9, T[1]); }, T); ok('configurável', (await tec('Digit1')) === T[3] && (await tec('Digit0')) === T[1]);
+  ok('menu aberto bloqueia', await p.ev(() => { document.getElementById('invBtn').click(); return DEBUG.Menu.open; }) && (await tec('Digit1')) === T[1]);
+  await p.ev(() => { DEBUG.Menu.show(false); DEBUG.Prog.save(); });
+  await p.reload(); await p.waitForFunction(() => window.DEBUG && !document.getElementById('load'), null, { timeout: 90000 }); ok('atalhos ficam depois de recarregar', await p.ev(T => DEBUG.AtalhosArma.L[0] === T[3] && DEBUG.AtalhosArma.L[9] === T[1], T));
+  const nv = await p.ev(() => { DEBUG.Saves.newGame(); return DEBUG.AtalhosArma.L.filter(Boolean).length; }); ok('nova aventura zera os atalhos', nv === 0, nv); await p.context().close(); }

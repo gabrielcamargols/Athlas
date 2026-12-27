@@ -1,0 +1,3 @@
+await E(); await ev(() => { B.clica('Encerrar'); B.adv(1); });
+await T('lingotes', () => [B.fabrica('lingote_ferro', 5), DEBUG.Bag.count('lingote_ferro'), DEBUG.Zone.now, DEBUG.Missoes.S.pacto_elemental.c]); await ev(() => { B.clica('Encerrar'); B.adv(1); });
+await T('moinho', () => { const D = DEBUG, [u, v] = D.OBRAS.moinho.em; const r = B.vai(D.AMORA.x + u, D.AMORA.z + v, 1.8, { max: 200 }); B.adv(.3); const l = B.usa(/Reconstruir|Examinar/); document.querySelector('[data-a=otudo]')?.click(); D.Menu.show(false); B.adv(2.4); const fe = D.Narrativa.on, fc = B.cenaAnda(200); B.adv(1); return [r, l, fe, fc.t, D.Portao.inteira, D.Obras.feita('moinho'), D.Missoes.estado('alem_portoes'), D.Prog.lv, D.Prog.xp, +(B.S.T / 60).toFixed(1) + ' min']; }); await salva('9.json');

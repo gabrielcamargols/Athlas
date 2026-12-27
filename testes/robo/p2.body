@@ -1,0 +1,7 @@
+await E(); await T('ir até o elementalista', () => { const e = DEBUG.Elementalista.pos; return [B.vai(e.x, e.z, 5), B.S.T]; });
+await T('encontro', () => B.cenaAnda(120)); await E();
+await T('luta', () => { const D = DEBUG, t0 = B.S.T, h0 = D.P.hp; let hmin = 1e9; while (D.Pacto.luta && B.S.T - t0 < 90) { B.lutar(undefined, 5, 25); hmin = Math.min(hmin, D.P.hp); } return [+(B.S.T - t0).toFixed(1), h0, D.P.hp, hmin, D.Pacto.motivo, Math.round(D.Elementalista.hp)]; });
+await T('monge, convite e viagem', () => { const o = []; for (let i = 0; i < 8; i++) { const r = B.cenaAnda(300); o.push([r, DEBUG.Zone.now, [...DEBUG.Pacto.m].pop()]); if (r.opcoes) B.clica(r.opcoes[0]); B.adv(2); if (DEBUG.Zone.now === 'templo' && !DEBUG.Narrativa.on) break; } return o; }); await E(); await foto(5);
+await T('missão agora', () => [document.getElementById('jornal').innerText, DEBUG.Guia.alvo?.nome, DEBUG.Entidades.pois.filter(q => /monge|sino|plata/.test(q.id)).map(q => q.id)]);
+await T('falar com o monge', () => { const D = DEBUG, m = D.Entidades.pega('monge').pos, r = B.vai(m.x, m.z, 2.4); const u = B.usa(/Monge|Falar/); B.adv(.4); return [r, u, B.cenaAnda(200), D.Menu.open, D.Menu.tab]; }); await foto(6);
+await salva('ck2a.json');

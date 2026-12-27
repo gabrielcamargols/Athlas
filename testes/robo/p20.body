@@ -1,0 +1,9 @@
+const q = () => ev(() => { const b = document.getElementById('jornal'), r = b.getBoundingClientRect(), m = document.getElementById('mapB').getBoundingClientRect(); return { visivel: !b.hidden && r.width > 0, texto: b.innerText.replace(/\n/g, ' | '), topo: Math.round(r.top), mapa: [Math.round(m.top), Math.round(m.bottom)], cobreMapa: !b.hidden && r.top < m.bottom - 5 && r.bottom > m.top, foco: DEBUG.Guia.foco, ras: DEBUG.Missoes.ras, k: DEBUG.Missoes.k, seta: !!DEBUG.Guia.alvo }; });
+await E(); console.log('antes', JSON.stringify(await q()));
+await T('experimenta', () => { DEBUG.Ordem.provar('pira'); B.adv(.5); }); await p.waitForTimeout(1500); await ev(() => B.adv(1));
+await T('cerimônia', () => { const D = DEBUG; D.Ordem.abrir(); document.querySelector('[data-a=oe][data-v=pira]').click(); document.querySelector('[data-a=oesc]').click(); document.querySelector('[data-a=osim]').click(); B.cenaAnda(100); B.clica('Juro'); B.cenaAnda(100); return D.Missoes.estado('pacto_elemental'); });
+for (const s of [1, 5, 30]) { await ev(s => B.adv(s), s); console.log('pacto +' + s + ' s', JSON.stringify(await q())); } await foto(30);
+await ev(() => { const D = DEBUG, s = D.Entidades.pois.find(q => q.id === 'sino_templo'); B.vai(s.x, s.z, s.r - .4); B.usa(/./); B.adv(.3); }); await p.waitForTimeout(1500); await ev(() => B.adv(60)); console.log('na vila, +60 s', JSON.stringify(await q())); await foto(31);
+await ev(() => { DEBUG.Menu.show(true); B.adv(.1); DEBUG.Menu.show(false); B.adv(2); }); console.log('depois de abrir o menu', JSON.stringify(await q()));
+await T('aceita outra', () => [B.falar('mae', ['Missões', 'Um Novo Começo', 'Aceitar'])]); await ev(() => B.adv(3)); console.log('com missão nova', JSON.stringify(await q())); await foto(32);
+await salva('ck20.json');

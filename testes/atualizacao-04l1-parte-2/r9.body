@@ -1,0 +1,9 @@
+{ const p = await open({}, velho('ck13')); await bis(p); let i = 0; const S = async (...a) => { await p.ev(a => { DEBUG.Mascot.root.visible = false; olha(...a); }, a); await p.screenshot({ path: `s${i++}.png` }); };
+  await p.ev(async () => { LIMPA(); const D = DEBUG; D.opt.cavInf = D.opt.nocd = true; D.LOOK.armor = 0; (D.applyLook || D.Cust?.apply || (() => {}))(); try { D.buildHero?.(); } catch (e) { console.log(e); } D.adv(.3); D.Cavalgada.montar(undefined, true); D.adv(.6); }); console.log(JSON.stringify(await p.ev(() => [DEBUG.LOOK?.armor, Object.keys(DEBUG).filter(k => /look|cust|armor|hero/i.test(k))])));
+  await S(1.57, .06, 4.6, 1.8); await S(3.14, .2, 4.2, 1.8); await S(.8, .3, 4.2, 1.9);
+  await p.ev(() => { BD.passear(1); DEBUG.adv(1.5); }); await S(1.2, .1, 5, 1.7);
+  await p.ev(() => { BD.passeio = null; DEBUG.adv(1.2); BD.golpe('pisao', 'pisoteio_sismico'); DEBUG.adv(.36); }); await S(1.3, .08, 5.4, 1.8); await p.ev(() => DEBUG.adv(.2)); await S(1.3, .08, 5.4, 1.8);
+  await p.ev(() => { DEBUG.adv(1); BD.golpe('golpe', 'cabecada'); DEBUG.adv(.14); }); await S(1.3, .08, 5.4, 1.8); await p.ev(() => DEBUG.adv(.14)); await S(1.3, .08, 5.4, 1.8);
+  await p.ev(() => { DEBUG.adv(1); const D = DEBUG; D.Cavalgada.acao('saltar'); D.adv(.25); }); await S(1.3, .08, 5.4, 1.8);
+  await p.ev(() => { DEBUG.adv(1.6); const D = DEBUG; if (D.Montado.criatura) D.Montado.alternar(); D.P.aim = { x: 0, z: 1 }; D.Input_.queue.push({ slot: 'basic', t: .3 }); D.adv(.45); }); await S(-.5, .3, 5, 1.9); await p.ev(() => DEBUG.adv(.12)); await S(-.5, .3, 5, 1.9);
+  await p.ev(() => { DEBUG.adv(1.5); DEBUG.Cavalgada.descer(); DEBUG.adv(.36); }); await S(.6, .2, 5, 1.6); }

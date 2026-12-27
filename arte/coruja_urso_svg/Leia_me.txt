@@ -1,0 +1,6 @@
+ATHLAS — Urso-coruja — expressões vetoriais frontais
+Arquivos SVG transparentes, editáveis e independentes.
+Direito/esquerdo referem-se ao próprio animal.
+Olhos_Frontal combina os dois olhos; use a dupla OU os arquivos separados, não ambos.
+O bico é parte da geometria 3D. As narinas e a boca são detalhes opcionais; não sobreponha se a textura do modelo já contém esses detalhes.
+Overlay_Frontal é uma referência de alinhamento 2D na vista frontal de 768×512. Adapte o posicionamento às UVs ou decalques do modelo final. Não representa um mapa UV.

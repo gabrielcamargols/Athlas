@@ -1,0 +1,3 @@
+{ const p = await open({}, velho('ck13')); let r;
+  await p.route('**/bisao.glb', q => q.abort()); await bis(p).catch(e => console.log('bis', String(e).slice(0, 200)));
+  r = await p.ev(() => { const D = DEBUG; D.adv(2); const cv = BD.cv; return { est: D.ModelosMontaria?.K?.bisao_serra?.est, glb: !!cv?.glb, corpo: !!cv, h: cv?.g?.h }; }); ok('sem o GLB cai no provisório e não trava', r.corpo && !r.glb, r); }

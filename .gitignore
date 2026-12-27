@@ -1,0 +1,13 @@
+# cópias de segurança e temporários
+_backup_glb_originais/
+backup/
+*.tar.gz
+tmp/
+__pycache__/
+*.pyc
+node_modules/
+.DS_Store
+# saídas geradas (versão de PC e zip)
+saida/
+ATHLAS-PC.html
+*.zip

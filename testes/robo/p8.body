@@ -1,0 +1,9 @@
+await E(); await T('colher cenoura', () => { const D = DEBUG, o = []; for (const q of D.Horta.L.slice(0, 3)) { o.push(B.vai(q.localizacao.x, q.localizacao.z, 1.4)); B.adv(.5); if (D.Horta.alvo !== q) { B.empurra(q.localizacao.x - D.P.pos.x, q.localizacao.z - D.P.pos.z); B.adv(.15); B.para(); B.adv(.3); } o.push(D.World.lb); D.World.use(); B.adv(1.5); } return [o, D.Bag.count('cenoura'), D.MISSOES_VILA.cuidando_horta.estado]; });
+await T('mãe', () => [B.falar('mae', ['Missões', 'Mostrar']), DEBUG.Economia.saldo]);
+await T('comprar a Espada Larga', () => { const D = DEBUG, r = B.loja('bram', L => { const m = L.comprar('bram', 'arma_espada', 1); return [m, D.Economia.saldo]; }); if (D.Posse.arma('espada')) { D.equip({ weapon: 'espada' }); B.L('primeira arma comprada: Espada Larga', D.Economia.saldo); } return [r, D.P.weapon, +B.S.T.toFixed(0)]; }); await E();
+await T('presente do dia ao Bram', () => { const D = DEBUG; const r = B.falar('bram', ['presente', 'Sílex']); return [r, D.Afinidade.get('bram')]; });
+await T('primeiros inimigos (slimes)', () => { const D = DEBUG; const r = B.vai(-98, 98, 6); const lv = D.Prog.lv, t = B.lutar(undefined, 120, 22); B.L('primeiros inimigos: slimes', [D.Prog.xp, D.Prog.lv]); return [r, t, D.Bestiario.D, D.Prog.lv, D.Prog.xp, D.P.hp, D.Maestria.S]; }); await E(); await foto(13);
+await T('lobos', () => { const D = DEBUG; const r = B.vai(-40, 120, 6); const t = B.lutar(undefined, 120, 22); return [r, t, D.P.hp, B.S.mortes]; }); await E();
+await T('Vila dos Woodanyks', () => { const D = DEBUG, o = []; for (const q of D.POIS.filter(q => /^barraca/.test(q.id))) { o.push(B.vai(q.x, q.z, 3)); o.push(B.usa(/barraca/)); B.adv(1); } return [o, D.Gates.open(1), D.Economia.saldo, D.Missoes.estado('jornada_woodanyks')]; }); await E(); await foto(14);
+await T('orientação', () => [document.getElementById('jornal').hidden, document.getElementById('jornal').innerText, DEBUG.Guia.foco]);
+await salva('ck8.json');

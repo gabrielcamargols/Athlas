@@ -1,0 +1,9 @@
+// caminho mínimo: só o obrigatório, sem aceitar nenhum pedido opcional
+const V = q => DEBUG.Amora.em(q.x, q.z); await E(); const R = () => ev(() => { const D = DEBUG; return [+(B.S.T / 60).toFixed(1) + ' min', 'LV ' + D.Prog.lv + ' ' + D.Prog.xp, D.Portao.estado, D.Portao.essenciais, D.Guia.foco, D.Guia.alvo?.nome]; });
+console.log(JSON.stringify(await R()));
+await T('madeira solta, sem machado', () => { const v = q => DEBUG.Amora.em(q.x, q.z); return [B.colher('lenha', 'madeira', 6, { onde: v, max: 200 }), DEBUG.Bag.count('madeira'), DEBUG.Tools.best('machado')?.id || 'sem machado']; });
+await T('Aldren: reconstrução', () => B.falar('aldren', ['Missões', 'Reconstruindo', 'Aceitar']));
+await T('coleta', () => { const v = q => DEBUG.Amora.em(q.x, q.z); return [B.colher('galho', 'galho', 5, { onde: v }), B.colher('pedrinha', 'pedra', 6, { onde: v }), B.colher('capim', 'fibra', 30, { onde: v })]; });
+await T('machado, cordas', () => [B.fabrica('corda', 1), B.fabrica('machado_pedra'), B.fabrica('corda', 8)]); console.log(JSON.stringify(await R()));
+const obra = id => T('obra ' + id, id => { const D = DEBUG, [u, v] = D.OBRAS[id].em; const r = B.vai(D.AMORA.x + u, D.AMORA.z + v, 1.8, { max: 200 }); B.adv(.3); let l = B.usa(/Reconstruir|Examinar/); const viz = l ? '' : D.World.lb; for (let i = 0; !D.Menu.open && i < 6; i++) { B.adv(3); B.vai(D.AMORA.x + u + Math.cos(i) * 1.2, D.AMORA.z + v + Math.sin(i) * 1.2, .6); l = B.usa(/Reconstruir|Examinar/); } if (viz) console.log(viz); if (!D.Menu.open) return [r, l, 'menu fechado']; document.querySelector('[data-a=otudo]')?.click(); D.Menu.show(false); B.adv(.5); return [r, l, D.Obras.feita(id), D.Prog.lv, D.Prog.xp]; }, id);
+await obra('cerca_mae'); await T('madeira', () => [B.colher('arvore', 'madeira', 30, { max: 900 }), DEBUG.Bag.count('madeira')]); await obra('ponte'); await obra('celeiro'); console.log(JSON.stringify(await R())); await salva('2.json');

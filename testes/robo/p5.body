@@ -1,0 +1,8 @@
+await E(); const V = "q => DEBUG.Amora.em(q.x, q.z)";
+await T('madeira 35', () => [B.colher('arvore', 'madeira', 35, { max: 900 }), DEBUG.Bag.count('madeira'), +B.S.T.toFixed(0)]); await E();
+await T('entregar mãe', () => [B.falar('mae', ['Missões', 'Um Novo Começo', 'Entregar']), DEBUG.Missoes.estado('novo_comeco'), DEBUG.Economia.saldo, [...DEBUG.Obras.feitas]]);
+await T('fibra, sílex, ervas', () => [B.colher('capim', 'fibra', 26), B.colher('silex', 'silex', 7), B.colher('erva', 'erva', 6), +B.S.T.toFixed(0)]); await E();
+await T('cordas, enxada, regador, faca', () => [B.fabrica('corda', 8), B.fabrica('enxada_pedra'), B.fabrica('regador_madeira'), B.fabrica('faca_pedra'), B.fabrica('picareta_pedra')]); await E();
+await T('achados', () => { const D = DEBUG, o = []; for (const m of ['estoque_perdido', 'beira_lago', 'pegadas_estranhas']) for (const q of D.MISSOES_VILA[m].objetivos) for (const [u, v] of q.pontos) { const r = B.vai(D.AMORA.x + u, D.AMORA.z + v, 1.8, { max: 200 }); B.adv(.6); o.push([m, r, B.usa(/Examinar|Pegar/)]); } return [o, +B.S.T.toFixed(0)]; }); await E();
+for (const [id, op] of [['tobias', ['Missões', 'encontrei']], ['otto', ['Missões', 'Entregar']], ['marta', ['Missões', 'encontrei']], ['lina', ['Missões', 'Entregar']], ['bram', ['Missões', 'Entregar']], ['nilo', ['Missões', 'encontrei']]]) await T('entrega ' + id, ([id, op]) => [B.falar(id, op), +B.S.T.toFixed(0), DEBUG.Economia.saldo], [id, op]);
+await E(); await salva('ck5.json');

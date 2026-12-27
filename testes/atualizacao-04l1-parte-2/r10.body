@@ -1,0 +1,4 @@
+let i = 0; for (const ARM of [0, 1, 2]) { const p = await open({}, velho('ck13')); await bis(p);  const S = async (...a) => { await p.ev(a => { DEBUG.Mascot.root.visible = false; olha(...a); }, a); await p.screenshot({ path: `s${i++}.png` }); };
+  await p.ev(ARM => { window.ARM = ARM; }, ARM); await p.ev(async () => { LIMPA(); const D = DEBUG; D.opt.cavInf = D.opt.nocd = true; D.LOOK.armor = ARM; D.Rigs.dress(); D.adv(.3); D.Cavalgada.montar(undefined, true); D.adv(.6); }); console.log(JSON.stringify(await p.ev(() => [DEBUG.LOOK?.armor, Object.keys(DEBUG).filter(k => /look|cust|armor|hero/i.test(k))])));
+  await S(1.57, .06, 4.6, 1.8); await S(3.14, .2, 4.2, 1.8); await S(.8, .3, 4.2, 1.9);
+  await p.ev(() => { BD.passear(1); DEBUG.adv(1.5); }); await S(1.2, .1, 5, 1.7); await p.close(); }

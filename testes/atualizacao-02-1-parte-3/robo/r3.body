@@ -1,0 +1,7 @@
+await E(); const R = () => ev(() => { const D = DEBUG; return [+(B.S.T / 60).toFixed(1) + ' min', 'LV ' + D.Prog.lv + ' ' + D.Prog.xp, D.Portao.estado, D.Portao.essenciais, D.Guia.foco, D.Guia.alvo?.nome]; });
+const obra = id => T('obra ' + id, id => { const D = DEBUG, [u, v] = D.OBRAS[id].em; const r = B.vai(D.AMORA.x + u, D.AMORA.z + v, 1.8, { max: 200 }); B.adv(.3); let l = B.usa(/Reconstruir|Examinar/); const viz = l ? '' : D.World.lb; for (let i = 0; !D.Menu.open && i < 6; i++) { B.adv(3); B.vai(D.AMORA.x + u + Math.cos(i) * 1.2, D.AMORA.z + v + Math.sin(i) * 1.2, .6); l = B.usa(/Reconstruir|Examinar/); } if (viz) console.log(viz); if (!D.Menu.open) return [r, l, 'menu fechado']; document.querySelector('[data-a=otudo]')?.click(); D.Menu.show(false); B.adv(.5); return [r, l, D.Obras.feita(id), D.Prog.lv, D.Prog.xp]; }, id);
+await T('madeira e pedra', () => { const v = q => DEBUG.Amora.em(q.x, q.z); return [B.colher('arvore', 'madeira', 27, { max: 900, onde: v }), B.colher('pedrinha', 'pedra', 15, { onde: v }), DEBUG.Bag.count('madeira')]; });
+await T('tábuas', () => [B.fabrica('tabua', 13), DEBUG.Bag.count('tabua')]); await obra('barraca'); await obra('oficina'); console.log(JSON.stringify(await R()));
+await T('entregar a Aldren', () => B.falar('aldren', ['Missões', 'Reconstruindo', 'Contar'])); console.log(JSON.stringify(await R()));
+await T('Caio', () => { const o = ['moinho']; o.fica = true; const r = B.falar('campones_2', o); return [r, B.cenaAnda(200), DEBUG.Portao.soube]; }); console.log(JSON.stringify(await R()));
+await salva('3.json');

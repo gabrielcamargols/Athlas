@@ -1,0 +1,4 @@
+const ids = async u => { const c = await b.newContext(), p = await c.newPage(); await p.goto(u); await p.waitForFunction(() => window.DEBUG && !document.getElementById('load'), null, { timeout: 90000 }); const r = await p.evaluate(() => [...DEBUG.Nodes.list.values()].filter(n => !n.mina).map(n => n.id)); await c.close(); return r; };
+const cmp = (A, B) => { const a = new Set(A), c = new Set(B); return [A.length, B.length, A.filter(k => !c.has(k)), B.filter(k => !a.has(k))]; };
+const B0 = 'http://localhost:8141/index.html', A = await ids(B0), A2 = await ids(B0), N = await ids(URLJ);
+for (const [n, r] of [['base x base', cmp(A, A2)], ['base x nova', cmp(A, N)]]) { const q = {}; for (const k of r[2]) { const t = k.split(':')[0]; q[t] = (q[t] || 0) + 1; } console.log(n, r[0], r[1], 'sumiram', r[2].length, 'novas', r[3].length, JSON.stringify(q), r[3].slice(0, 5).join()); }

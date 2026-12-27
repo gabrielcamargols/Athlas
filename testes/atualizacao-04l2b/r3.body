@@ -1,0 +1,5 @@
+{ const p = await open({ viewport: { width: 520, height: 640 } }, velho('ck13')); await pot(p);
+  await p.ev(() => { LIMPA(); DEBUG.Mascot.root.visible = false; DEBUG.Hud.banner = () => {}; BD.clipe('horse_Idle'); BD.cv.glb.st = 0; DEBUG.adv(2.5); });
+  let i = 0; const E = Object.keys(await p.ev(() => DEBUG.EXPRESSOES_CAVALO)); 
+  const S = async (k, a, t = .9) => { await p.ev(([k, a, t]) => { BD.expr(k); BD.Q.pisca = 99; DEBUG.adv(t); cara(...a); }, [k, a, t]); await p.screenshot({ path: `b${i++}.png` }); };
+  await S('NORMAL', [0, .05, 1.35]); await S('NORMAL', [.75, .1, 1.35]); await S('NORMAL', [1.4, .05, 1.35]); await S('NORMAL', [-.9, .05, 1.35]); for (const k of E.filter(k => !/NORMAL|PISC/.test(k))) await S(k, [.6, .08, 1.25], k === 'RELINCHO' ? 1 : .9); console.log(E.join()); }

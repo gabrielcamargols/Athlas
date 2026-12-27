@@ -1,0 +1,7 @@
+await E(); await T('pedras', () => [B.colher(['pedrinha', 'rocha'], 'pedra', 30), +B.S.T.toFixed(0)]);
+await T('bram', () => [B.falar('bram', ['Missões', 'Entregar']), DEBUG.Economia.saldo, DEBUG.Receitas.has('picareta_silex')]);
+await T('nilo', () => [B.falar('nilo', ['Missões', 'encontrei']), DEBUG.Economia.saldo]);
+await T('1ª venda', () => { const r = B.vendeTudo('marta', [['semente'], ['cola'], ['fruta', 3]]); B.L('primeira venda', r); return [r, DEBUG.Economia.saldo, +B.S.T.toFixed(0)]; }); await E();
+await T('horta', () => { const D = DEBUG, o = []; const c = D.Horta.L[0].localizacao; const agua = B.colher('agua', 'agua', 3); for (const q of D.Horta.L.slice(0, 3)) { o.push(B.vai(q.localizacao.x, q.localizacao.z, 1.6)); for (let i = 0; i < 4; i++) { B.adv(.4); o.push(D.World.lb); if (D.World.poi?.id !== 'horta' && !/canteiro|Plantar|Regar|Preparar/i.test(D.World.lb)) break; D.World.use(); B.adv(1.6); if (D.Menu.open || !document.getElementById('hortaP')?.hidden) { o.push('painel'); break; } } } return [agua, o, D.Horta.L.slice(0, 3).map(q => [q.estado, q.planta || q.plantacao])]; }); await foto(12);
+await T('missão da horta', () => DEBUG.MISSOES_VILA.cuidando_horta.progresso);
+await E(); await salva('ck6.json');

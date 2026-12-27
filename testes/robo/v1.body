@@ -1,0 +1,7 @@
+// segue a orientação: vila primeiro, conforme a seta manda, e só depois a estrada
+await E(); const seta = () => ev(() => { const D = DEBUG, a = D.Guia.alvo; D.Guia.mirar(); return [D.Guia.foco, a?.via || a?.nome, D.Guia.antes(D.MISSOES_VILA[D.Guia.foco])?.nome || '']; }); console.log('seta', JSON.stringify(await seta()));
+await T('segue a seta', () => { const D = DEBUG, O = []; const anda = id => { const a = D.Missoes.estado(id); O.push([+B.S.T.toFixed(0), id, a, D.Guia.foco]); }; const v = q => D.Amora.em(q.x, q.z);
+  const falar = (id, o) => B.falar(id, o); let r;
+  if (D.Guia.foco !== 'novo_comeco') O.push('foco ' + D.Guia.foco); r = falar('mae', ['Missões', 'Aceitar missão']); O.push(['mãe', r]); anda('novo_comeco');
+  O.push(['coleta', B.colher('galho', 'galho', 12, { onde: v }), B.colher('pedrinha', 'pedra', 14, { onde: v }), B.colher('capim', 'fibra', 24, { onde: v })]); O.push(['fabrica', B.fabrica('corda', 4), B.fabrica('machado_pedra', 1)]); return O; });
+await salva('ckv1.json'); await E(); console.log('seta', JSON.stringify(await seta())); console.log(await ev(() => [Object.keys(DEBUG.Orienta.vistas).join(), DEBUG.Slots.L[0]]));

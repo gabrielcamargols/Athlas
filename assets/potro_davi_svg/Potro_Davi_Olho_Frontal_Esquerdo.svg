@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="235" viewBox="481 30 256 235" role="img" aria-label="Potro de Davi — olho frontal visível">
+<title>Potro de Davi — olho frontal visível</title>
+<path d="M490 105 Q545 44 617 42 Q668 35 714 77 L723 96 Q649 81 590 97 L510 126Z" fill="#272326"/>
+<path d="M504 245 C507 203 513 168 535 142 C566 105 600 91 640 91 Q680 89 721 106 L702 124 C700 169 676 218 637 236 C607 253 553 259 504 245Z" fill="#211c1e"/>
+<path d="M519 237 C520 202 532 169 553 145 C580 112 616 105 649 109 Q675 110 690 119 C689 157 671 205 635 225 C604 244 558 246 519 237Z" fill="#f6e6d7"/>
+<defs><clipPath id="iris"><path d="M519 237 C520 202 532 169 553 145 C580 112 616 105 649 109 Q675 110 690 119 C689 157 671 205 635 225 C604 244 558 246 519 237Z"/></clipPath></defs>
+<g clip-path="url(#iris)"><ellipse cx="596" cy="157" rx="65" ry="77" transform="rotate(26 596 157)" fill="#332824"/><ellipse cx="597" cy="157" rx="53" ry="66" transform="rotate(26 597 157)" fill="#615047"/><ellipse cx="593" cy="142" rx="46" ry="59" transform="rotate(25 593 142)" fill="#191416"/><path d="M542 192 Q576 242 631 207 Q612 234 579 232 Q553 226 542 192Z" fill="#79665a" opacity=".75"/><ellipse cx="620" cy="141" rx="13" ry="12" fill="#fff3e3"/></g>
+</svg>

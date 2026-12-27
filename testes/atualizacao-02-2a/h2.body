@@ -1,0 +1,5 @@
+for (const [n, o] of [['pc', { viewport: { width: 1138, height: 711 } }], ['tab', { viewport: { width: 1200, height: 800 }, hasTouch: true, isMobile: true }], ['pe', { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true }], ['deit', { viewport: { width: 844, height: 390 }, hasTouch: true, isMobile: true }]]) {
+  const p = await nova('espada_madeira', o); await p.ev(() => { const D = DEBUG; D.P.pos.set(D.AMORA.x + 2, 0, D.AMORA.z + 20); D.Zone.snap(); D.Missoes.rastrear?.('nosso_lar'); D.adv(9); });
+  const box = () => p.ev(() => { DEBUG.adv(1); return ['map', 'mapB', 'horaB', 'envB', 'jornal'].map(k => { const r = document.getElementById(k)?.getBoundingClientRect(); return r?.width ? k + ':' + [r.left, r.top, r.right, r.bottom].map(Math.round) : ''; }).filter(Boolean).join(' | ') + ' seta:' + (DEBUG.Guia.alvo?.nome || 'não'); });
+  console.log(n, 'sem', await box()); await shot(p, 'h_' + n + '0');
+  await p.ev(() => { DEBUG.Orienta.dicas = false; DEBUG.Portao.darMapa(); DEBUG.adv(12); }); console.log(n, 'com', await box()); await shot(p, 'h_' + n + '1'); await p.close(); }

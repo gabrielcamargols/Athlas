@@ -1,0 +1,18 @@
+const p = await nova('espada_madeira'); const ev = (f, a) => p.ev(f, a);
+// 1) andando e esquivando contra o portão
+await ev(() => { const D = DEBUG; D.P.pos.set(D.AMORA.x + 72, 0, 28.8); D.Zone.snap(); D.adv(.3); });
+await p.keyboard.down('d'); await p.keyboard.down('s'); await ev(() => DEBUG.adv(3)); for (let i = 0; i < 4; i++) { await p.keyboard.press('Space'); await ev(() => DEBUG.adv(1.2)); } await p.keyboard.down('Shift'); await ev(() => DEBUG.adv(2)); for (const k of ['Shift', 'd', 's']) await p.keyboard.up(k);
+let q = await ev(() => { const D = DEBUG; return [D.P.pos.x - D.AMORA.x, D.P.pos.z, D.Zone.now, document.getElementById('cast').textContent]; }); ok('correr e esquivar contra o portão não atravessa', q[0] < 77.5 && q[2] === 'amora', q);
+// 2) raios por toda a borda: a única passagem do terreno é o portão
+q = await ev(() => { const D = DEBUG, A = D.AMORA, fora = []; for (let i = 0; i < 720; i++) { const a = i / 720 * 6.283, o = { x: A.x + Math.cos(a) * 30, z: A.z + Math.sin(a) * 30 }; let c = { x: A.x + 40, z: 12 }; for (const r of [45, 60, 70, 80, 95]) c = D.reachTo(c, A.x + Math.cos(a) * r, A.z + Math.sin(a) * r); if (!D.Amora.em(c.x, c.z)) fora.push([Math.round(c.x - A.x), Math.round(c.z)]); } return fora; }); ok('fora do portão, o terreno da vila é fechado', q.every(([x, z]) => Math.abs(z - 28.8) < 9), q.slice(0, 6));
+// 3) viagens
+q = await ev(() => { const D = DEBUG, o = []; for (const k of ['mata', 'arena', 'templo', 'torre', 'vila', 'ninho', 'ravina']) { D.Zone.teleport(k); D.adv(.4); o.push(D.Zone.now); } D.Pacto.viajar('templo'); D.adv(.4); o.push(D.Zone.now); return { o, zGo: document.getElementById('zGo').hidden }; }); await p.waitForTimeout(500); const z = await ev(() => { DEBUG.adv(.5); return DEBUG.Zone.now; }); ok('nenhuma viagem sai da vila', q.o.every(k => k === 'amora') && z === 'amora' && q.zGo, q);
+// 4) história de fora
+q = await ev(() => { const D = DEBUG; D.adv(2); return { pacto: D.Missoes.estado('pacto_elemental'), peg: D.Missoes.estado('pegadas_estranhas'), aberta: D.Pacto.aberta, el: !!D.Entidades.pega('elementalista'), S: D.Missoes.S.pacto_elemental || null }; }); ok('Elementalista, Templo e Pacto não começam', q.pacto === 'bloqueada' && !q.aberta && !q.el && q.peg === 'bloqueada', q);
+// 5) renascer
+q = await ev(() => { const D = DEBUG; D.hurtPlayer(99999); D.adv(6); return [D.Zone.now, D.P.dead]; }); ok('renascer fica na vila', q[0] === 'amora' && !q[1], q);
+// 6) lista
+await ev(() => { const D = DEBUG; D.P.pos.set(D.AMORA.x + 74.4, 0, 28.8); D.Zone.snap(); D.adv(.5); }); q = await ev(() => { const D = DEBUG; return D.World.poi?.id + '|' + D.World.poi?.label(); }); ok('o portão oferece a lista', q === 'portao|Examinar o portão', q);
+await p.keyboard.press('f'); await ev(() => DEBUG.adv(.3)); q = await ev(() => document.getElementById('mbody').innerText.replace(/\n+/g, ' / ')); ok('lista com seis requisitos', /2 de 6/.test(q) && /LV 6/.test(q) && /Aldren/.test(q) && !/ferro/i.test(q), q); await shot(p, 'a1_lista');
+// 7) recarregar
+await ev(() => { DEBUG.Menu.show(false); DEBUG.Saves.flush(); }); await p.reload(); await p.waitForFunction(() => window.DEBUG && !document.getElementById('load'), null, { timeout: 90000 }); await ev(() => { const D = DEBUG; D.renderer.setAnimationLoop(null); D.adv = (s, dt = 1 / 60) => { for (let i = 0; i < s / dt; i++) { D.step(dt); D.Hud.update(dt); } }; D.draw = () => D.renderer.render(D.scene, D.camera); D.adv(1.5); }); q = await ev(() => { const D = DEBUG; return [D.Portao.estado, D.Amora.saida, D.Portao.antigo, D.Prog.xp, D.Vivencia.S.size]; }); ok('recarregar mantém fechado', q[0] === 'fechado' && !q[1] && !q[2], q);

@@ -1,0 +1,8 @@
+await E();
+const marco = (n) => ev(n => B.L(n), n);
+await T('coleta inicial', () => { const D = DEBUG, v = q => D.Amora.em(q.x, q.z); const o = []; o.push(B.colher('galho', 'galho', 12, { onde: v }), B.colher('pedrinha', 'pedra', 14, { onde: v }), B.colher('capim', 'fibra', 24, { onde: v })); return [o, +B.S.T.toFixed(0)]; }); await E();
+await T('corda (1ª fabricação)', () => { const r = B.fabrica('corda', 6); B.L('primeira fabricação: corda', r); return r; });
+await T('machado (1ª ferramenta)', () => { const r = B.fabrica('machado_pedra'); B.L('primeira ferramenta: machado', r); return [r, DEBUG.Bag.count('machado_pedra')]; }); await E();
+for (const [n, id, op] of [['mãe 1', 'mae', ['Missões', 'Um Novo Começo', 'Aceitar']], ['mãe 2', 'mae', ['Missões', 'Cuidando da Horta', 'Aceitar']], ['bram', 'bram', ['Missões', 'Aceitar']], ['lina', 'lina', ['Missões', 'Aceitar']], ['otto', 'otto', ['Missões', 'Aceitar']], ['marta', 'marta', ['Missões', 'Aceitar']], ['aldren', 'aldren', ['Missões', 'Aceitar']], ['nilo', 'nilo', ['Missões', 'Aceitar']]]) await T('missão com ' + n, ([id, op]) => [B.falar(id, op), +B.S.T.toFixed(0), DEBUG.Relogio.texto], [id, op]);
+await E(); await T('hud', () => [document.getElementById('jornal').innerText, DEBUG.Guia.foco, DEBUG.Guia.alvo?.nome, DEBUG.Missoes.ras]); await foto(11);
+await salva('ckv4.json');

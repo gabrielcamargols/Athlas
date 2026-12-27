@@ -1,0 +1,1 @@
+console.log('recarregado', JSON.stringify(await ev(() => { B.adv(3); return [document.getElementById('jornal').hidden, document.getElementById('jornal').innerText]; })));

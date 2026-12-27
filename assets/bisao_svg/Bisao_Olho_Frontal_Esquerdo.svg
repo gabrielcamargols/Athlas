@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="210" height="200" viewBox="155 132 210 200" role="img" aria-label="Bisão da Serra — olho frontal — esquerdo">
+<title>Bisão da Serra — olho frontal — esquerdo</title>
+<path d="M175 159 C184 143 202 143 224 153 L347 203 C354 231 349 271 326 297 C309 318 281 324 257 321 C215 317 185 291 175 255 C165 222 164 183 175 159Z" fill="#54291b"/>
+<path d="M185 166 C199 152 220 154 243 165 L340 204 C344 232 339 272 316 294 C286 323 235 316 209 294 C182 269 174 226 182 188Z" fill="#241a16"/>
+<defs><clipPath id="iris"><path d="M200 176 C220 161 242 170 266 181 L331 207 C338 245 332 275 308 298 C282 319 239 316 215 289 C195 267 188 233 194 207Z"/></clipPath></defs>
+<g clip-path="url(#iris)">
+<path d="M181 165H343V321H181Z" fill="#fabe49"/>
+<path d="M190 167 Q261 157 338 201 L339 234 Q254 204 193 233Z" fill="#e28b22"/>
+<path d="M251 167 C291 164 327 190 327 226 C326 257 309 280 280 280 C249 279 239 258 238 232 C237 204 242 185 251 167Z" fill="#291c16"/>
+<circle cx="257" cy="214" r="12" fill="#fff9e2"/>
+</g>
+</svg>

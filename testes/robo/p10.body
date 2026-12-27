@@ -1,0 +1,15 @@
+await E();
+const caca = (nome, x, z, max = 60) => T(nome, ([x, z, max, nome]) => { const D = DEBUG, a = D.Prog.lv, m = B.S.mortes, r = B.vai(x, z, 6), t = B.lutar(undefined, max, 20); return [r, +t.toFixed(1), D.Prog.lv, Math.round(D.P.hp), B.S.mortes - m]; }, [x, z, max, nome]);
+await caca('slimes 2', 30, 138); await caca('slimes 3', -12, 72); await caca('slimes 1 de novo', -98, 98); await E();
+await T('Torre', () => { const D = DEBUG, r = B.vai(98, -50, 3, { max: 300 }); const t0 = B.S.T, m = B.S.mortes; let hmin = 999, k = 0; const z = D.Zone.now; while (!D.towerfield.ally && B.S.T - t0 < 500 && B.S.mortes === m) { if (!D.towerfield.on) { B.vai(98, -56, 3, { max: 20 }); B.adv(.5); } B.lutar(e => e === D.towerfield ? D.towerfield.on : B.hostil(e), 5, 40); hmin = Math.min(hmin, D.P.hp); } B.L('Sir Towerfield', [D.towerfield.ally, B.S.T - t0]); return [r, z, D.towerfield.ally, +(B.S.T - t0).toFixed(1), hmin, B.S.mortes - m, D.Economia.saldo, D.Gates.open(2), D.Prog.lv]; }); await E(); await foto(17);
+await T('checkpoint', () => { B.adv(4); const D = DEBUG, r = B.vai(98, -56, 2); return [r, B.usa(/Checkpoint/), D.Zone.cp]; });
+await T('missões', () => Object.values(DEBUG.MISSOES_VILA).filter(m => !m.encomenda).map(m => m.id + ':' + m.estado).join(' '));
+await salva('ck10.json');
+await T('Ravina', () => { const D = DEBUG, r = B.vai(-4, -165, 3, { max: 400 }); return [r, D.Zone.now, B.S.mortes]; });
+await T('minerar', () => { const D = DEBUG, on = q => D.Zone.at(q.x, q.z) === 'ravina'; return [B.colher('cristal', 'cristal', 3, { onde: on }), B.colher('ferro', 'minerio_ferro', 6, { onde: on }), B.colher('carvao', 'carvao', 4, { onde: on })]; });
+await T('baús', () => { const D = DEBUG, q = D.POIS.find(q => q.id === 'bau1'), r = B.vai(q.x, q.z, 2.4); const u = B.usa(/baú/); return [r, u, document.getElementById('cast').textContent]; }); await foto(18);
+await caca('besouro', 35, -145); await caca('besouro 2', 59, -169); await E();
+await T('Pântano', () => [B.vai(172, 22, 3, { max: 400 }), DEBUG.Zone.now]); await caca('slimes venenosos', 196, 44); await caca('gambás', 180, -15); await E(); await foto(19);
+await T('Passagem Secreta', () => { const D = DEBUG, q = D.POIS.find(q => q.id === 'sela'), r = B.vai(q.x, q.z, 2.6, { max: 200 }); const u = B.usa(/Sela/); return [r, u, D.Bag.count('sela'), D.ITEMS.sela.utilizacoes]; }); await foto(20);
+await T('Guilda', () => { const D = DEBUG, r = B.vai(-144, -139, 3, { max: 500 }); B.adv(1); return [r, D.Zone.now, D.World.lb, [...D.Found.set]]; }); await E(); await foto(21);
+await salva('ck11.json');

@@ -1,0 +1,3 @@
+await T('sino', () => { const D = DEBUG, s = D.Entidades.pois.find(q => q.id === 'sino_templo'); const r = B.vai(s.x, s.z, s.r - .4); const u = B.usa(/./); B.adv(.3); return [r, u]; }); await p.waitForTimeout(1500); await T('chegou', () => { B.adv(3); return [DEBUG.Zone.now, DEBUG.Narrativa.on]; }); await E(); await foto(10);
+await T('orientação', () => [document.getElementById('jornal').hidden, DEBUG.Guia.foco, DEBUG.Guia.alvo?.nome || null, document.getElementById('seta')?.hidden]);
+await salva('ck3.json');
