@@ -1,6 +1,6 @@
 # ATHLAS — diretrizes permanentes
 
-RPG de ação 2.5D isométrico em Three.js 0.170 (local, em `lib/`), visual cartoon cel-shaded, animação em 12 FPS com física fluida. Falar com o Gabriel em português do Brasil, com respostas curtas.
+RPG de ação 3D isométrico em Three.js 0.170 (local, em `lib/`), visual cartoon cel-shaded, animação em 12 FPS com física fluida. Falar com o Gabriel em português do Brasil, com respostas curtas.
 
 ## Projeto
 - `index.html` é o jogo (um único módulo). `assets/` tem modelos `.glb`, `.svg` e `.webp`. Usar só caminhos relativos (GitHub Pages).
