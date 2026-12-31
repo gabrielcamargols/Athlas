@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="96" height="82" viewBox="770 310 96 82">
+<g id="olho-esquerdo" aria-label="Olho esquerdo do personagem">
+  <path id="iris-esquerda" fill="#F8E808" d="M849.1 326.3 C852.6 335.4 852.7 350.4 846.8 362.7 C840.7 375.3 830 381.5 818.8 382.3 C804.7 382.2 790.8 374.8 784.4 362 C805.4 350.4 829.6 337.8 849.1 326.3Z"/>
+  <path id="pupila-esquerda" fill="#242525" d="M803.9 350.2 C803.9 357.7 807.6 368.2 812.7 368.2 C818.4 368.2 821.6 356.8 820.8 342.6Z"/>
+  <path id="palpebra-esquerda" fill="#23282B" d="M856.8 317.2 L857.8 322.7 C834.3 337.3 805.7 351.8 782.3 364.2 L776.9 359.4 C806.6 344 832.6 331.1 856.8 317.2Z"/>
+</g>
+</svg>

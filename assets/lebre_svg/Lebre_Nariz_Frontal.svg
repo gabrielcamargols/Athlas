@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="168" viewBox="0 0 360 168" role="img" aria-label="Nariz frontal da Lebre de Amora">
+  <title>Lebre de Amora — nariz frontal simétrico</title>
+  <defs>
+    <linearGradient id="edge" x1="0" y1="0" x2="0" y2="1">
+      <stop stop-color="#682629"/>
+      <stop offset=".56" stop-color="#521613"/>
+      <stop offset="1" stop-color="#39221b"/>
+    </linearGradient>
+    <linearGradient id="red" x1="0" y1="0" x2="0" y2="1">
+      <stop stop-color="#a23236"/>
+      <stop offset=".16" stop-color="#b03737"/>
+      <stop offset=".48" stop-color="#993230"/>
+      <stop offset=".74" stop-color="#802828"/>
+      <stop offset="1" stop-color="#51271b"/>
+    </linearGradient>
+  </defs>
+  <path d="M12 11 Q180 8 348 11 C348 39 324 62 292 87 C255 116 211 153 180 156 C149 153 105 116 68 87 C36 62 12 39 12 11Z" fill="url(#edge)"/>
+  <path d="M24 11 Q180 8 336 11 C334 36 309 60 279 83 C244 111 205 143 180 147 C155 143 116 111 81 83 C51 60 26 36 24 11Z" fill="url(#red)"/>
+  <path d="M34 17 Q180 15 326 17 C313 39 276 48 238 54 Q180 63 122 54 C84 48 47 39 34 17Z" fill="#b03737" opacity=".22"/>
+</svg>

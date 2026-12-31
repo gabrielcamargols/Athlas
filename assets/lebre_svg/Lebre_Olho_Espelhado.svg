@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="365" height="289" viewBox="550 140 365 289" role="img" aria-label="Lebre de Amora — olho espelhado">
+<title>Lebre de Amora — olho espelhado</title>
+<defs>
+  <linearGradient id="dark" x1="0" y1="0" x2="0.8" y2="1">
+    <stop stop-color="#352217"/><stop offset=".45" stop-color="#251914"/><stop offset="1" stop-color="#1f1712"/>
+  </linearGradient>
+  <linearGradient id="amber" x1="0.02" y1=".22" x2=".95" y2=".78">
+    <stop stop-color="#9d4a06"/><stop offset=".38" stop-color="#be6006"/><stop offset=".72" stop-color="#e28209"/><stop offset="1" stop-color="#fa9c0f"/>
+  </linearGradient>
+</defs><g transform="translate(1465 0) scale(-1 1)"><path d="M565 374 C583 305 615 239 664 196 C722 140 788 133 849 167 C869 179 883 194 900 211 L881 244 C870 289 859 326 834 355 C808 390 766 413 724 416 C664 421 604 403 565 374Z" fill="url(#dark)"/>
+<path d="M750 190 C791 190 825 224 838 264 C859 323 823 374 778 391 C760 398 744 401 723 398 C674 394 641 365 631 320 C628 303 631 286 638 276 C647 311 669 341 700 357 C721 368 741 362 756 342 C780 308 776 262 743 221 C739 211 742 201 750 190Z" fill="url(#amber)"/>
+<path d="M759 346 C780 315 788 302 829 284 C840 338 796 382 761 393 C746 399 732 398 725 398 C745 387 754 367 759 346Z" fill="#ffa519" opacity=".52"/>
+<path d="M713 245 C713 226 724 215 744 214 C765 214 779 226 779 246 C779 267 764 278 746 277 C725 276 713 266 713 245Z" fill="#fdf8eb"/></g>
+</svg>
