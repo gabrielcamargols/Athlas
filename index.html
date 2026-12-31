@@ -6137,13 +6137,13 @@ const GolpeInicial = { V: 1, e: {}, falta: new Set(), prova: null, alvos: [], ab
   proprio: d => !!d.golpeB && d.kind === 'area',
   /** Efeito visual de um impacto. */
   efeito(d, z, i, ult) { const V = VFX3D, C = Elem.PAL[essId()], dir = z.dir, L = z.len || z.r, em = (k, l = 0) => [z.x + dir.x * L * k - dir.z * l, z.z + dir.z * L * k + dir.x * l], neutro = !P.essence, claro = neutro ? 0xfff2cf : C.light, forte = neutro ? 0xe9c27a : C.main;
-    if (d.visual === 'descendente') { if (P.essence === 'pira') FogoArma.linha({ ...z, len: L }, d); else V.slash({ x: z.x + dir.x * .25, z: z.z + dir.z * .25, dir, half: 62, r: L * .92 }, claro, { edge: forte, tilt: PI / 2 - .1, y: 1.15, dur: .26, th: .17 }); const [x, y] = em(.74); Elem.mark('crack', x, y, 1.5, { a: 0x241a14, b: claro, hot: .8, life: 1.5 }); V.debris(x, y, 9, .4, 0x86705f, 7); poeira(x, y, .9, 10, .8); ringFx(x, y, 1.5, claro); V.flash(x, .8, y, forte, 18, .18); addShake(.22); Sound.playElement('terra', { x, z: y, size: .55 }); if (!neutro) Elem.blast(P.essence, x, y, 1.1, { small: true }); }
-    if (d.visual === 'estocadas') { const s = i % 2 ? -1 : 1, [x, y] = em(.12, .28 * s); { const q = { x, z: y, y: 1.15 + (i % 3) * .14, dir: rot(dir, -s * .1), len: L * .95, w: .5 }; P.essence === 'pira' ? FogoArma.estocada({ ...q, w: .7 }) : V.thrust(q, i % 2 ? forte : claro); } if (!neutro) Elem.hit(P.essence, ...(([a, b]) => [a, 1.1, b])(em(.7, .2 * s)), ult); if (ult) { const [a, b] = em(.8); ringFx(a, b, 1, claro); } }
+    if (d.visual === 'descendente') { if (P.essence === 'pira') FogoArma.linha({ ...z, len: L }, d); else if (P.essence === 'mare') StylizedVFX.corte('mare', { ...z, r:L*.92, half:62 }, { tilt:1.22 }); else V.slash({ x: z.x + dir.x * .25, z: z.z + dir.z * .25, dir, half: 62, r: L * .92 }, claro, { edge: forte, tilt: PI / 2 - .1, y: 1.15, dur: .26, th: .17 }); const [x, y] = em(.74); Elem.mark('crack', x, y, 1.5, { a: 0x241a14, b: claro, hot: .8, life: 1.5 }); V.debris(x, y, 9, .4, 0x86705f, 7); poeira(x, y, .9, 10, .8); ringFx(x, y, 1.5, claro); V.flash(x, .8, y, forte, 18, .18); addShake(.22); Sound.playElement('terra', { x, z: y, size: .55 }); if (!neutro) Elem.blast(P.essence, x, y, 1.1, { small: true }); }
+    if (d.visual === 'estocadas') { const s = i % 2 ? -1 : 1, [x, y] = em(.12, .28 * s); { const q = { x, z: y, y: 1.15 + (i % 3) * .14, dir: rot(dir, -s * .1), len: L * .95, w: .5 }; P.essence === 'pira' ? FogoArma.estocada({ ...q, w: .7 }) : P.essence === 'mare' ? StylizedVFX.estocada('mare',q) : V.thrust(q, i % 2 ? forte : claro); } if (!neutro) Elem.hit(P.essence, ...(([a, b]) => [a, 1.1, b])(em(.7, .2 * s)), ult); if (ult) { const [a, b] = em(.8); ringFx(a, b, 1, claro); } }
     if (d.visual === 'punhos' || d.visual === 'molas') { const gel = d.visual === 'molas', s = i % 2 ? -1 : 1, [x, y] = em(.72, .2 * s), cor = gel ? 0xa6f04a : claro; punchFx(i % 2 ? 'jab' : 'cross', z); V.impact(x, 1.35 + (i % 2) * .2, y, cor, ult ? 1.7 : .95); if (gel) { burst(x, 1.25, y, 0xa6e82e, ult ? 16 : 6, 3.6, 3.6, { size: 1.5 }); burst(x, 1.25, y, 0x5fae1c, ult ? 8 : 3, 2.8, 3, { size: 1.9 }); } if (ult) { ringFx(x, y, gel ? 1.9 : 1.3, cor); burst(x, 1.2, y, cor, 14, 5, 4); addShake(.16); } }
     if (d.visual === 'fissura') { Elem.line('basalto', z); if (!neutro && P.essence !== 'basalto') Elem.line(P.essence, z); for (const k of [.25, .55, .85]) { const [x, y] = em(k); Elem.mark('crack', x, y, 1.2, { a: 0x1c1512, b: 0xff8a3a, hot: 1.2, life: 1.8 }); V.debris(x, y, 5, .5, 0x6f665e, 7); } const [x, y] = em(.12); poeira(x, y, 1.1, 12, 1); ringFx(x, y, 1.6, 0xffb060); addShake(.3); Sound.playElement('terra', { x, z: y, size: 1 }); }
-    if (d.visual === 'frenesi') { const s = i % 2 ? -1 : 1; if (P.essence === 'pira') StylizedVFX.corte('pira', z, { side: s, tilt: s * (.35 + (i % 3) * .4) }); else V.slash({ ...z, r: z.r * (.86 + (i % 3) * .08) }, 0xfff4e6, { edge: neutro ? 0xd8323f : C.main, tilt: s * (.35 + (i % 3) * .4), y: 1.05 + (i % 2) * .2, dirS: s, dur: .16, th: .09 }); if (ult) { const [x, y] = em(.6); burst(x, 1.1, y, 0xd8323f, 12, 4.5, 3.5); } } },
+    if (d.visual === 'frenesi') { const s = i % 2 ? -1 : 1; if (P.essence === 'pira' || P.essence === 'mare') StylizedVFX.corte(P.essence, z, { side: s, tilt: s * (.35 + (i % 3) * .4) }); else V.slash({ ...z, r: z.r * (.86 + (i % 3) * .08) }, 0xfff4e6, { edge: neutro ? 0xd8323f : C.main, tilt: s * (.35 + (i % 3) * .4), y: 1.05 + (i % 2) * .2, dirS: s, dur: .16, th: .09 }); if (ult) { const [x, y] = em(.6); burst(x, 1.1, y, 0xd8323f, 12, 4.5, 3.5); } } },
   /** Saída das flechas especiais. */
-  solta(d, z) { const raiz = d.visual === 'raiz', C = Elem.PAL[essId()], cor = raiz ? 0x8be05a : P.essence ? C.light : 0xffe6a8; { const q = { x: z.x + z.dir.x * .5, z: z.z + z.dir.z * .5, y: 1.25, dir: z.dir, len: 3, w: .8 }; P.essence === 'pira' && !raiz ? FogoArma.estocada(q) : VFX3D.thrust(q, cor); } ringFx(z.x + z.dir.x * .8, z.z + z.dir.z * .8, 1, cor); addShake(.1); },
+  solta(d, z) { const raiz = d.visual === 'raiz', C = Elem.PAL[essId()], cor = raiz ? 0x8be05a : P.essence ? C.light : 0xffe6a8; { const q = { x: z.x + z.dir.x * .5, z: z.z + z.dir.z * .5, y: 1.25, dir: z.dir, len: 3, w: .8 }; P.essence === 'pira' && !raiz ? FogoArma.estocada(q) : P.essence === 'mare' && !raiz ? StylizedVFX.estocada('mare',q) : VFX3D.thrust(q, cor); } ringFx(z.x + z.dir.x * .8, z.z + z.dir.z * .8, 1, cor); addShake(.1); },
   /** Risco que a flecha deixa no ar. */
   rastro(s, dt) { if (s.foe || !s.src?.golpeB || (s.gr = (s.gr || 0) - dt) > 0) return; s.gr = .016 / VFX3D.q; const raiz = s.src.visual === 'raiz', cor = raiz ? 0x8be05a : P.essence ? Elem.PAL[P.essence].light : 0xffe6a8; burst(s.x, s.y, s.z, cor, 2, .5, .4, { size: raiz ? 1.3 : 1.05, life: .34, g: 0 }); if (raiz && random() < .3) burst(s.x, .15, s.z, 0x6f4a2c, 2, 1, 2.4, { size: 1.3 }); } };
 /** Nome do desenho de uma habilidade em ICON. */
@@ -6610,7 +6610,15 @@ const StylizedVFX = { esc: 1, brilho: 1, vel: 1, CH: 'athlas-vfx', NS: 230, NA: 
         if (Cavalgada.on && hypot(p.x-P.pos.x,p.z-P.pos.z) < 1.7) p = { ...p, y:(p.y || 0)+Cavalgada.vis.y };
       }
     }
-    return VFXR.toca(VFXR.de(PiraFogo.desvia(l, p, o)), p, o);
+    const i = VFXR.toca(VFXR.de(PiraFogo.desvia(l, p, o)), p, o);
+    if (l === 'corte_mare' && i?.r.id === 'mare_slash' && o?.tilt == null && P.essence === 'mare' && FogoArma.meu(p)) {
+      // Reaproveita a amostragem da lâmina de Pira, inclusive a mão que acabou de golpear.
+      i.mao = Porte.pecas[1]?.onde === 'mao' && CorteExp2.M_[1].tj > CorteExp2.M_[0].tj ? 1 : 0;
+      i.emPe = false;
+      CorteExp2.prende(i);
+      CorteExp2.vivos.push({i, r:i.r});
+    }
+    return i;
   },
   meios: new Map(), meio(a, b) { let m = this.meios.get(a); if (!m) this.meios.set(a, m = new Map()); let c = m.get(b); if (!c) m.set(b, c = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2]); return c; },
   explosao(e, x, z, r, { small } = {}) { const k = e in PALETA_VFX ? e : 'neutro', R = VFXR.de('explosao_' + k), s = r / R.base, o = { scale: s, sizeK: small ? .85 : 1, light: small, rate: small ? 1.5 : 1, element: k, dir: P.aim }; this.lugar('explosao_' + k, { x, y: 0, z }, o); if (k === 'basalto' && !small && r >= 3.4) this.lugar('mandala_basalto', { x, y: .005, z }, { ...o, scale: r * 1.45 / VFXR.de('mandala_basalto').base }); },
@@ -6673,12 +6681,13 @@ const StylizedVFX = { esc: 1, brilho: 1, vel: 1, CH: 'athlas-vfx', NS: 230, NA: 
       // faíscas soltas do jogo inteiro (burst): gota que estica na velocidade, com miolo claro
       if (camada === 2) for (const p of VFX3D.ps) { if (p.l <= 0 || p.tp === 1 || na >= this.NA) continue; const k = p.l / p.d, s = p.s * .115 * min(1, k * 1.8); V.set(p.vx, p.vy, p.vz); const v = V.length(); V.applyQuaternion(I); X.set(p.x, p.y, p.z); Q.copy(cq).multiply(EQ2.setFromAxisAngle(Z, atan2(V.y, V.x) - PI / 2)); S.set(s * .62, s * (1.1 + min(1.5, v * .2)), 1); const c = this.c1 ||= [0, 0, 0], b = this.c2 ||= [0, 0, 0]; c[0] = p.r + (1 - p.r) * .45; c[1] = p.g + (1 - p.g) * .45; c[2] = p.b + (1 - p.b) * .45; b[0] = p.r; b[1] = p.g; b[2] = p.b; poe(this.ar, na++, 8, 0, 0, 1, c, 1, b); } }
     for (const [L, n] of [[this.chao, nc], [this.ar, na]]) { L.count = n; L.visible = n > 0; if (!n) continue; for (const a of [L.instanceMatrix, L.geometry.attributes.aP, L.geometry.attributes.aA, L.geometry.attributes.aB, L.geometry.attributes.aC]) { a.clearUpdateRanges(); a.addUpdateRange(0, n * a.itemSize); a.needsUpdate = true; } }
-    this.fitas(cp); PiraFogo.flush(); },
+    this.fitas(cp); MareVFX.flush(); PiraFogo.flush(); },
   fitas(cp) { const A = this.ib.array, N = this.NL, P0 = this.P, ix = this.ix, V = this.V1, BR = this.BR ||= [1, 1, 1], T = this.T1 ||= new THREE.Vector3(); let v = 0, q = 0;
     const grava = (i, u, ponta, fl, w, a, m, d, n, op) => { for (let j = 0; j < 2; j++) { const b = (v + i * 2 + j) * 20, s = j * 3; A[b] = P0[s]; A[b + 1] = P0[s + 1]; A[b + 2] = P0[s + 2]; A[b + 3] = ponta; A[b + 4] = 1 - j; A[b + 5] = fl; A[b + 6] = w; A[b + 7] = a[0]; A[b + 8] = a[1]; A[b + 9] = a[2]; A[b + 10] = m[0]; A[b + 11] = m[1]; A[b + 12] = m[2]; A[b + 13] = d[0]; A[b + 14] = d[1]; A[b + 15] = d[2]; A[b + 16] = n[0]; A[b + 17] = n[1]; A[b + 18] = n[2]; A[b + 19] = op; } if (i) { const b = v + i * 2; ix[q++] = b - 2; ix[q++] = b - 1; ix[q++] = b; ix[q++] = b - 1; ix[q++] = b + 1; ix[q++] = b; } };
     // fitas das receitas: chegam prontas, com o progresso já resolvido
     let nr = 0, ne = 0; const fx = r => { if (nr >= this.NR || r.W < .003 || r.op < .01) return; const cd = cos(r.dir), sd = sin(r.dir), cr = cos(r.rx), sr = sin(r.rx), cz = cos(r.rz || 0), sz = sin(r.rz || 0), op = r.add ? -r.op : r.op, fim = r.fatia || 1; if (r.tipo === 'trilha' || r.tipo === 'linha') { if (r.len < .05) return; const l = hypot(r.dx, r.dy || 0, r.dz) || 1; T.set(r.dx / l, (r.dy || 0) / l, r.dz / l); } nr++;
-      for (let i = 0; i < N; i++) { const u = i / (N - 1); let ox, oy, oz, bx, by, bz;
+      const secoes = MareVFX.reserva(r), ultimo = secoes || N-1;
+      for (let i = 0; i <= ultimo; i++) { const u = i / ultimo; let ox, oy, oz, bx, by, bz;
         if (r.tipo === 'quebra') {
           // Três faixas contíguas: parede, dobra e lábio. A base permanece na água.
           const a = r.a0 + (u - .5) * r.A, ca = cos(a - r.dir), sa = sin(a - r.dir);
@@ -6699,12 +6708,14 @@ const StylizedVFX = { esc: 1, brilho: 1, vel: 1, CH: 'athlas-vfx', NS: 230, NA: 
           ox = r.x + ca*R; oz = r.z + sa*R;
           bx = r.x + ca*max(0,R-w); bz = r.z + sa*max(0,R-w);
           oy = r.y + r.H*u*u + .11*w; by = r.y + r.H*u*u;
-        } else if (r.tipo === 'arco' || r.tipo === 'anel') { let a, w, y = 0; if (r.tipo === 'arco') { a = r.a0 + r.ds * r.A * (lerp(r.c * r.h, r.h, u) - .5); w = r.W * sin(PI * u ** 1.35) ** .8; if (r.wave) y = r.wave * sin(a * 5 + r.t * 9) * r.R * .3; } else { a = r.a0 + u * PI * 2 * fim; w = r.W * (r.fatia ? sin(PI * u) ** .5 : 1 + .3 * sin(a * 3 + (r.ph || 0))) * (r.quebra ? clamp(1.5 - r.quebra * (2 + 1.1 * sin((a - r.a0) * 5 + (r.ph || 0))), 0, 1) : 1); y = r.wave * sin(a * r.n + (r.ph || 0) + (r.t || 0) * 9) * r.R; }
+        } else if (r.tipo === 'arco' || r.tipo === 'anel') { let a, w, y = 0; if (r.tipo === 'arco') { a = r.a0 + r.ds * r.A * (lerp(r.c * r.h, r.h, u) - .5); w = r.corteMare ? min(r.R*.74,r.W)*(.04+.96*u**1.38) : r.W * sin(PI * u ** 1.35) ** .8; if (r.wave) y = r.wave * sin(a * 5 + r.t * 9) * r.R * .3; } else { a = r.a0 + u * PI * 2 * fim; w = r.W * (r.fatia ? sin(PI * u) ** .5 : 1 + .3 * sin(a * 3 + (r.ph || 0))) * (r.quebra ? clamp(1.5 - r.quebra * (2 + 1.1 * sin((a - r.a0) * 5 + (r.ph || 0))), 0, 1) : 1); y = r.wave * sin(a * r.n + (r.ph || 0) + (r.t || 0) * 9) * r.R; }
           const ca = cos(a), sa = sin(a), Ri = max(0, r.R - w * r.hz); for (let j = 0; j < 2; j++) { const rr = j ? Ri : r.R, x0 = ca * rr, y0 = y - (j ? w * r.vt : 0), z0 = sa * rr, y2 = y0 * cr - z0 * sr, z2 = y0 * sr + z0 * cr, x3 = x0 * cz - y2 * sz, y3 = x0 * sz + y2 * cz, X = r.x + x3 * cd + z2 * sd, Y = max(.05, r.y + y3), Z = r.z - x3 * sd + z2 * cd; if (j) { bx = X; by = Y; bz = Z; } else { ox = X; oy = Y; oz = Z; } } }
         else if (r.tipo === 'helice') { const g = lerp(r.c, r.h, u), a = r.a0 + g * r.giros * PI * 2, R = lerp(r.R, r.R1, g), w = r.W * sin(PI * u) ** .7, y = r.y + r.H * g; ox = bx = r.x + cos(a) * R; oz = bz = r.z + sin(a) * R; oy = y + w; by = y - w; }
         else { let x, y, z, w; if (r.tipo === 'linha') { const g = lerp(r.c * r.h, r.h, u) * r.len; x = r.x + T.x * g; y = r.y; z = r.z + T.z * g; w = r.W * .5 * (u < .72 ? (u / .72) ** .7 : 1 - ((u - .72) / .28) ** 1.6) * (1 - r.c * .7); } else { const g = (1 - u) * r.len * (1 - r.c), am = r.wave * (1 - u) * sin((1 - u) * 8 - r.t * 26); x = r.x - T.x * g - T.z * am; y = max(.05, r.y - T.y * g); z = r.z - T.z * g + T.x * am; w = r.W * .5 * u ** .8 * (u > .93 ? .75 : 1); } V.set(cp.x - x, cp.y - y, cp.z - z).cross(T).normalize(); if (V.y < 0) V.negate(); ox = x + V.x * w; oy = y + V.y * w; oz = z + V.z * w; bx = x - V.x * w; by = y - V.y * w; bz = z - V.z * w; }
-        P0[0] = ox; P0[1] = oy; P0[2] = oz; P0[3] = bx; P0[4] = by; P0[5] = bz; const fluxo = r.tipo === 'quebra' && r.faixa !== 0 ? 0 : r.fluxo;
-        grava(i, u, !fluxo && (r.tipo === 'anel' || r.tipo === 'quebra') ? 0 : u, r.fl, fluxo || r.w, r.cA, r.cB, r.cD, r.cN, op); } v += N * 2; };
+        P0[0] = ox; P0[1] = oy; P0[2] = oz; P0[3] = bx; P0[4] = by; P0[5] = bz;
+        if (secoes) { MareVFX.secao(r,P0,i,secoes,op); continue; }
+        const fluxo = r.tipo === 'quebra' && r.faixa !== 0 ? 0 : r.fluxo;
+        grava(i, u, !fluxo && (r.tipo === 'anel' || r.tipo === 'quebra') ? 0 : u, r.fl, fluxo || r.w, r.cA, r.cB, r.cD, r.cN, op); } if (!secoes) v += N * 2; };
     const bola = (x, y, z, sx, sy, op, fl, C, t, nor) => { const e = this.esferas[ne]; if (!e) return; ne++; const U = e.material.uniforms; e.visible = true; e.position.set(x, y, z); e.scale.set(sx, sy, sx); U.uK.value = op; U.uF.value = fl; U.uT.value = t; U.uN.value = nor ? 1 : 0; U.uC.value.fromArray(C[0]); U.uP.value.fromArray(C[1]); U.uR.value.fromArray(C[2]); };
     for (const i of VFXR.pool) if (i.on) VFXR.fitas(i, fx, bola); for (let i = ne; i < 4; i++) this.esferas[i].visible = false;
     for (const r of this.F) { if (r.t >= r.l || r.wait > 0) continue; if (r.tipo === 'trilha' && r.hn < 2) continue; const k = r.t / r.l, h = r.vivo ? 1 : EASE.outExpo(min(1, k * 1.9)), c = k < .34 || r.vivo ? 0 : ((k - .34) / .66) ** 1.25, cd = cos(r.dir), sd = sin(r.dir), cr = cos(r.rx), sr = sin(r.rx), fl = r.fl && r.tipo !== 'trilha' ? clamp(1.3 - r.t / r.fl, 0, 1) : 0, cresc = r.r0 + (1 - r.r0) * EASE.outExpo(min(1, k * (r.tipo === 'anel' ? 1.2 : 1.7))), nasce = r.vivo ? min(1, r.t / .12 + .1) : 1;
@@ -6787,7 +6798,7 @@ const VFXR = { CH: 'athlas-vfx-receitas', CHI: 'athlas-vfx-imagens', MAX: 110, C
     const crista = (tam, ms, o) => sp('Crista de espuma', 'foam_curl', tam*.18, tam, ms, { ...agua, hitFlash:false, push:.08, ...o });
     r('mare_projectile', 'Maré: Jato', 'Maré', { sustain:true, base:.4, anchor:'path', moveSpeed:13 }, [
       glow('mare',1.05,560,.35),
-      ri('Jato', { ...agua, path:'trail', width:.56, radius:2.5, wave:.19, durationMs:380, hitFlash:false }),
+      ri('Jato', { ...agua, path:'trail', width:.74, radius:2.5, wave:.19, durationMs:380, hitFlash:false }),
       ri('Fio de espuma', { ...espuma, path:'trail', width:.16, radius:2.1, wave:.35, offsetY:.13, durationMs:330 }),
       borbulha(6,{ speed:.65, riseY:.65, itemSize:.11, durationMs:420 }),
       sp('Gota', 'droplet', .22, .54, 520, { ...agua, facing:'direction', stretchX:1.22, push:.26 }),
@@ -6805,7 +6816,7 @@ const VFXR = { CH: 'athlas-vfx-receitas', CHI: 'athlas-vfx-imagens', MAX: 110, C
     r('mare_shield', 'Maré: Escudo de Água', 'Maré', { sustain:true, base:1, anchor:'self' }, [
       mand('mare',1.13,950,{rotEnd:-35,opacityStart:.66}),
       c('energy_sphere','Película de água','soft_glow',{ ...espuma, hitFlash:true, offsetY:1.02, scaleStart:.18, scaleEnd:1.13, stretchY:1.12, durationMs:710, rotEnd:95, orbitRadius:1.06, orbitTilt:24, width:.072, wave:.06 }),
-      ri('Corrente orbital',{ ...agua, radius:1.12, offsetY:.97, width:.17, arcDeg:115, tiltX:-27, count:2, fanDeg:180, rotEnd:-206, durationMs:1100, hitFlash:false }),
+      ri('Corrente orbital',{ ...agua, radius:1.12, offsetY:.97, width:.31, arcDeg:148, tiltX:-27, count:2, fanDeg:180, rotEnd:-206, durationMs:1100, hitFlash:false }),
       borbulha(6,{radius:.92, riseY:1.85, speed:0, spiralTwist:-98, durationMs:1050, itemSize:.103})
     ]);
     r('mare_shield_break', 'Maré: Escudo estoura', 'Maré', { base:1, anchor:'self' }, [
@@ -6826,25 +6837,27 @@ const VFXR = { CH: 'athlas-vfx-receitas', CHI: 'athlas-vfx-imagens', MAX: 110, C
       gotas(9,{radius:4.6,offsetY:1.77,emit:'cone',spreadDeg:57,speed:4.4,riseY:3.4,gravity:21,delayMs:199,durationMs:520,itemSize:.14,heavyOnly:true}),
       borbulha(6,{offsetZ:2.85,radius:1.35,fill:true,heavyOnly:true})
     ]);
-    r('mare_slash', 'Maré: Corte', 'Maré', { base:2.6, anchor:'self' }, this.corteF(ri,glow,'mare',cl,fo,[
-      ri('Fio de espuma',{ ...espuma, radius:2.64, width:.23, offsetY:1.12, tiltX:16, arcDeg:142, wave:.09, durationMs:275, scaleStart:.8 }),
-      quebra('Onda baixa',2.51,.51,138,370,{delayMs:37,scaleStart:.56}),
-      gotas(7,{offsetY:1,offsetZ:1.57,emit:'cone',spreadDeg:124,speed:5.6,riseY:3.3,durationMs:478}),
-      borbulha(3,{offsetZ:1.85,radius:.55,durationMs:540})
-    ]));
-    r('mare_spin', 'Maré: Giro', 'Maré', { base:2.6, anchor:'self' }, [
-      ri('Duas correntes',{ ...agua, offsetY:1, radius:2.6, width:.86, arcDeg:193, count:2, fanDeg:180, tiltX:7, wave:.125, rotEnd:152, durationMs:360, scaleStart:.8, side:-1 }),
-      ri('Espuma do giro',{ ...espuma, offsetY:1.08, radius:2.67, width:.17, arcDeg:150, count:2, fanDeg:180, tiltX:7, rotStart:16, rotEnd:169, durationMs:385, scaleStart:.8, side:-1 }),
-      gotas(10,{offsetY:1,radius:1.95,speed:3.65,riseY:2.3,durationMs:425}),
-      borbulha(5,{offsetY:.87,radius:2.32,durationMs:560})
+    r('mare_slash','Maré: Corte','Maré',{ base:2.6, anchor:'self' },[
+      ri('Lâmina de água',{ ...agua, offsetY:1.15, radius:2.6, width:1.58, arcDeg:201, tiltX:12,
+        wave:.061, durationMs:335, scaleStart:.88, hitFlash:false }),
+      gotas(18,{emit:'cone',radius:2.63,spreadDeg:201,offsetY:1.15,stagger:7,speed:2.85,riseY:2.4,
+        gravity:12,itemSize:.125,durationMs:323,stretchX:.62,spiralTwist:16})
+    ]);
+    r('mare_spin','Maré: Giro','Maré',{ base:2.6, anchor:'self' },[
+      ri('Volta da maré',{ ...agua, offsetY:1.13, radius:2.6, width:1.62, arcDeg:352,
+        tiltX:7, wave:.067, durationMs:510, scaleStart:.86, side:-1, hitFlash:false }),
+      gotas(25,{offsetY:1.1,radius:2.6,emit:'cone',spreadDeg:352,stagger:8,speed:2.9,
+        riseY:2.55,gravity:13,itemSize:.13,durationMs:395,spiralTwist:-18,stretchX:.64})
     ]);
     r('mare_thrust', 'Maré: Estocada', 'Maré', { base:3, anchor:'self' }, [
-      ri('Jato sob pressão',{ ...agua, path:'line', offsetY:1, radius:3, width:.63, durationMs:227 }),
+      ri('Jato sob pressão',{ ...agua, path:'line', offsetY:1, radius:3, width:.88, durationMs:255 }),
       ri('Fio de espuma',{ ...espuma, path:'line', offsetY:1.14, radius:2.87, width:.18, durationMs:250, delayMs:22 }),
       sp('Frente do jato','crescent_thin',.16,.52,245,{ ...espuma, offsetY:1, offsetZ:2.91, facing:'direction', delayMs:39 }),
       gotas(6,{offsetY:1,offsetZ:2.77,emit:'cone',spreadDeg:129,speed:4.2,riseY:2.6,delayMs:61,durationMs:370})
     ]);
     r('mare_hit', 'Maré: Acerto', 'Maré', { previewY:1.2 }, [
+      c('stacked_rings','Borda líquida','ring_clean',{ ...agua, count:1, radius:.66, width:.245,
+        wave:.14, tiltX:26, durationMs:280, scaleStart:.16, endMode:'break', hitFlash:false }),
       ...this.acertoF(sp,glow,pt,'mare',cl,fo),
       crista(.52,290,{rotStart:-49,rotEnd:43,endMode:'break',push:.57,opacityEnd:.35}),
       gotas(5,{offsetY:0,speed:4.3,riseY:2.9,durationMs:420,itemSize:.15})
@@ -6865,7 +6878,7 @@ const VFXR = { CH: 'athlas-vfx-receitas', CHI: 'athlas-vfx-imagens', MAX: 110, C
     r('zefiro_dash', 'Zéfiro: Dash', 'Zéfiro', { sustain: true, base: 1, anchor: 'path', moveSpeed: 16 }, [pt('Linhas de velocidade', 'droplet', 10, { ...cl('zefiro'), stretchX: .15, offsetY: .95, emit: 'cone', spreadDeg: 30, radius: .55, fill: true, speed: .5, riseY: 0, gravity: 0, itemSize: .6, durationMs: 220, hitFlash: false }), sp('Giro do vento', 'crescent_thin', .3, .85, 260, { ...cl('zefiro'), offsetY: .9, stretchY: .6, count: 2, randomRot: true, rotEnd: 260, hitFlash: false, push: -.3 }), ri('Fita do vento', { ...cl('zefiro'), path: 'trail', offsetY: .9, width: .5, radius: 2.8, wave: .35, durationMs: 300, hitFlash: false })]);
     const das = (e, n, cat, mais) => r(e + '_dash', n, cat, { sustain: true, base: 1, anchor: 'path', moveSpeed: 14 }, [pt('Linhas de velocidade', 'droplet', 7, { ...cl(e), stretchX: .15, offsetY: .95, emit: 'cone', spreadDeg: 30, radius: .5, fill: true, speed: .5, riseY: 0, gravity: 0, itemSize: .52, durationMs: 200, hitFlash: false }), ...mais]);
     das('mare', 'Maré: Dash', 'Maré', [
-      ri('Esteira líquida',{ ...agua, path:'trail', offsetY:.32, width:.65, wave:.24, radius:2.6, durationMs:320, hitFlash:false }),
+      ri('Esteira líquida',{ ...agua, path:'trail', offsetY:.32, width:.85, wave:.24, radius:2.6, durationMs:320, hitFlash:false }),
       gotas(8,{offsetY:.28,speed:2.4,riseY:3.65,gravity:15,itemSize:.2,durationMs:430}),
       borbulha(4,{offsetY:.36,radius:.32,fill:true,riseY:1.25,itemSize:.135,durationMs:520})
     ]);
@@ -6962,9 +6975,20 @@ const VFXR = { CH: 'athlas-vfx-receitas', CHI: 'athlas-vfx-imagens', MAX: 110, C
   /** Desenha os sprites de uma receita. poe(chao, forma, clarao, buraco, opacidade, cores, normal?, tingir) grava uma peça no lote; X, Q e S são os do StylizedVFX. */
   sprites(i, T) { const { X, Q, S, V, I, CH, Z, cq, cp, poe } = T, r = i.r, rx = -i.dz, rz = i.dx, E = i.e * i.kSeg, B = i.b * i.kSeg; for (const l of r.layers) { if (!l.visible || (i.leve && l.heavyOnly) || (i.so && !i.so.includes(l.type))) continue; const ty = l.type; if (ty !== 'billboard_sprite' && ty !== 'ground_mandala' && ty !== 'particle_burst') continue; const C = this.tinta(i, l), f = this.forma(i, l), chao = ty === 'ground_mandala', cv = CURVAS_VFX[l.curve], nor = l.blend === 'normal', glow = l.shape === 'soft_glow' ? StylizedVFX.brilho : 1, folga = l.push + (chao ? 0 : i.folga);
       const ox = i.x + (rx * l.offsetX * i.lado + i.dx * l.offsetZ) * E, oz = i.z + (rz * l.offsetX * i.lado + i.dz * l.offsetZ) * E, oy = i.y + l.offsetY * (chao ? 1 : lerp(1, B, .6));
-      if (ty === 'particle_burst') { const n = max(1, Math.round(l.count * (T.lab ? 1 : VFX3D.q))), D = l.durationMs / 1000; for (let j = 0; j < n; j++) { let s = i.t - (l.delayMs + j * l.stagger) / 1000, sem = i.semente + j * 3.7; if (s < 0) continue; if (r.sustain) { const fa = (j / n) * D, m = Math.floor((s - fa) / D), nasceu = m * D + fa; if (m < 0 || (i.solto >= 0 && nasceu + (l.delayMs + j * l.stagger) / 1000 > i.solto)) continue; s -= nasceu; sem += m * 5.3; } const R1 = this.rnd(sem, 1), R2 = this.rnd(sem, 2), R3 = this.rnd(sem, 3), R4 = this.rnd(sem, 4), vida = r.sustain ? D : D * (.72 + .28 * R1), k = s / vida; if (k >= 1) continue;
-          const vs = E > 1 ? Math.sqrt(E) : E, a0 = l.emit === 'cone' ? ((j + .5) / n - .5) * l.spreadDeg * DEG + (R1 - .5) * .3 : (j + R1 * .6) / n * PI * 2 + (l.emit === 'spiral' ? s * 5 : 0), q0 = l.radius * E * (l.fill ? Math.sqrt(R2) : 1), v = l.speed * vs * (.65 + R2 * .6), up = l.riseY * vs * (.55 + R3 * .8);
-          const em = u => { const d = l.emit === 'inflow' ? max(0, q0 - v*u) : q0 * (l.emit === 'cone' && l.fill ? 0 : 1) + v * (1 - Math.exp(-1.6 * u)) / 1.6, a = a0 + l.spiralTwist * DEG * (u / vida) * i.lado, ca = cos(a) * d, sa = sin(a) * d; let x, z; if (l.emit === 'cone') { x = i.dx * ca + rx * sa; z = i.dz * ca + rz * sa; if (l.fill) { const w = (R3 - .5) * 2 * q0; x += rx * w; z += rz * w; } } else { x = rx * ca + i.dx * sa; z = rz * ca + i.dz * sa; } return [ox + x - (r.sustain ? i.vx * u : 0), max(.05, oy + (l.fill && l.emit === 'cone' ? (R4 - .5) * 1.3 : 0) + up * u - l.gravity * u * u / 2), oz + z - (r.sustain ? i.vz * u : 0)]; }, p = em(s); X.set(p[0], p[1], p[2]);
+      if (ty === 'particle_burst') { const n = max(1, Math.round(l.count * (T.lab ? 1 : VFX3D.q))), D = l.durationMs / 1000;
+        const corte = (r.id==='mare_slash' || r.id==='mare_spin') && l.emit==='cone';
+        const intervalo = corte ? l.stagger*l.count/n : l.stagger;
+        for (let j = 0; j < n; j++) { let s = i.t - (l.delayMs + j * intervalo) / 1000, sem = i.semente + j * 3.7; if (s < 0) continue; if (r.sustain) { const fa = (j / n) * D, m = Math.floor((s - fa) / D), nasceu = m * D + fa; if (m < 0 || (i.solto >= 0 && nasceu + (l.delayMs + j * l.stagger) / 1000 > i.solto)) continue; s -= nasceu; sem += m * 5.3; } const R1 = this.rnd(sem, 1), R2 = this.rnd(sem, 2), R3 = this.rnd(sem, 3), R4 = this.rnd(sem, 4), vida = r.sustain ? D : D * (.72 + .28 * R1), k = s / vida; if (k >= 1) continue;
+          const vs = E > 1 ? Math.sqrt(E) : E, a0 = corte ?
+            (smooth(0,1,(j+.5)/n)-.5)*l.spreadDeg*DEG*i.arco*i.lado*(r.id==='mare_spin' ? -1 : 1)
+            + (i.traj ? MareVFX.alinha(i,l.spreadDeg*DEG*i.arco) : 0) : l.emit === 'cone' ? ((j + .5) / n - .5) * l.spreadDeg * DEG + (R1 - .5) * .3 : (j + R1 * .6) / n * PI * 2 + (l.emit === 'spiral' ? s * 5 : 0), q0 = l.radius * E * (l.fill ? Math.sqrt(R2) : 1), v = l.speed * vs * (.65 + R2 * .6), up = l.riseY * vs * (.55 + R3 * .8);
+          const em = u => { const d = l.emit === 'inflow' ? max(0, q0 - v*u) : q0 * (l.emit === 'cone' && l.fill ? 0 : 1) + v * (1 - Math.exp(-1.6 * u)) / 1.6, a = a0 + l.spiralTwist * DEG * (u / vida) * i.lado, ca = cos(a) * d, sa = sin(a) * d; let x, z, altura=0; if (l.emit === 'cone') {
+            let lado=sa;
+            if (corte) {
+              const incl=i.incl ?? (r.id==='mare_spin' ? 7 : 12)*DEG*i.lado;
+              altura=-sin(a0)*q0*sin(incl); lado*=cos(incl);
+            }
+            x = i.dx * ca + rx * lado; z = i.dz * ca + rz * lado; if (l.fill) { const w = (R3 - .5) * 2 * q0; x += rx * w; z += rz * w; } } else { x = rx * ca + i.dx * sa; z = rz * ca + i.dz * sa; } return [ox + x - (r.sustain ? i.vx * u : 0), max(.05, oy + altura + (l.fill && l.emit === 'cone' ? (R4 - .5) * 1.3 : 0) + up * u - l.gravity * u * u / 2), oz + z - (r.sustain ? i.vz * u : 0)]; }, p = em(s); X.set(p[0], p[1], p[2]);
           const g = l.itemSize * B * (.7 + R4 * .6) * lerp(l.scaleStart, l.scaleEnd, cv(k)) * this.fim(l, k); if (g < .004) continue; let sy = g * l.stretchY; if (l.alignVel) { const b = em(s + .02); V.set(b[0] - p[0], b[1] - p[1], b[2] - p[2]); const vv = V.length() / .02; V.applyQuaternion(I); Q.copy(cq).multiply(EQ2.setFromAxisAngle(Z, atan2(V.y, V.x) - PI / 2)); sy *= 1 + min(1, vv * .09); } else Q.copy(cq).multiply(EQ2.setFromAxisAngle(Z, (lerp(l.rotStart, l.rotEnd, k) + (l.randomRot || l.rotEnd ? R1 * 360 : 0)) * DEG)); if (folga) X.addScaledVector(V.subVectors(cp, X).normalize(), folga); S.set(g * l.stretchX, sy, 1);
           poe(false, f === 1 && j % 2 ? 2 : f, l.hitFlash ? clamp(1.35 - s / .06, 0, 1) : 0, this.buraco(l, k), this.opac(l, k) * glow, j % 3 ? C[1] : C[0], j % 3 === 1 ? C[2] : f === 8 ? C[1] : C[2], C[0], nor, l.tintSprite); } continue; }
       for (let j = 0; j < l.count; j++) { if (!this.prog(i, l, j * l.stagger)) continue; const k = this.k1, s = this.k2, u = s / (l.durationMs / 1000), a = (l.fanDeg ? ((j + .5) / l.count - .5) * l.fanDeg * DEG + PI / 2 : j / l.count * PI * 2) + l.spiralTwist * DEG * u, R = l.radius * E; X.set(ox + (rx * cos(a) + i.dx * sin(a)) * R, oy + l.riseY * EASE.outCubic(min(1, k)) * lerp(1, B, .6) + (chao ? j * .002 : 0), oz + (rz * cos(a) + i.dz * sin(a)) * R); const g = lerp(l.scaleStart, l.scaleEnd, cv(k)) * (chao ? E : B) * this.fim(l, k) * (l.endMode === 'break' && k > .42 ? 1 + (k - .42) * .2 : 1); if (g < .004) continue;
@@ -6974,10 +6998,11 @@ const VFXR = { CH: 'athlas-vfx-receitas', CHI: 'athlas-vfx-imagens', MAX: 110, C
   /** Fitas e esferas. fx(o) recebe a fita pronta para virar vértices. */
   fitas(i, fx, esfera) { const E = i.e * i.kSeg, rx = -i.dz, rz = i.dx, o = this.O ||= {}; for (const l of i.r.layers) { const ty = l.type; if (!l.visible || (i.leve && l.heavyOnly) || (i.so && !i.so.includes(ty)) || !/^(sta|rib|spi|ene)/.test(ty)) continue; const C = this.tinta(i, l), cv = CURVAS_VFX[l.curve], sus = i.r.sustain; o.cN = C[0]; o.cB = C[1]; o.cD = C[2]; o.cA = StylizedVFX.meio(C[1], C[0]);
       // Valor negativo no canal do brilho leva o tempo local ao shader, inclusive na pausa do Laboratório.
+      o.corteMare = (i.r.id==='mare_slash' || i.r.id==='mare_spin') && ty==='ribbon_slash' && l.path==='arc';
       o.fluxo = i.r.category === 'Maré' && ty !== 'energy_sphere' ? -1 - i.t % 10 : 0;
       o.x = i.x + (rx * l.offsetX * i.lado + i.dx * l.offsetZ) * E; o.z = i.z + (rz * l.offsetX * i.lado + i.dz * l.offsetZ) * E; const y0 = i.y + l.offsetY * lerp(1, i.b, .6); o.dir = -atan2(i.dz, i.dx); const lado = i.lado * l.side; o.rx = l.tiltX * DEG * i.lado; o.rz = l.tiltZ * DEG;
       if (ty === 'energy_sphere') { if (!this.prog(i, l, 0)) continue; const k = this.k1, s = this.k2, g = lerp(l.scaleStart, l.scaleEnd, cv(k)) * i.b * i.kSeg * this.fim(l, k), op = this.opac(l, k), fl = l.hitFlash ? clamp(1.35 - s / .1, 0, 1) : 0; if (g < .01) continue; esfera(o.x, y0, o.z, g * l.stretchX, g * l.stretchY, op, max(fl, i.pulso), C, i.t, l.blend === 'normal'); if (!l.orbitRadius) continue; Object.assign(o, { tipo: 'anel', y: y0, R: l.orbitRadius * g, W: l.width, hz: .5, vt: 1, wave: l.wave, n: 4, a0: lerp(l.rotStart, l.rotEnd, s / (l.durationMs / 1000)) * DEG, rx: l.orbitTilt * DEG, fatia: .82, quebra: 0, fl, op, add: l.blend !== 'normal', h: 1, c: 0, w: 1 }); fx(o); continue; }
-      const N = l.count; for (let j = 0; j < N; j++) { if (!this.prog(i, l, j * l.stagger)) continue; const k = this.k1, s = this.k2, u = s / (l.durationMs / 1000), esc = lerp(l.scaleStart, l.scaleEnd, cv(k)), preso = sus && i.solto < 0, sai = l.endMode === 'fade' ? 0 : k < .4 ? 0 : ((k - .4) / .6) ** 1.25; o.fl = l.hitFlash ? clamp(1.35 - s / .055, 0, 1) : 0; o.op = this.opac(l, k); o.add = l.blend !== 'normal'; o.w = 1; o.wave = l.wave; o.n = 5; o.fatia = 0; o.quebra = 0; o.y = y0; o.t = s; const gira = lerp(l.rotStart, l.rotEnd, u) * DEG * lado, f = N > 1 ? j / (N - 1) : 0;
+      const N = l.count; for (let j = 0; j < N; j++) { if (!this.prog(i, l, j * l.stagger)) continue; const k = this.k1, s = this.k2, u = s / (l.durationMs / 1000), esc = lerp(l.scaleStart, l.scaleEnd, cv(k)), preso = sus && i.solto < 0, sai = l.endMode === 'fade' ? 0 : k < .4 ? 0 : ((k - .4) / .6) ** 1.25; o.fl = l.hitFlash ? clamp(1.35 - s / .055, 0, 1) : 0; o.op = this.opac(l, k); o.add = l.blend !== 'normal'; o.w = 1; o.wave = l.wave; o.n = 5; o.fatia = 0; o.quebra = 0; o.y = y0; o.t = s; o.erosao = l.endMode==='fade' ? 0 : smooth(.5,1,k); const gira = lerp(l.rotStart, l.rotEnd, u) * DEG * lado, f = N > 1 ? j / (N - 1) : 0;
         if (ty === 'stacked_rings') Object.assign(o, { tipo: 'anel', y: y0 + j * l.gap + l.riseY * EASE.outCubic(min(1, k)) * (j + 1) / N * lerp(1, i.b, .5), R: l.radius * E * esc * lerp(1, l.topRatio === CAMADA_VFX.topRatio ? 1 : l.topRatio, f), W: l.width * lerp(1, i.b, .6) * min(1, k * 9 + (sus ? .3 : 0)) * (l.endMode === 'shrink' ? 1 - sai : 1), hz: .4, vt: 1, a0: gira * (j % 2 ? -1 : 1) + j * 1.7, quebra: l.endMode === 'break' ? sai : 0, ph: j * 1.7 });
         else if (ty === 'ribbon_slash' && l.path === 'breaker') {
           const queda = smooth(.44,.88,k);
@@ -6997,6 +7022,13 @@ const VFXR = { CH: 'athlas-vfx-receitas', CHI: 'athlas-vfx-imagens', MAX: 110, C
         }
         else if (l.style === 'helix') Object.assign(o, { tipo: 'helice', R: l.radius * E * (sus ? 1 : 1), R1: l.radius * E * l.topRatio, H: l.height * lerp(1, i.b, .6), giros: l.turns * lado, a0: gira + j / N * PI * 2, W: l.width / 2 * lerp(1, i.b, .5), h: preso ? 1 : EASE.outExpo(min(1, k * 1.9)), c: preso ? 0 : sai });
         else { const R = l.radius * E * lerp(1, l.topRatio, f) * (sus ? min(1, .5 + esc * .5) : esc), par = l.arcDeg <= 170 ? 2 : 1; for (let q = 0; q < par; q++) { Object.assign(o, { tipo: 'arco', y: y0 + l.height * lerp(1, i.b, .6) * f, R, W: l.width * lerp(1, i.b, .6) * lerp(1, .7, f) * (1 - sai * .4), hz: lerp(1, .4, l.stand), vt: l.stand, A: l.arcDeg * DEG, a0: gira * (1 + f * .5) + q * PI + j * .9, ds: l.rotEnd < l.rotStart ? -lado : lado, h: preso || sus ? 1 : EASE.outExpo(min(1, k * 1.9)), c: preso ? 0 : sai, rx: o.rx0 = l.tiltX * DEG + (j % 2 ? .07 : -.07) }); fx(o); } continue; }
+        if (o.corteMare) {
+          if (i.traj) o.a0 += MareVFX.alinha(i,o.A);
+          o.h = smooth(0,.42,k);
+          o.c = smooth(.17,1,k)**1.35;
+          o.op *= smooth(0,.14,k);
+          o.y -= .26*o.erosao;
+        }
         fx(o); } } } };
 /** A porta única dos efeitos: receita (id ou objeto), lugar { x, y, z } e opções. */
 function playVFXRecipe(rec, pos, options) { return VFXR.toca(typeof rec === 'string' ? VFX_RECIPES[rec] : rec, pos, options); }
@@ -7354,7 +7386,7 @@ const CorteExp2 = { ID: 'pira_slash_exp2', CH: 'athlas-pira-exp2', NV: 10, COL: 
   tempo(t) { return t <= this.VAI ? t : this.VAI + (t - this.VAI) / CONFIG_PIRA_EXP2.duracao; }, total(T) { return this.VAI + max(0, T - this.VAI) * CONFIG_PIRA_EXP2.duracao; },
   /* ---- trajetória ---- */
   /** Base e ponta de cada lâmina neste quadro, em relação aos pés do herói (ou à sela). O maior salto entre poses é o golpe. */
-  amostra() { if (P.essence !== 'pira' && !this.vivos.length) return; const v = this.ult, lim = (this.E_ = FogoArma.est()).F.salto || .8, alt = P.y + (Cavalgada.on ? Cavalgada.vis.y : 0);
+  amostra() { if (P.essence !== 'pira' && P.essence !== 'mare' && !this.vivos.length) return; const v = this.ult, lim = (this.E_ = FogoArma.est()).F.salto || .8, alt = P.y + (Cavalgada.on ? Cavalgada.vis.y : 0);
     for (let h = 0; h < 2; h++) { const p = Porte.pecas[h], q = this.M_[h], D = p?.m.userData.tip; if (!D || p.onde !== 'mao' || !P.weapon) continue; const m = p.m; m.updateWorldMatrix(true, false); const ax = q.a.x, ay = q.a.y, az = q.a.z; v.copy(q.b); for (const [o, k] of [[q.a, D[0]], [q.b, D[1]]]) { o.set(k[0], k[1], 0).applyMatrix4(m.matrixWorld); o.x -= P.pos.x; o.y -= alt; o.z -= P.pos.z; } if (v.distanceToSquared(q.b) > lim) { q.a0.set(ax, ay, az); q.b0.copy(v); q.a1.copy(q.a); q.b1.copy(q.b); q.tj = now; } }
     if (this.vivos.length) { for (const V of this.vivos) if (V.r === V.i.r && V.i.on && V.i.t <= .07) this.prende(V.i); else V.fim = true; this.vivos = this.vivos.filter(V => !V.fim); } },
   /** Liga o golpe às poses reais, se a lâmina acabou de correr. */
@@ -7390,7 +7422,166 @@ const CorteExp2 = { ID: 'pira_slash_exp2', CH: 'athlas-pira-exp2', NV: 10, COL: 
       const o = Math.min(nc - 2, Math.floor(s * nc)) * 3, tx0 = p[o + 6] - p[o], ty0 = p[o + 7] - p[o + 1], tz0 = p[o + 8] - p[o + 2], m = hypot(tx0, ty0, tz0) || 1, ox = p[o] - i.x, oz = p[o + 2] - i.z, om = hypot(ox, oz) || 1, vt = l.speed * (.6 + r2 * .8), vo = l.speed * (br ? .45 : .5) * (.5 + r3), a = (1 - Math.exp(-2.6 * q)) / 2.6, v = Math.exp(-2.6 * q), sobe = l.riseY * (.5 + r3); const vx = (tx0 / m * vt + ox / om * vo) * v, vz = (tz0 / m * vt + oz / om * vo) * v, vy = ty0 / m * vt * v + sobe - l.gravity * q, vm = hypot(vx, vy, vz) || 1;
       const g = l.itemSize * E * (.6 + .7 * r3) * (br ? 1 : min(1.3, X.labareda)) * min(1, q / .05) * (k > .35 ? 1 - ((k - .35) / .65) ** 1.6 : 1); if (g < .01) continue; A.fill(0); A[0] = p[o] + (tx0 / m * vt + ox / om * vo) * a; A[1] = max(.08, p[o + 1] + ty0 / m * vt * a + sobe * q - l.gravity * q * q / 2); A[2] = p[o + 2] + (tz0 / m * vt + oz / om * vo) * a; A[3] = (sem * .0613 + j * .1733) % 1; A[4] = vx / vm; A[5] = vy / vm; A[6] = vz / vm; A[7] = g * 2 * l.stretchY; A[8] = g * 2 * l.stretchX * (br ? .4 : 1); A[16] = k > .4 ? (k - .4) * .9 : 0; A[17] = q; A[18] = 1; A[20] = br ? 1 : 0; A[23] = 1; PiraFogo.poe(2, K, A); } },
   antes() { for (const S of this.L) { S.usa = false; S.m[0].visible = S.m[1].visible = false; } }, depois() { let n = 0; for (const S of this.L) { if (S.usa) n++; else S.i = null; } this.n = n; } };
-StylizedVFX.init(); PiraFogo.init(); VFXR.ini();
+/** Maré — uma só malha para as superfícies de água. Cada instância une duas
+ * seções consecutivas da fita da receita. As linhas internas dão volume à crista. */
+const MareVFX = {
+  max: 1024, n: 0, anterior: new Float32Array(6), tinta: new THREE.Color(), rgb: new Float32Array(12),
+  init() {
+    const g = new THREE.InstancedBufferGeometry(), plano = new THREE.PlaneGeometry(1, 1, 1, 7);
+    g.setIndex(plano.index); g.setAttribute('position', plano.attributes.position); g.setAttribute('uv', plano.attributes.uv);
+    const ib = this.ib = new THREE.InstancedInterleavedBuffer(new Float32Array(this.max * 32), 32).setUsage(THREE.DynamicDrawUsage);
+    ['fora0','base0','fora1','base1','tomA','tomB','tomC','fase'].forEach((k,j) =>
+      g.setAttribute(k, new THREE.InterleavedBufferAttribute(ib, 4, j * 4)));
+    // Malha de ruído periódico, compartilhada até nos golpes em série.
+    const dados = new Uint8Array(128*128);
+    for (let j=0;j<dados.length;j++) dados[j] = VFXR.rnd(j,27)*256;
+    const ruido = new THREE.DataTexture(dados,128,128,THREE.RedFormat);
+    ruido.wrapS = ruido.wrapT = THREE.RepeatWrapping;
+    ruido.minFilter = ruido.magFilter = THREE.LinearFilter; ruido.needsUpdate = true;
+    const vars = 'varying vec4 v,tempo; varying vec3 fundo,corpo,nucleo; varying float flash;';
+    const mat = new THREE.ShaderMaterial({
+      name:'SuperficieMare', transparent:true, depthWrite:false, side:THREE.DoubleSide, forceSinglePass:true,
+      blending:THREE.CustomBlending, blendSrc:THREE.OneFactor, blendDst:THREE.OneMinusSrcAlphaFactor,
+      uniforms:{ mapa:{value:ruido}, brilho:{value:1} },
+      vertexShader:vars+`
+        attribute vec4 fora0,base0,fora1,base1,tomA,tomB,tomC,fase;
+        void main(){
+          vec4 topo=mix(fora0,fora1,uv.x),pe=mix(base0,base1,uv.x);
+          float x=topo.w,y=uv.y*2.12-.48,a=pe.w,b=tomA.w-a;
+          vec3 largura=topo.xyz-pe.xyz;
+          float w=length(largura),q=.5+.5*sin(4.*a-15.*fase.x);
+          float peso=1.-smoothstep(.0,.4,b);
+          vec3 p=pe.xyz+largura*y;
+          p.y+=min(w,.94)*(.13+.055*q)*(1.-peso)*sin(clamp(y,0.,1.)*3.14159);
+          p.y+=max(0.,y-1.)*min(w,1.)*(.32+q*.63)*(1.-peso)*tomC.w;
+          p.y=max(.045,p.y);
+          v=vec4(x,y,a,b);tempo=fase;flash=tomB.w;
+          fundo=tomA.rgb;
+          corpo=tomB.rgb;
+          nucleo=tomC.rgb;
+          gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);
+        }`,
+      fragmentShader:vars+`
+        uniform sampler2D mapa; uniform float brilho;
+        float noise(vec2 p){
+          vec2 f=fract(p);
+          return texture2D(mapa,(floor(p)+f*f*(3.-2.*f)+.5)/128.).r;
+        }
+        float S(float a,float x){float w=max(fwidth(x)*.72,.0018);return smoothstep(a-w,a+w,x);}
+        float band(float a,float b,float x){return S(a,x)*(1.-S(b,x));}
+        void main(){
+         float x=v.x,y=v.y,a=v.z,b=v.w,clock=tempo.x,fade=tempo.y,power=abs(tempo.z);
+         float fechado=tempo.w;
+         float t=clock*4.5,p=a-t*.68,tail=smoothstep(.0,.35,x),tip=1.-smoothstep(0.,.88,b);
+         float n=noise(vec2(4.*p,2.*y+t)), n2=noise(vec2(9.*p+1.8*n,5.*y-t));
+         float m=(n-.5)*.20+(n2-.5)*.07;
+         float wobble=(1.-tip)*(.057*sin(6.*p+4.*y)+.031*sin(9.*a+t+3.*y)+m);
+         float d=y+wobble;
+         // Lâminas com espaços irregulares entre os filetes.
+         float cut=(1.-tip)*(.14+.102*sin(4.*p+1.3*n)+.109*sin(8.*p+6.*y));
+         float inner=d-cut-.295*(1.-x);
+         float turb=noise(vec2(2.5*p+1.8*n,5.*y+t*.23));
+         float holes=noise(vec2(2.7*p+2.8*y,15.*y+2.*m));
+         float keep=max(inner, min(d+.04,.041-abs(d-.29-.75*m)));
+         float body=S(.0,keep)*(1.-S(1.02,d));
+         body*=1.-S(.79,holes)*(1.-smoothstep(.12,.41,d))*(1.-tip);
+         // Remoinhos de azul profundo e faixas de luz que correm por dentro da água.
+         vec3 blue=vec3(.036,.235,.76),surf=vec3(.055,.54,1.),aqua=vec3(.21,.785,1.),ice=vec3(.63,.944,1.);
+         float f=d+.065*sin(3.8*p+6.*y+t)+.09*(turb-.5);
+         vec3 c=mix(blue,surf,.45*smoothstep(.0,.65,d)+.45*S(.17,f));
+         c=mix(c,aqua,.53*S(.34,f)+.25*smoothstep(.22,.72,d));
+         c=mix(c,surf,.58*S(.65,f));
+         c=mix(c,vec3(.24,.83,1.),.85*S(.76,d));
+         c=mix(c,blue,.32*band(.92,1.02,y));
+         c+=vec3(.018,.058,.09)*sin(y*8.+2.*n);
+         c=mix(c,vec3(.09,.48,1.),band(.32,.35+.056*turb,f)*.73);
+         float streak=band(.47,.49+.04*n,d+.07*sin(4.*p+1.5*n))*S(.37,turb);
+         float sheen=band(.71,.73+.06*holes,f)*S(.18,n);
+         c=mix(c,ice,.69*max(sheen,streak));
+         c=mix(c,vec3(.48,.904,1.),.79*band(.83,.91,d));
+         c=mix(c,ice,.96*band(.886,.909+.013*turb,d));
+         c=mix(c,vec3(.63,.96,1.),.68*band(.948,.965,d));
+         c=mix(c,vec3(.018,.27,.95),.66*band(.0,.06,inner));
+         float stream=d+.045*sin(3.*p-2.*y)+.043*sin(4.*a+2.*y+t)+.02*n2;
+         float silk=band(.608,.624+.022*n,stream)*smoothstep(.25,.55,turb);
+         silk+=band(.366,.38+.014*n,stream)*smoothstep(.37,.57,n);
+         silk+=band(.788,.797+.05*n,stream)*smoothstep(.35,.66,n);
+         c=mix(c,vec3(.76,.977,1.),silk*.92);
+         float light=exp(-pow(abs(y-.72)*2.86,2.))*(.48+.4*x);
+         c+=vec3(.097,.177,.082)*light+vec3(.16,.13,.025)*tip;
+         c=mix(c,vec3(.71,.968,1.),.62*tip*smoothstep(.2,.86,d));
+         // Espuma vazada na borda e respingos.
+         vec2 uv=vec2(a*12.3-t*1.59-1.8*y,y*7.-t*.94);
+         float nA=noise(uv+vec2(1.2*m,.9*m)),nB=noise(uv*2.3+.52*nA);
+         float lace= .25+.62*nA+.35*nB-(y-.95)*1.12-.19*tip;
+         float froth=S(.48,lace)*S(.87,d)*(1.-smoothstep(1.52,1.65,y));
+         vec3 fc=mix(vec3(.072,.322,.88),vec3(.165,.63,1.),smoothstep(.66,.94,lace));
+         fc=mix(fc,vec3(.48,.895,1.),.79*max(S(1.27,y),band(.48,.535,lace))*smoothstep(.36,.63,nB));
+         float edge=band(.95,1.01,d);
+         c=mix(c,fc,(1.-body));
+         c=mix(c,ice,edge*S(.39,nA)*.74);
+         float border=mix(smoothstep(.0,.085,b),1.,fechado);
+         c+=vec3(.078,.06,.017)*smoothstep(.55,1.,x)*(.24+.76*d);
+         float edgeLight=band(.44,.655,f)*smoothstep(.49,.86,x);
+         c=mix(c,vec3(.43,.88,1.),edgeLight*.37);
+         float alpha=max(.98*body,border*froth*(.48+.42*nA)*(.52+.48*x));
+         float loss=fade*(1.+.3*(1.-x));
+         float erosion=turb*.39+n2*.25+holes*.16+.2*x+.04;
+         alpha*=smoothstep(loss,loss+.09,erosion)*mix(smoothstep(.0,.138,x),1.,fechado)*power;
+         float h=exp(-pow(abs(y-.75)*2.25,2.))*.31+exp(-pow(abs(y-1.)*4.6,2.))*.22;
+         float halo=h*(.39+.61*x)*power*mix(smoothstep(0.,.19,x)*smoothstep(.0,.46,b),1.,fechado);
+         if(max(alpha,halo)<.003)discard;
+         // As três tintas da receita continuam editáveis no Laboratório. As misturas são feitas em sRGB.
+         vec3 rgb=mix(fundo,corpo,smoothstep(.22,.62,c.g));
+         rgb=mix(rgb,nucleo,smoothstep(.62,1.,c.g));
+         c+=rgb-mix(mix(vec3(.086,.298,.76),vec3(.063,.741,.925),smoothstep(.22,.62,c.g)),vec3(.961,1.,1.),smoothstep(.62,1.,c.g));
+         c=mix(clamp(c,0.,1.),vec3(1.),flash*.65);
+         vec3 luz=vec3(.105,.46,1.)*halo*brilho;
+         gl_FragColor=vec4(linearToOutputTexel(vec4(sRGBTransferEOTF(vec4(c,1.)).rgb,1.)).rgb*alpha+luz,tempo.z>0.?alpha:0.);
+        }
+      `
+    });
+    const m = this.m = new THREE.Mesh(g,mat); m.frustumCulled=false; m.visible=false;
+    m.renderOrder=30.45; m.userData.skipOutline=true; scene.add(m);
+  },
+  alinha(i,arco) {
+    const b=i.traj[3], ponta=atan2(b[2]*cos(i.incl)-b[1]*sin(i.incl),b[0]);
+    return clamp(ponta-i.lado*arco*.5,-.68,.68);
+  },
+  // Reserva a fita inteira ou usa a versão compacta já existente se o lote estiver cheio.
+  reserva(r) {
+    if (!r.fluxo || r.tipo==='quebra' && r.faixa!==0) return 0;
+    const n = r.tipo==='arco' ? (r.A>4 ? 92 : 56) : r.tipo==='corrente' ? 52 : 32;
+    if (this.n+n>this.max) return 0;
+    this.tinta.fromArray(r.cD).convertLinearToSRGB().toArray(this.rgb,0);
+    this.tinta.fromArray(r.cB).convertLinearToSRGB().toArray(this.rgb,4);
+    this.tinta.fromArray(r.cN).convertLinearToSRGB().toArray(this.rgb,8);
+    return n;
+  },
+  secao(r,p,j,n,op) {
+    const a=this.anterior;
+    if (j) {
+      const b=this.ib.array, k=32*this.n++, u=(j-1)/n, v=j/n;
+      const curva=r.tipo==='arco', ang=curva ? max(.08,r.A*r.h*(1-r.c)) : 4.6;
+      const inicio=curva ? r.A*r.h-ang : 0;
+      for(let h=0;h<3;h++) { b[k+h]=a[h]; b[k+4+h]=a[h+3]; b[k+8+h]=p[h]; b[k+12+h]=p[h+3]; }
+      b[k+3]=u; b[k+7]=inicio+u*ang; b[k+11]=v; b[k+15]=inicio+v*ang;
+      b.set(this.rgb,k+16); b[k+19]=inicio+ang; b[k+23]=r.fl;
+      b[k+27]=r.tipo==='quebra' ? .14 : 1;
+      b[k+28]=r.t; b[k+29]=r.erosao; b[k+30]=op;
+      b[k+31]=r.tipo==='anel' || r.tipo==='quebra' ? 1 : 0;
+    }
+    for(let q=0;q<6;q++) a[q]=p[q];
+  },
+  flush() {
+    const m=this.m; m.visible=this.n>0; m.geometry.instanceCount=this.n;
+    if (!this.n) return;
+    m.material.uniforms.brilho.value=StylizedVFX.brilho;
+    this.ib.clearUpdateRanges(); this.ib.addUpdateRange(0,this.n*32); this.ib.needsUpdate=true;
+    this.n=0;
+  }
+};
+StylizedVFX.init(); PiraFogo.init(); VFXR.ini(); MareVFX.init();
 
 
 const nums = Array.from({ length: 40 }, () => { const el = document.createElement('div'); el.className = 'dn'; $('world').append(el); return { el, l: 0, p: new THREE.Vector3() }; }); let ni = 0;
@@ -8376,9 +8567,9 @@ const StormFx = { blades: [null, null], t: 0, next: 0, spark: 0, mote: 0,
     this.marks(dt); },
 
   /* ---- golpes ---- */
-  slash(z, twin) { if (essId() === 'pira') StylizedVFX.corte('pira', z, { side: slashSide *= -1 }); Sound.playElement('raio', { size: twin ? .8 : .45 }); for (const s of twin ? [1, -1] : [1]) VFX3D.slash(z, FX.yellow, { edge: FX.purple, tilt: .5 * s, y: 1.25, dirS: s, dur: .21, th: .13 }); const a = rot(z.dir, -z.half * DEG * .8), b = rot(z.dir, z.half * DEG * .8), r = z.r * .95; zap([z.x + a.x * r, 1.8, z.z + a.z * r], [z.x + b.x * r, .4, z.z + b.z * r], { n: 7, amp: .22, w: .22, life: .2 }); },
+  slash(z, twin) { if (essId() === 'pira' || essId() === 'mare') StylizedVFX.corte(essId(), z, { side: slashSide *= -1 }); Sound.playElement('raio', { size: twin ? .8 : .45 }); for (const s of twin ? [1, -1] : [1]) VFX3D.slash(z, FX.yellow, { edge: FX.purple, tilt: .5 * s, y: 1.25, dirS: s, dur: .21, th: .13 }); const a = rot(z.dir, -z.half * DEG * .8), b = rot(z.dir, z.half * DEG * .8), r = z.r * .95; zap([z.x + a.x * r, 1.8, z.z + a.z * r], [z.x + b.x * r, .4, z.z + b.z * r], { n: 7, amp: .22, w: .22, life: .2 }); },
   /** Giro da Tempestade: vórtice com 2 anéis cruzados, funil translúcido e 3 raios em espiral. O anel do chão marca o raio real do acerto. */
-  spin(z) { if (essId() === 'pira') StylizedVFX.corte('pira', z, { full: true }); Sound.playElement('raio', { size: 1 }); const V = VFX3D, root = new THREE.Group(), r = z.r, mk = (g, o, ord) => V.take(g, o, root, ord), rings = [[.42, FX.yellow, FX.purple], [-.42, FX.purple, FX.yellow]].map(([t, c, d]) => { const g = new THREE.Group(); g.userData.t = t; root.add(g); return [g, V.take(V.ring(.085), { color: d, i: .9, solid: .7, soft: .8 }, g, 29), V.take(V.ring(.06), { color: c, i: 1, solid: .5, soft: .5 }, g, 29.1), V.take(V.ring(.03), { color: FX.white, i: 1, solid: 1, soft: 0 }, g, 29.2)]; }), fun = mk(V.funnel(), { color: 0xa24dff, i: .9, solid: .45, soft: -.5, stripe: 5, fade: .4 }, 28), fu2 = mk(V.funnel(), { color: FX.yellow, i: .7, solid: .2, soft: -.4, stripe: 3, fade: .7 }, 28.1), all = [...rings.flatMap(q => q.slice(1)), fun, fu2];
+  spin(z) { if (essId() === 'pira' || essId() === 'mare') StylizedVFX.corte(essId(), z, { full: true }); Sound.playElement('raio', { size: 1 }); const V = VFX3D, root = new THREE.Group(), r = z.r, mk = (g, o, ord) => V.take(g, o, root, ord), rings = [[.42, FX.yellow, FX.purple], [-.42, FX.purple, FX.yellow]].map(([t, c, d]) => { const g = new THREE.Group(); g.userData.t = t; root.add(g); return [g, V.take(V.ring(.085), { color: d, i: .9, solid: .7, soft: .8 }, g, 29), V.take(V.ring(.06), { color: c, i: 1, solid: .5, soft: .5 }, g, 29.1), V.take(V.ring(.03), { color: FX.white, i: 1, solid: 1, soft: 0 }, g, 29.2)]; }), fun = mk(V.funnel(), { color: 0xa24dff, i: .9, solid: .45, soft: -.5, stripe: 5, fade: .4 }, 28), fu2 = mk(V.funnel(), { color: FX.yellow, i: .7, solid: .2, soft: -.4, stripe: 3, fade: .7 }, 28.1), all = [...rings.flatMap(q => q.slice(1)), fun, fu2];
     const arcs = [0, 1, 2].map(() => { const b = V.spare.pop() || { pts: new Float32Array(132) }; Object.assign(b, { n: 12, r: .16, a: 1, taper: true, loop: false, pal: null }); V.live.add(b); return b; }), J = Float32Array.from({ length: 39 }, random); let next = 0, tt = 0; const S = 1, free = () => { for (const b of arcs) { V.live.delete(b); V.spare.push(b); } };
     V.run(.34, root, all, (k, dt) => { tt += dt; const e = EASE.outCubic(k), q = r * lerp(.55, 1, min(1, e * 1.3)), f = min(1, (1 - k) * 2.3), sp = -S * e * 15; root.position.set(P.pos.x, 0, P.pos.z);
       for (const [g, ...ms] of rings) { g.position.y = 1.05; g.rotation.set(0, sp * .55 * sign(g.userData.t), 0); g.rotateX(g.userData.t); for (const m of ms) { m.scale.set(q, 1.5, q); m.material.opacity = m.material.k * f; } }
@@ -10212,7 +10403,7 @@ const SEM_LEVA = [0, 0, 0], Katana = { iai: null, cortes: [], mao: 0, forcar: ''
   /** Um pouco da Essência na ponta do corte, sem cobrir o desenho. */
   toque(e, x, z, r) { if (e === 'pira') Elem.embers(x, .9, z, 5, r * .3, 2.4); else if (e === 'mare') Elem.splashDrops(x, .9, z, 5, 3, 3, .07); else if (e === 'zefiro') Elem.leafSwirl({ x, z }, 2, r * .4, 1.3, { l: .5 }); else if (e === 'basalto') VFX3D.debris(x, z, Elem.n(3), r * .25, 0x8f6d49, 4); },
   /** O corte atrasado: uma linha branca que se abre no caminho todo e duas mais finas cruzando. */
-  risco(z) { if (essId() === 'pira') FogoArma.estocada({ ...z, w: .6 }); const V = VFX3D, C = Elem.PAL[essId()], cor = P.essence ? C.main : 0xbfd0ea, g = V.geo('risco', () => new THREE.OctahedronGeometry(1, 0)), root = new THREE.Group(); root.position.set(z.x + z.dir.x * z.len / 2, 1.05, z.z + z.dir.z * z.len / 2); root.rotation.y = -atan2(z.dir.z, z.dir.x); const L = [[0, 0, 1, .055, cor, .7], [0, 0, 1, .02, FX.white, 1], [.34, .22, .62, .016, FX.white, 1], [-.3, -.2, .62, .016, FX.white, 1]].map(([ry, rz, k, e, c, solid], i) => { const m = V.take(g, { color: c, i: 1, solid, soft: 0 }, root, 30 + i * .1); m.rotation.set(0, ry, rz); m.userData.q = [k * z.len / 2, e]; return m; });
+  risco(z) { if (essId() === 'pira') FogoArma.estocada({ ...z, w: .6 }); else if (essId() === 'mare') StylizedVFX.estocada('mare',{ ...z,w:.6 }); const V = VFX3D, C = Elem.PAL[essId()], cor = P.essence ? C.main : 0xbfd0ea, g = V.geo('risco', () => new THREE.OctahedronGeometry(1, 0)), root = new THREE.Group(); root.position.set(z.x + z.dir.x * z.len / 2, 1.05, z.z + z.dir.z * z.len / 2); root.rotation.y = -atan2(z.dir.z, z.dir.x); const L = [[0, 0, 1, .055, cor, .7], [0, 0, 1, .02, FX.white, 1], [.34, .22, .62, .016, FX.white, 1], [-.3, -.2, .62, .016, FX.white, 1]].map(([ry, rz, k, e, c, solid], i) => { const m = V.take(g, { color: c, i: 1, solid, soft: 0 }, root, 30 + i * .1); m.rotation.set(0, ry, rz); m.userData.q = [k * z.len / 2, e]; return m; });
     V.run(.2, root, L, k => { const a = EASE.outCubic(min(1, k * 2.2)), f = min(1, (1 - k) * 1.8); for (const m of L) { const [l, e] = m.userData.q; m.scale.set(l * a, e * (.4 + f * 1.2), e * (.4 + f * 1.2)); m.material.opacity = f; } }); V.flash(root.position.x, 1.1, root.position.z, cor, 9, .14); this.toque(P.essence || 'neutro', root.position.x, root.position.z, z.len * .5); },
   /** Silhueta clara que fica para trás e some. */
   vulto() { StormFx.ghost({ cor: 0xcfdcf2, forca: .34, T: .34 }); },
@@ -23000,8 +23191,10 @@ const Segredo = {
     return [];
   },
   malha(g, p, pai) {
+    // Os dois materiais do cenário usam instanceMatrix mesmo para uma única peça.
     for (const mat of [kitMat,kitInk]) {
-      const m = new THREE.Mesh(g,mat);
+      const m = new THREE.InstancedMesh(g,mat,1);
+      if (mat === kitMat) m.setColorAt(0,WHITE);
       m.position.set(p.x,0,p.z); pai.add(m);
     }
   },
@@ -25631,7 +25824,11 @@ const DevVFX = { texto: '',
   linhas() { const S = StylizedVFX, X = VFXR, nf = { nofav: true }, b = (id, t, fn, o) => C.bt('vx:' + id, t, () => this.vai(t, fn), { ...nf, ...o }), n = (k, l, a, z) => C.num('vx:' + k, l, () => S[k], v => { S[k] = v; S.guardar(); }, { min: a, max: z, step: .05, def: 1, dec: 2, nofav: true }); return [
     { t: 'Laboratório de VFX', c: [C.bt('vx:lab', 'Abrir Laboratório de VFX', () => LabVFX.abrir(), { ...nf, go: true }), C.rd('vx:le', 'Efeitos', () => { const n = Object.keys(VFX_RECIPES), e = n.filter(k => X.F[k] && X.mudou(k)).length, c = n.filter(k => !X.F[k]).length; return `${n.length} no registro, ${e} editados, ${c} seus${X.sujo.size ? ' (não salvos)' : ''}`; })] },
     ...this.linhasArma(), ...this.linhasPira(b), ...this.linhasExp2(b), ...this.linhasExp(b),
-    { t: 'VFX Estilizados (Teste)', grid: 2, c: [b('p1', 'Pira: Explosão', q => S.explosao('pira', q.x, q.z, 3)), b('p2', 'Pira: Projétil', () => this.tiro('pira')), b('m1', 'Maré: Anéis', q => S.explosao('mare', q.x, q.z, 2.6)), b('m2', 'Maré: Escudo', () => this.escudo()), b('m3', 'Maré: Onda', q => S.onda({ x: P.pos.x, z: P.pos.z, dir: q.dir, r: 5.5, half: 34 }, 1.7, .6)), b('m4', 'Maré: Jato', () => this.tiro('mare')), b('z1', 'Zéfiro: Cortes X', () => this.tiro('zefiro')), b('z2', 'Zéfiro: Tornado', q => S.explosao('zefiro', q.x, q.z, 2.4)), b('b1', 'Basalto: Impacto', q => S.explosao('basalto', q.x, q.z, 2.6)), b('b2', 'Basalto: Mandala', q => S.lugar('mandala_basalto', { x: q.x, y: 0, z: q.z }, { dir: q.dir })), b('b3', 'Basalto: Defesa', () => S.defesa()), b('c4', 'Combo dos 4 Elementos', () => this.combo(), { go: true }), ...['pira', 'mare', 'zefiro', 'basalto'].map(e => b('a' + e, `Acerto: ${CONFIG_ELEMENTS[e].name}`, q => S.acerto(e, q.x, 1.2, q.z, true))), b('tr', 'Troca de Essência', () => S.troca(P.essence || 'pira')), C.rd('vx:n', 'Peças vivas agora', () => { const [a, f] = S.vivos; return `${a} sprites, ${f} receitas em cena`; })] },
+    { t: 'VFX Estilizados (Teste)', grid: 2, c: [b('p1', 'Pira: Explosão', q => S.explosao('pira', q.x, q.z, 3)), b('p2', 'Pira: Projétil', () => this.tiro('pira')), b('m1', 'Maré: Anéis', q => S.explosao('mare', q.x, q.z, 2.6)), b('m2', 'Maré: Escudo', () => this.escudo()), b('m3', 'Maré: Onda', q => S.onda({ x: P.pos.x, z: P.pos.z, dir: q.dir, r: 5.5, half: 34 }, 1.7, .6)), b('m4', 'Maré: Jato', () => this.tiro('mare')),
+      b('mareCorte','Maré: Corte',q => S.corte('mare',{ x:P.pos.x,z:P.pos.z,dir:q.dir,r:2.6,half:55 })),
+      b('mareGiro','Maré: Giro',q => S.corte('mare',{ x:P.pos.x,z:P.pos.z,dir:q.dir,r:2.9 },{ full:true })),
+      b('mareEstocada','Maré: Estocada',q => S.estocada('mare',{ x:P.pos.x,z:P.pos.z,dir:q.dir,len:3 })),
+      b('mareLaboratorio','Maré: editar corte',() => LabVFX.abrir('mare_slash')), b('z1', 'Zéfiro: Cortes X', () => this.tiro('zefiro')), b('z2', 'Zéfiro: Tornado', q => S.explosao('zefiro', q.x, q.z, 2.4)), b('b1', 'Basalto: Impacto', q => S.explosao('basalto', q.x, q.z, 2.6)), b('b2', 'Basalto: Mandala', q => S.lugar('mandala_basalto', { x: q.x, y: 0, z: q.z }, { dir: q.dir })), b('b3', 'Basalto: Defesa', () => S.defesa()), b('c4', 'Combo dos 4 Elementos', () => this.combo(), { go: true }), ...['pira', 'mare', 'zefiro', 'basalto'].map(e => b('a' + e, `Acerto: ${CONFIG_ELEMENTS[e].name}`, q => S.acerto(e, q.x, 1.2, q.z, true))), b('tr', 'Troca de Essência', () => S.troca(P.essence || 'pira')), C.rd('vx:n', 'Peças vivas agora', () => { const [a, f] = S.vivos; return `${a} sprites, ${f} receitas em cena`; })] },
     { t: 'Ajuste geral dos VFX', c: [n('esc', 'Escala dos VFX', .5, 2), n('brilho', 'Intensidade do Brilho/Halo', .2, 1.5), n('vel', 'Velocidade de Animação', .5, 1.8), C.bt('vx:cp', 'Copiar JSON calibrado', () => this.copiar(), nf), C.bt('vx:pd', 'Restaurar padrão', () => { S.esc = S.brilho = S.vel = 1; S.guardar(); this.texto = ''; Dev.draw(); Dev.say('VFX no padrão'); }, nf), ...(this.texto ? [{ id: 'vx:j', type: 'vxjson', label: '', nofav: true }] : [])] }]; } };
 DEV_TABS.vx = { name: 'VFX estilizados', any: true, rows: () => DevVFX.linhas() }; DESTINO_DEV.vx = [[/./, 'essencias/vfx']];
 DEV_TABS.tu = { name: 'Tutoriais', any: true, rows: () => Tutorial.linhas() }; DESTINO_DEV.tu = [[/./, 'interface/tutoriais']];
