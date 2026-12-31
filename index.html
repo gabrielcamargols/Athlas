@@ -6136,8 +6136,8 @@ const GolpeInicial = { V: 1, e: {}, falta: new Set(), prova: null, alvos: [], ab
   gesto(d, i) { const G = GESTOS_B[d.weaponReq]; return G?.[i % G.length]; },
   proprio: d => !!d.golpeB && d.kind === 'area',
   /** Efeito visual de um impacto. */
-  efeito(d, z, i, ult) { const V = VFX3D, C = Elem.PAL[essId()], dir = z.dir, L = z.len || z.r, em = (k, l = 0) => [z.x + dir.x * L * k - dir.z * l, z.z + dir.z * L * k + dir.x * l], neutro = !P.essence, claro = neutro ? 0xfff2cf : C.light, forte = neutro ? 0xe9c27a : C.main;
-    if (d.visual === 'descendente') { if (P.essence === 'pira') FogoArma.linha({ ...z, len: L }, d); else if (P.essence === 'mare') StylizedVFX.corte('mare', { ...z, r:L*.92, half:62 }, { tilt:1.22 }); else V.slash({ x: z.x + dir.x * .25, z: z.z + dir.z * .25, dir, half: 62, r: L * .92 }, claro, { edge: forte, tilt: PI / 2 - .1, y: 1.15, dur: .26, th: .17 }); const [x, y] = em(.74); Elem.mark('crack', x, y, 1.5, { a: 0x241a14, b: claro, hot: .8, life: 1.5 }); V.debris(x, y, 9, .4, 0x86705f, 7); poeira(x, y, .9, 10, .8); ringFx(x, y, 1.5, claro); V.flash(x, .8, y, forte, 18, .18); addShake(.22); Sound.playElement('terra', { x, z: y, size: .55 }); if (!neutro) Elem.blast(P.essence, x, y, 1.1, { small: true }); }
+  efeito(d, z, i, ult, mare) { const V = VFX3D, C = Elem.PAL[essId()], dir = z.dir, L = z.len || z.r, em = (k, l = 0) => [z.x + dir.x * L * k - dir.z * l, z.z + dir.z * L * k + dir.x * l], neutro = !P.essence, claro = neutro ? 0xfff2cf : C.light, forte = neutro ? 0xe9c27a : C.main;
+    if (d.visual === 'descendente') { if (P.essence === 'pira') FogoArma.linha({ ...z, len: L }, d); else if (!mare) V.slash({ x: z.x + dir.x * .25, z: z.z + dir.z * .25, dir, half: 62, r: L * .92 }, claro, { edge: forte, tilt: PI / 2 - .1, y: 1.15, dur: .26, th: .17 }); const [x, y] = em(.74); Elem.mark('crack', x, y, 1.5, { a: 0x241a14, b: claro, hot: .8, life: 1.5 }); V.debris(x, y, 9, .4, 0x86705f, 7); poeira(x, y, .9, 10, .8); ringFx(x, y, 1.5, claro); V.flash(x, .8, y, forte, 18, .18); addShake(.22); Sound.playElement('terra', { x, z: y, size: .55 }); if (!neutro) Elem.blast(P.essence, x, y, 1.1, { small: true }); }
     if (d.visual === 'estocadas') { const s = i % 2 ? -1 : 1, [x, y] = em(.12, .28 * s); { const q = { x, z: y, y: 1.15 + (i % 3) * .14, dir: rot(dir, -s * .1), len: L * .95, w: .5 }; P.essence === 'pira' ? FogoArma.estocada({ ...q, w: .7 }) : P.essence === 'mare' ? StylizedVFX.estocada('mare',q) : V.thrust(q, i % 2 ? forte : claro); } if (!neutro) Elem.hit(P.essence, ...(([a, b]) => [a, 1.1, b])(em(.7, .2 * s)), ult); if (ult) { const [a, b] = em(.8); ringFx(a, b, 1, claro); } }
     if (d.visual === 'punhos' || d.visual === 'molas') { const gel = d.visual === 'molas', s = i % 2 ? -1 : 1, [x, y] = em(.72, .2 * s), cor = gel ? 0xa6f04a : claro; punchFx(i % 2 ? 'jab' : 'cross', z); V.impact(x, 1.35 + (i % 2) * .2, y, cor, ult ? 1.7 : .95); if (gel) { burst(x, 1.25, y, 0xa6e82e, ult ? 16 : 6, 3.6, 3.6, { size: 1.5 }); burst(x, 1.25, y, 0x5fae1c, ult ? 8 : 3, 2.8, 3, { size: 1.9 }); } if (ult) { ringFx(x, y, gel ? 1.9 : 1.3, cor); burst(x, 1.2, y, cor, 14, 5, 4); addShake(.16); } }
     if (d.visual === 'fissura') { Elem.line('basalto', z); if (!neutro && P.essence !== 'basalto') Elem.line(P.essence, z); for (const k of [.25, .55, .85]) { const [x, y] = em(k); Elem.mark('crack', x, y, 1.2, { a: 0x1c1512, b: 0xff8a3a, hot: 1.2, life: 1.8 }); V.debris(x, y, 5, .5, 0x6f665e, 7); } const [x, y] = em(.12); poeira(x, y, 1.1, 12, 1); ringFx(x, y, 1.6, 0xffb060); addShake(.3); Sound.playElement('terra', { x, z: y, size: 1 }); }
@@ -6610,14 +6610,10 @@ const StylizedVFX = { esc: 1, brilho: 1, vel: 1, CH: 'athlas-vfx', NS: 230, NA: 
         if (Cavalgada.on && hypot(p.x-P.pos.x,p.z-P.pos.z) < 1.7) p = { ...p, y:(p.y || 0)+Cavalgada.vis.y };
       }
     }
-    const i = VFXR.toca(VFXR.de(PiraFogo.desvia(l, p, o)), p, o);
-    if (l === 'corte_mare' && i?.r.id === 'mare_slash' && o?.tilt == null && P.essence === 'mare' && FogoArma.meu(p)) {
-      // Reaproveita a amostragem da lâmina de Pira, inclusive a mão que acabou de golpear.
-      i.mao = Porte.pecas[1]?.onde === 'mao' && CorteExp2.M_[1].tj > CorteExp2.M_[0].tj ? 1 : 0;
-      i.emPe = false;
-      CorteExp2.prende(i);
-      CorteExp2.vivos.push({i, r:i.r});
-    }
+    const i=VFXR.toca(VFXR.de(PiraFogo.desvia(l,p,o)),p,o);
+    // Katana e foice já informam lado e inclinação no quadro de impacto.
+    if (i && o?.only && o.element==='mare' && (i.r.id==='mare_slash' || i.r.id==='mare_spin'))
+      i.t=(i.r.layers.find(q=>q.type==='ribbon_slash')?.durationMs || 0)*.00042;
     return i;
   },
   meios: new Map(), meio(a, b) { let m = this.meios.get(a); if (!m) this.meios.set(a, m = new Map()); let c = m.get(b); if (!c) m.set(b, c = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2]); return c; },
@@ -6632,7 +6628,7 @@ const StylizedVFX = { esc: 1, brilho: 1, vel: 1, CH: 'athlas-vfx', NS: 230, NA: 
   /** Crescentes cruzados em X, virados para a câmera. */
   xis(x, y, z, s, l = .22) { const C = PALETA_VFX.zefiro, r = random() * 7; for (const [o, B] of [[0, C.m], [PI * .5, C.d]]) this.sp({ x, y, z, c: 0, A: C.l, B, s: s * 1.25, sy: .42, l, rot: r + o, rv: o ? -9 : 9, cam: 3, perto: .7, s0: .4, fl: .05, fim: 'encolhe' }); },
   /** Corte em arco. só = tipos de camada que entram; larg = grossura da fita (Katana e Foice usam a mesma receita da espada). */
-  corte(e, z, { side = 1, full = false, tilt, larg = 1, so = null, rate = 1, y = 0, R = z.r, arco, lugar } = {}) { const k = e in PALETA_VFX ? e : 'neutro'; if (k === 'pira' && (full || lugar === 'corte_neutro' || (!lugar && !so))) { const V = full ? '' : CorteExp.antiga; if (V === 'exp') return CorteExp.solta(z, { side, tilt, y, arco, R, rate }); if (V) return VFXR.toca(VFX_RECIPES.pira_slash_original, { x: z.x, y, z: z.z }, { scale: R / 2.6, dir: z.dir, side, element: k, arcK: (arco ?? min(3.7, (z.half || 45) * DEG * 2 + .5)) / 2.41, tilt, widthK: larg, only: so && ['fire_arc', 'fire_tongues'], rate }); if (FogoArma.corte(z, { side, tilt, y, R, full })) return; } if (full) { this.lugar('giro', { x: z.x, y, z: z.z }, { scale: R / VFXR.de('giro').base, dir: z.dir, element: k, side, widthK: larg, rate }); if (k === 'zefiro') this.lugar('explosao_zefiro', { x: z.x, y: 0, z: z.z }, { scale: R / VFXR.de('explosao_zefiro').base, only: ['spiral_vortex', 'particle_burst'], rate: 1.2 }); return; } this.lugar(lugar || 'corte_' + k, { x: z.x, y, z: z.z }, { scale: R / VFXR.de(lugar || 'corte_' + k).base, dir: z.dir, side, element: k, arcK: (arco ?? min(3.7, (z.half || 45) * DEG * 2 + .5)) / 2.41, tilt, widthK: larg, only: so, rate }); },
+  corte(e, z, { side = 1, full = false, tilt, larg = 1, so = null, rate = 1, y = 0, R = z.r, arco, lugar } = {}) { const k = e in PALETA_VFX ? e : 'neutro'; if (k === 'pira' && (full || lugar === 'corte_neutro' || (!lugar && !so))) { const V = full ? '' : CorteExp.antiga; if (V === 'exp') return CorteExp.solta(z, { side, tilt, y, arco, R, rate }); if (V) return VFXR.toca(VFX_RECIPES.pira_slash_original, { x: z.x, y, z: z.z }, { scale: R / 2.6, dir: z.dir, side, element: k, arcK: (arco ?? min(3.7, (z.half || 45) * DEG * 2 + .5)) / 2.41, tilt, widthK: larg, only: so && ['fire_arc', 'fire_tongues'], rate }); if (FogoArma.corte(z, { side, tilt, y, R, full })) return; } if (full) { this.lugar('giro', { x: z.x, y, z: z.z }, { scale: R / VFXR.de('giro').base, dir: z.dir, element: k, side, widthK: larg, rate }); if (k === 'zefiro') this.lugar('explosao_zefiro', { x: z.x, y: 0, z: z.z }, { scale: R / VFXR.de('explosao_zefiro').base, only: ['spiral_vortex', 'particle_burst'], rate: 1.2 }); return; } return this.lugar(lugar || 'corte_' + k, { x: z.x, y, z: z.z }, { scale: R / VFXR.de(lugar || 'corte_' + k).base, dir: z.dir, side, element: k, arcK: (arco ?? min(3.7, (z.half || 45) * DEG * 2 + .5)) / (k === 'mare' ? 201 * DEG : 2.41), tilt, widthK: larg, only: so, rate }); },
   /** Onda: a crista percorre o cone da habilidade. */
   onda(z, H, dur = .7) {
     const r = VFXR.de('onda_mare'), crista = r.layers.some(l => l.visible && l.path === 'breaker');
@@ -6688,7 +6684,14 @@ const StylizedVFX = { esc: 1, brilho: 1, vel: 1, CH: 'athlas-vfx', NS: 230, NA: 
     let nr = 0, ne = 0; const fx = r => { if (nr >= this.NR || r.W < .003 || r.op < .01) return; const cd = cos(r.dir), sd = sin(r.dir), cr = cos(r.rx), sr = sin(r.rx), cz = cos(r.rz || 0), sz = sin(r.rz || 0), op = r.add ? -r.op : r.op, fim = r.fatia || 1; if (r.tipo === 'trilha' || r.tipo === 'linha') { if (r.len < .05) return; const l = hypot(r.dx, r.dy || 0, r.dz) || 1; T.set(r.dx / l, (r.dy || 0) / l, r.dz / l); } nr++;
       const secoes = MareVFX.reserva(r), ultimo = secoes || N-1;
       for (let i = 0; i <= ultimo; i++) { const u = i / ultimo; let ox, oy, oz, bx, by, bz;
-        if (r.tipo === 'quebra') {
+        if (r.corteMare && r.gesto) {
+          // A crista e a espuma usam a mesma curva no espaço local da mira.
+          const f=lerp(r.c*r.h,r.h,u);
+          MareVFX.ponto(r.gesto,f,r.R,r.A,V);
+          ox=r.x+V.x; oy=max(.05,r.y+V.y); oz=r.z+V.z;
+          const w=min(.76,r.W/r.R)*(.04+.96*u**1.38);
+          bx=lerp(ox,r.x,w); by=lerp(oy,r.y,w); bz=lerp(oz,r.z,w);
+        } else if (r.tipo === 'quebra') {
           // Três faixas contíguas: parede, dobra e lábio. A base permanece na água.
           const a = r.a0 + (u - .5) * r.A, ca = cos(a - r.dir), sa = sin(a - r.dir);
           const borda = r.A >= 2*PI - .001 ? 1 : max(0,sin(PI*u))**.52;
@@ -6958,7 +6961,7 @@ const VFXR = { CH: 'athlas-vfx-receitas', CHI: 'athlas-vfx-imagens', MAX: 110, C
   /* ---- em cena ---- */
   dura(r) { let t = 0; for (const l of r.layers) if (l.visible) t = max(t, l.delayMs + l.durationMs + (l.count - 1) * l.stagger); return max(.08, r.id === CorteExp.ID ? CorteExp.total(t / 1000) : CorteExp2.eh(r) ? CorteExp2.total(t / 1000) : t / 1000); },
   toca(r, p, o = {}) { if (!r || !this.pool) return null; PiraFogo.tocou(r.id, p); if (COR_HABILIDADE && !o.colors) o = { ...o, colors: StylizedVFX.tom(COR_HABILIDADE) }; let i = this.pool.find(q => !q.on); if (!i) { i = this.pool.filter(q => !q.vivo).sort((a, b) => b.t - a.t)[0]; if (!i) return null; } return this.arma(i, r, p, o); },
-  arma(i, r, p, o) { const e = (o.scale ?? 1) * StylizedVFX.esc; let dx = -RIGHT.z, dz = RIGHT.x; if (o.dir) { const l = hypot(o.dir.x, o.dir.z); if (l > 1e-4) { dx = o.dir.x / l; dz = o.dir.z / l; } } Object.assign(i, { on: true, r, t: 0, x: p.x, y: p.y ?? 0, z: p.z, dx, dz, e, b: o.size !== undefined ? o.size * StylizedVFX.esc : (e <= 1 ? e : 1 + (e - 1) * .35) * (o.sizeK ?? 1), semente: o.seed ?? random() * 97, P: null, cores: o.colors || null, el: o.element || '', lado: o.side ?? 1, arco: o.arcK ?? 1, larg: o.widthK ?? 1, incl: o.tilt, so: o.only || null, leve: !!o.light, folga: o.push || 0, vel: o.rate ?? 1, segue: o.follow || null, segueY: !!o.followY, vivo: o.alive || null, giroDir: o.turn || null, solto: o.alive ? -1 : .5, vx: 0, vy: 0, vz: 0, kSeg: 1, andou: 0, pulso: 0, est: o.est || null, volta: false, traj: null, mao: 0 }); return i; },
+  arma(i, r, p, o) { const e = (o.scale ?? 1) * StylizedVFX.esc; let dx = -RIGHT.z, dz = RIGHT.x; if (o.dir) { const l = hypot(o.dir.x, o.dir.z); if (l > 1e-4) { dx = o.dir.x / l; dz = o.dir.z / l; } } Object.assign(i, { on: true, r, t: 0, x: p.x, y: p.y ?? 0, z: p.z, dx, dz, e, b: o.size !== undefined ? o.size * StylizedVFX.esc : (e <= 1 ? e : 1 + (e - 1) * .35) * (o.sizeK ?? 1), semente: o.seed ?? random() * 97, P: null, cores: o.colors || null, el: o.element || '', lado: o.side ?? 1, arco: o.arcK ?? 1, larg: o.widthK ?? 1, incl: o.tilt, so: o.only || null, leve: !!o.light, folga: o.push || 0, vel: o.rate ?? 1, segue: o.follow || null, segueY: !!o.followY, vivo: o.alive || null, giroDir: o.turn || null, solto: o.alive ? -1 : .5, vx: 0, vy: 0, vz: 0, kSeg: 1, andou: 0, pulso: 0, est: o.est || null, volta: false, traj: null, mao: 0, mare: null }); return i; },
   /** Uma receita que não é sustentada, mas foi ligada a algo que dura (projétil, escudo), recomeça até a origem acabar. */
   step(dt) { for (const i of this.pool) { if (!i.on || i.lab) continue; i.t += dt * i.vel; if (i.pulso) i.pulso = max(0, i.pulso - dt * 6); const s = i.segue, vivo = i.vivo ? i.vivo() : false; if (s && (vivo || !i.vivo)) { const x = s.x, y = i.segueY ? s.y : i.y, z = s.z; if (dt > 0) { i.vx = (x - i.x) / dt; i.vy = (y - i.y) / dt; i.vz = (z - i.z) / dt; i.andou += hypot(x - i.x, z - i.z); } i.x = x; i.y = y; i.z = z; if (s.k !== undefined) i.kSeg = max(.05, s.k); if (i.giroDir) { const d = i.giroDir(); if (d) { i.dx = d.x; i.dz = d.z; } } }
     if (i.r.sustain) { if (i.solto < 0 && !vivo) i.solto = i.t; if (i.solto >= 0 && i.t > i.solto + this.dura(i.r)) this.solta(i); } else if (i.t > this.dura(i.r)) { if (vivo) i.t = 0; else this.solta(i); } } },
@@ -6981,8 +6984,14 @@ const VFXR = { CH: 'athlas-vfx-receitas', CHI: 'athlas-vfx-imagens', MAX: 110, C
         for (let j = 0; j < n; j++) { let s = i.t - (l.delayMs + j * intervalo) / 1000, sem = i.semente + j * 3.7; if (s < 0) continue; if (r.sustain) { const fa = (j / n) * D, m = Math.floor((s - fa) / D), nasceu = m * D + fa; if (m < 0 || (i.solto >= 0 && nasceu + (l.delayMs + j * l.stagger) / 1000 > i.solto)) continue; s -= nasceu; sem += m * 5.3; } const R1 = this.rnd(sem, 1), R2 = this.rnd(sem, 2), R3 = this.rnd(sem, 3), R4 = this.rnd(sem, 4), vida = r.sustain ? D : D * (.72 + .28 * R1), k = s / vida; if (k >= 1) continue;
           const vs = E > 1 ? Math.sqrt(E) : E, a0 = corte ?
             (smooth(0,1,(j+.5)/n)-.5)*l.spreadDeg*DEG*i.arco*i.lado*(r.id==='mare_spin' ? -1 : 1)
-            + (i.traj ? MareVFX.alinha(i,l.spreadDeg*DEG*i.arco) : 0) : l.emit === 'cone' ? ((j + .5) / n - .5) * l.spreadDeg * DEG + (R1 - .5) * .3 : (j + R1 * .6) / n * PI * 2 + (l.emit === 'spiral' ? s * 5 : 0), q0 = l.radius * E * (l.fill ? Math.sqrt(R2) : 1), v = l.speed * vs * (.65 + R2 * .6), up = l.riseY * vs * (.55 + R3 * .8);
-          const em = u => { const d = l.emit === 'inflow' ? max(0, q0 - v*u) : q0 * (l.emit === 'cone' && l.fill ? 0 : 1) + v * (1 - Math.exp(-1.6 * u)) / 1.6, a = a0 + l.spiralTwist * DEG * (u / vida) * i.lado, ca = cos(a) * d, sa = sin(a) * d; let x, z, altura=0; if (l.emit === 'cone') {
+            : l.emit === 'cone' ? ((j + .5) / n - .5) * l.spreadDeg * DEG + (R1 - .5) * .3 : (j + R1 * .6) / n * PI * 2 + (l.emit === 'spiral' ? s * 5 : 0), q0 = l.radius * E * (l.fill ? Math.sqrt(R2) : 1), v = l.speed * vs * (.65 + R2 * .6), up = l.riseY * vs * (.55 + R3 * .8);
+          const em = u => { const d = l.emit === 'inflow' ? max(0, q0 - v*u) : q0 * (l.emit === 'cone' && l.fill ? 0 : 1) + v * (1 - Math.exp(-1.6 * u)) / 1.6, a = a0 + l.spiralTwist * DEG * (u / vida) * i.lado, ca = cos(a) * d, sa = sin(a) * d; let x, z, altura=0;
+            if (corte && i.mare) {
+              const f=smooth(0,1,(j+.5)/n);
+              MareVFX.ponto(i.mare,i.mare.giro ? EASE.outCubic((j+.5)/n) : f,q0,l.spreadDeg*DEG*i.arco,V);
+              const empurrao=(d-q0)/max(.01,q0);
+              x=V.x*(1+empurrao); z=V.z*(1+empurrao); altura=V.y;
+            } else if (l.emit === 'cone') {
             let lado=sa;
             if (corte) {
               const incl=i.incl ?? (r.id==='mare_spin' ? 7 : 12)*DEG*i.lado;
@@ -7023,8 +7032,9 @@ const VFXR = { CH: 'athlas-vfx-receitas', CHI: 'athlas-vfx-imagens', MAX: 110, C
         else if (l.style === 'helix') Object.assign(o, { tipo: 'helice', R: l.radius * E * (sus ? 1 : 1), R1: l.radius * E * l.topRatio, H: l.height * lerp(1, i.b, .6), giros: l.turns * lado, a0: gira + j / N * PI * 2, W: l.width / 2 * lerp(1, i.b, .5), h: preso ? 1 : EASE.outExpo(min(1, k * 1.9)), c: preso ? 0 : sai });
         else { const R = l.radius * E * lerp(1, l.topRatio, f) * (sus ? min(1, .5 + esc * .5) : esc), par = l.arcDeg <= 170 ? 2 : 1; for (let q = 0; q < par; q++) { Object.assign(o, { tipo: 'arco', y: y0 + l.height * lerp(1, i.b, .6) * f, R, W: l.width * lerp(1, i.b, .6) * lerp(1, .7, f) * (1 - sai * .4), hz: lerp(1, .4, l.stand), vt: l.stand, A: l.arcDeg * DEG, a0: gira * (1 + f * .5) + q * PI + j * .9, ds: l.rotEnd < l.rotStart ? -lado : lado, h: preso || sus ? 1 : EASE.outExpo(min(1, k * 1.9)), c: preso ? 0 : sai, rx: o.rx0 = l.tiltX * DEG + (j % 2 ? .07 : -.07) }); fx(o); } continue; }
         if (o.corteMare) {
-          if (i.traj) o.a0 += MareVFX.alinha(i,o.A);
-          o.h = smooth(0,.42,k);
+          o.gesto = i.mare;
+          if (i.mare) o.y = i.y + l.offsetY;
+          o.h = i.mare?.giro ? EASE.outCubic(min(1,k/.42)) : smooth(0,.42,k);
           o.c = smooth(.17,1,k)**1.35;
           o.op *= smooth(0,.14,k);
           o.y -= .26*o.erosao;
@@ -7386,7 +7396,7 @@ const CorteExp2 = { ID: 'pira_slash_exp2', CH: 'athlas-pira-exp2', NV: 10, COL: 
   tempo(t) { return t <= this.VAI ? t : this.VAI + (t - this.VAI) / CONFIG_PIRA_EXP2.duracao; }, total(T) { return this.VAI + max(0, T - this.VAI) * CONFIG_PIRA_EXP2.duracao; },
   /* ---- trajetória ---- */
   /** Base e ponta de cada lâmina neste quadro, em relação aos pés do herói (ou à sela). O maior salto entre poses é o golpe. */
-  amostra() { if (P.essence !== 'pira' && P.essence !== 'mare' && !this.vivos.length) return; const v = this.ult, lim = (this.E_ = FogoArma.est()).F.salto || .8, alt = P.y + (Cavalgada.on ? Cavalgada.vis.y : 0);
+  amostra() { if (P.essence !== 'pira' && !this.vivos.length) return; const v = this.ult, lim = (this.E_ = FogoArma.est()).F.salto || .8, alt = P.y + (Cavalgada.on ? Cavalgada.vis.y : 0);
     for (let h = 0; h < 2; h++) { const p = Porte.pecas[h], q = this.M_[h], D = p?.m.userData.tip; if (!D || p.onde !== 'mao' || !P.weapon) continue; const m = p.m; m.updateWorldMatrix(true, false); const ax = q.a.x, ay = q.a.y, az = q.a.z; v.copy(q.b); for (const [o, k] of [[q.a, D[0]], [q.b, D[1]]]) { o.set(k[0], k[1], 0).applyMatrix4(m.matrixWorld); o.x -= P.pos.x; o.y -= alt; o.z -= P.pos.z; } if (v.distanceToSquared(q.b) > lim) { q.a0.set(ax, ay, az); q.b0.copy(v); q.a1.copy(q.a); q.b1.copy(q.b); q.tj = now; } }
     if (this.vivos.length) { for (const V of this.vivos) if (V.r === V.i.r && V.i.on && V.i.t <= .07) this.prende(V.i); else V.fim = true; this.vivos = this.vivos.filter(V => !V.fim); } },
   /** Liga o golpe às poses reais, se a lâmina acabou de correr. */
@@ -7544,9 +7554,95 @@ const MareVFX = {
     const m = this.m = new THREE.Mesh(g,mat); m.frustumCulled=false; m.visible=false;
     m.renderOrder=30.45; m.userData.skipOutline=true; scene.add(m);
   },
-  alinha(i,arco) {
-    const b=i.traj[3], ponta=atan2(b[2]*cos(i.incl)-b[1]*sin(i.incl),b[0]);
-    return clamp(ponta-i.lado*arco*.5,-.68,.68);
+  /** A direção pertence ao lançamento. A mão e o sentido pertencem à animação
+   * atual, mesmo se o combo reiniciou ou a câmera girou durante a preparação. */
+  prepara(c,a) {
+    const d=c.def, tipo=arma().tipo;
+    if (!a || d.ess || d.kind!=='area' || d.punch || d.empurra || (d.visual && d.visual!=='descendente')) return;
+    const giro=tipo==='espada' && d.zone.shape==='circle' && a.def.turn;
+    const vertical=tipo==='espada' && d.zone.shape==='line';
+    if (!vertical && !giro && d.zone.shape!=='cone') return;
+    const dupla=tipo==='adagas', cruzado=dupla && (c.slot==='secondary' || d.ultimo);
+    const mao=dupla && !cruzado ? anim.nth%2 : 0;
+    const lados=cruzado ? [0,1] : [mao];
+    const m=a.mare=c.mare={dir:c.dir, def:d, arma:c.arma, vertical, giro, solto:false, mont:c.mont,
+      raio:vertical ? d.zone.len : d.zone.r, arco:giro ? 352*DEG : vertical ? 2.36 : min(3.1,(d.zone.half || 55)*2*DEG+.47),
+      folhas:lados.map(h=>({mao:h, dupla, vertical, giro, lado:dupla ? (h ? 1 : -1) : 1,
+        sobe:!dupla && a.def.strike.armR > a.def.windup.armR, ponta:new THREE.Vector3()}))};
+    for (const g of m.folhas) {
+      g.dx=c.dir.x; g.dz=c.dir.z;
+      g.incl=giro ? 7*DEG : vertical ? PI/2 : dupla ? .46*g.lado : tipo==='lanca' ? .12 : g.sobe ? -1.05 : 1.05;
+    }
+  },
+  cancela(c) {
+    for (const g of c.mare.folhas) if (g.i?.mare===g) VFXR.solta(g.i);
+    if (anim.a?.mare===c.mare) anim.a.mare=null;
+  },
+  /** Lê só a ponta da mão que bateu, após assentar a pose no esqueleto. */
+  le(g,x,y,z,preparo) {
+    const p=Porte.pecas[g.mao], tip=p?.m.userData.tip?.[1];
+    if (!tip || p.onde!=='mao') return;
+    p.m.updateWorldMatrix(true,false);
+    const v=g.ponta.set(tip[0],tip[1],0).applyMatrix4(p.m.matrixWorld);
+    v.x-=x; v.y-=y+1.15; v.z-=z;
+    const frente=v.x*g.dx+v.z*g.dz, lado=v.z*g.dx-v.x*g.dz;
+    if (preparo) {
+      g.inicio=atan2(lado,frente);
+      if (!g.giro && !g.vertical && hypot(lado,v.y)>.12) g.origem=atan2(v.y,-lado);
+      return;
+    }
+    if (frente<.08 || !Number.isFinite(frente)) return;
+    // O centro do arco cruza a mira. A extremidade termina na lâmina, sem
+    // deslocar todo o rastro para o lado quando a pose muda em um único quadro.
+    g.fim=clamp(atan2(hypot(lado,v.y),frente),.2,1.46);
+    g.tamanho=v.length();
+    if (!g.vertical && hypot(lado,v.y)>.12) {
+      g.lado=lado<0 ? -1 : 1;
+      g.incl=atan2(-v.y*g.lado,abs(lado));
+    }
+  },
+  pose(a) {
+    const m=a.mare;
+    if (P.weapon!==m.arma || P.essence!=='mare' || (!m.solto && P.cast?.mare!==m)) { a.mare=null; return; }
+    const base=m.mont ? Montado.o(m) : P.pos, altura=P.y+(m.mont ? Cavalgada.vis.y : 0);
+    const f=clamp((a.t-a.w-a.travel)/(a.s+(m.giro ? .12 : 0)),0,1);
+    const impacto=m.giro || !Stepped.fps ? f>=1 : a.show==='hit';
+    if (!impacto && f<=0 && !m.solto) {
+      for (const g of m.folhas) this.le(g,base.x,altura,base.z,true);
+      return;
+    }
+    for (const g of m.folhas) {
+      if (!g.i) {
+        const i=m.giro ? StylizedVFX.lugar('giro_mare',base,
+          {dir:m.dir,scale:m.raio/VFXR.de('giro_mare').base,element:'mare'}) :
+          StylizedVFX.corte('mare',{x:base.x,z:base.z,dir:m.dir,r:m.raio},
+          {side:g.lado,tilt:g.incl,arco:m.arco,larg:g.dupla ? .7 : 1,rate:g.dupla ? 1.45 : 1});
+        if (!i) continue;
+        if (i.r.id!==(m.giro ? 'mare_spin' : 'mare_slash')) { a.mare=null; return; }
+        g.i=i; i.mare=g; i.mao=g.mao;
+        g.dur=(i.r.layers.find(l=>l.type==='ribbon_slash')?.durationMs || 335)/1000;
+      }
+      const i=g.i;
+      if (!i.on || i.mare!==g) continue;
+      i.x=base.x; i.z=base.z; i.y=altura;
+      if (impacto && !g.giro) this.le(g,i.x,i.y,i.z,false);
+      i.lado=g.lado; i.incl=g.incl;
+      i.t=g.dur*.42*(impacto ? 1 : f);
+    }
+    if (impacto || (!m.giro && a.t>a.w+a.travel+a.s+.09)) a.mare=null;
+  },
+  ponto(g,f,raio,arco,v) {
+    const fim=g.fim ?? min(1.22,arco*.5);
+    const a=g.giro ? (g.inicio ?? PI)-arco*f : lerp(-min(1.51,max(.25,arco-fim)),fim,f);
+    const r=g.tamanho ? lerp(raio,min(raio,g.tamanho),smooth(.58,1,f)) : raio;
+    // A inclinação da lâmina pode mudar entre a preparação e o impacto.
+    let incl=g.incl;
+    if (g.origem!==undefined) {
+      const delta=angleWrap(g.origem+(g.lado<0 ? PI : 0)-incl);
+      incl+=clamp(delta,-.72,.72)*(1-smooth(0,.76,f));
+    }
+    const frente=r*cos(a), lateral=r*sin(a)*g.lado, lado=lateral*cos(incl);
+    return v.set(g.dx*frente-g.dz*lado,-lateral*sin(incl),g.dz*frente+g.dx*lado);
   },
   // Reserva a fita inteira ou usa a versão compacta já existente se o lote estiver cheio.
   reserva(r) {
@@ -10490,9 +10586,10 @@ function tryCast(slot, drag, forca = 0, previa = null) {
   const o = mont ? Montado.o({ def, dir }) : { x: P.pos.x, z: P.pos.z }, ctx = P.cast = { mont, slot: as, def, dir, point, t: 0, color, arma: P.weapon, forca, golpe }; Tobias.golpe(ctx); if (Treino.prova && as === 'basic') ctx.origemTreino = o;
   ctx.teles = zonesOf(def, o, dir, point).map(z => new Telegraph(z, color)); CorteExp.area(ctx.teles); P.aim = dir; P.aimHold = .45;
   if (!previa) { Tutorial.fez('golpe', as); if (def.ultimo) Tutorial.fez('combo'); if (drag?.used) Tutorial.fez('mirar'); }
-  if (Katana.daBainha(def)) Katana.comecar(ctx); anim.play(as, arma().id, def.cast, def.dash, ritmo, def.universal ? gestoEsquiva(arma().id) : def.golpeB ? GolpeInicial.gesto(def, 0) : def.anim); if (Disparo.serve(def, as)) anim.a.espera = 1; if (slot !== 'basic') Hud.banner(def.name); if (ess) Mascot.cast(point, def.cast + .35); ctx.snd = Sound.windup(def, as, anim.a.w); if (def.ess === 'pira' && !mont) PiraFogo.conjura(ctx); if (as !== 'basic' && !previa) Passivas.emitir('skill', { slot: as, def }); return true;
+  if (Katana.daBainha(def)) Katana.comecar(ctx); anim.play(as, arma().id, def.cast, def.dash, ritmo, def.universal ? gestoEsquiva(arma().id) : def.golpeB ? GolpeInicial.gesto(def, 0) : def.anim); if (P.essence === 'mare') MareVFX.prepara(ctx, anim.a);
+  if (Disparo.serve(def, as)) anim.a.espera = 1; if (slot !== 'basic') Hud.banner(def.name); if (ess) Mascot.cast(point, def.cast + .35); ctx.snd = Sound.windup(def, as, anim.a.w); if (def.ess === 'pira' && !mont) PiraFogo.conjura(ctx); if (as !== 'basic' && !previa) Passivas.emitir('skill', { slot: as, def }); return true;
 }
-function cancelCast() { Carga.cancelar(); P.cast?.snd?.stop(); P.cast?.teles.forEach(t => t.release(false)); P.cast = null; if (anim.a && !P.dash) { const a = anim.a; a.hit = true; a.t = max(a.t, a.w + a.travel + a.s + a.stop); } }   // golpe interrompido vai direto para a recuperação
+function cancelCast() { if (P.cast?.mare) MareVFX.cancela(P.cast); Carga.cancelar(); P.cast?.snd?.stop(); P.cast?.teles.forEach(t => t.release(false)); P.cast = null; if (anim.a && !P.dash) { const a = anim.a; a.hit = true; a.t = max(a.t, a.w + a.travel + a.s + a.stop); } }   // golpe interrompido vai direto para a recuperação
 /** Socos: jab e direto cortam o ar em linha reta, o cruzado varre em arco e o uppercut solta uma onda de choque que sobe. */
 function punchFx(kind, z) { if (essId() === 'pira') { FogoArma.soco(z, kind !== 'jab' && kind !== 'cross'); if (kind === 'jab' || kind === 'cross' || kind === 'hook') return; } if (kind === 'jab' || kind === 'cross') { Elem.line(essId(), { ...z, shape: 'line', x: z.x + z.dir.x * .85, z: z.z + z.dir.z * .85, len: z.r * (kind === 'jab' ? .5 : .68), w: .7, y: 1.74 }); return; } if (kind === 'hook') { Elem.arc(essId(), z, { side: -1 }); return; }
   const V = VFX3D, C = Elem.PAL[essId()], x = z.x + z.dir.x * 1.5, w = z.z + z.dir.z * 1.5, root = new THREE.Group(), G = [[.95, .7, C.main], [.72, 1.5, C.light], [.5, 2.3, FX.white]].map(([r, h, c], i) => { const g = new THREE.Group(); g.rotation.set((random() - .5) * .3, 0, (random() - .5) * .3); root.add(g); return { r, h, g, m: V.take(V.ring(.075 - i * .015), { color: c, i: 1, solid: .5, soft: .6 }, g, 29 + i * .1) }; });
@@ -10500,14 +10597,15 @@ function punchFx(kind, z) { if (essId() === 'pira') { FogoArma.soco(z, kind !== 
   ringFx(x, w, z.r, C.light); Elem.blast(essId(), x, w, 1.5, { small: true }); V.debris(x, w, 7, .5, 0x86705f, 6); V.impact(x, 1.9, w, C.light, 1.6); V.flash(x, 1.6, w, C.main, 26, .22); burst(x, 1, w, C.light, 14, 3, 7); addShake(.16); }
 function resolveCast(c) { FogoArma.slot = c.slot; const { def, dir, point, color } = c, o = c.mont && Cavalgada.on ? Montado.o(c) : { x: P.pos.x, z: P.pos.z }; P.cast = null;
   // a arma ou a Essência mudou no meio do golpe: ele não sai
-  if (!canUseSkill(def)) { c.snd?.stop(); c.teles.forEach(t => t.release(false)); return; }
+  if (!canUseSkill(def)) { if (c.mare) MareVFX.cancela(c); c.snd?.stop(); c.teles.forEach(t => t.release(false)); return; }
   if (def.kind === 'dash') { startDash(c); return; }
   if (def.ultimo && c.slot === 'basic') { Medidor.fim(); Passivas.emitir('combo', { dir, def }); } c.teles.forEach(t => t.release(true, def.kind === 'projectile' ? .18 : .28));
+  if (c.mare) c.mare.solto=true;
   // golpe em série: cada volta é um impacto, com o mesmo aviso de sempre só no primeiro. Continua sendo o mesmo lançamento
-  if (GolpeInicial.proprio(def)) { const S = def.serie, i = c.i = (c.i ?? -1) + 1, ult = !S || i >= S.n - 1, g = S && ult && S.fim ? { ...def, ...S.fim } : def, z = zonesOf(def, o, dir, point)[0]; c.teles = []; hitZone(z, g, c, o); GolpeInicial.efeito(def, z, i, ult); if (!ult) { P.cast = c; c.t = def.cast - S.cada; P.aim = dir; P.aimHold = .3; anim.play('secondary', arma().id, S.cada, null, 1, GolpeInicial.gesto(def, i + 1)); if (i % 2) Sound.playSlash(arma().som, { power: .65 }); } return; }
+  if (GolpeInicial.proprio(def)) { const S = def.serie, i = c.i = (c.i ?? -1) + 1, ult = !S || i >= S.n - 1, g = S && ult && S.fim ? { ...def, ...S.fim } : def, z = zonesOf(def, o, dir, point)[0]; c.teles = []; hitZone(z, g, c, o); GolpeInicial.efeito(def, z, i, ult, c.mare); if (!ult) { P.cast = c; c.t = def.cast - S.cada; P.aim = dir; P.aimHold = .3; anim.play('secondary', arma().id, S.cada, null, 1, GolpeInicial.gesto(def, i + 1)); if (i % 2) Sound.playSlash(arma().som, { power: .65 }); } return; }
   if (def.kind === 'area') { const z = zonesOf(def, o, dir, point)[0]; hitZone(z, def, c, z.at === 'cursor' ? z : o); if (def.empurra) Invasao.empurrao(z); const foice = def.visual === 'foice', fio = foice || def.visual === 'katana' || def.visual === 'iai'; if (foice) Foice.golpe(z, def); else if (fio) Katana.golpe(z, def);
-    if (fio) ; else if (z.shape === 'cone') { def.punch ? punchFx(def.punch, z) : def.visual === 'fang' ? StormFx.slash(z, c.slot === 'secondary')   : def.ess ? (Sound.playElement(def.ess, { size: 1.2 }), Elem.cone(def.ess, z)) : slashFx(z); }
-    if (def.visual === 'storm') StormFx.spin(z); else if (fio) ; else if (z.shape === 'line') FogoArma.linha(z, def) || Elem.line(essId(), z); else if (z.shape === 'circle' && def.ess) Elem.blast(def.ess, z.x, z.z, z.r); else if (z.shape === 'circle') { if (c.slot === 'secondary') { const C = Elem.PAL[essId()]; if (!P.essence || P.essence === 'basalto') VFX3D.whirl(z, C.main, C.deep); Elem.arc(essId(), z, { full: true }); } else { VFX3D.debris(z.x, z.z, 8, z.r * .5, 0x86705f); VFX3D.flash(z.x, 1.2, z.z, color, 26); } ringFx(z.x, z.z, z.r, color); burst(z.x, .3, z.z, color, 16, z.r * 1.6); } }
+    if (!fio && !c.mare && z.shape === 'cone') { def.punch ? punchFx(def.punch, z) : def.visual === 'fang' ? StormFx.slash(z, c.slot === 'secondary')   : def.ess ? (Sound.playElement(def.ess, { size: 1.2 }), Elem.cone(def.ess, z)) : slashFx(z); }
+    if (def.visual === 'storm') StormFx.spin(z); else if (fio || c.mare?.vertical) ; else if (z.shape === 'line') FogoArma.linha(z, def) || Elem.line(essId(), z); else if (z.shape === 'circle' && def.ess) Elem.blast(def.ess, z.x, z.z, z.r); else if (z.shape === 'circle') { if (c.slot === 'secondary') { const C = Elem.PAL[essId()]; if (!P.essence || P.essence === 'basalto') VFX3D.whirl(z, C.main, C.deep); if (!c.mare?.giro) Elem.arc(essId(), z, { full: true }); } else { VFX3D.debris(z.x, z.z, 8, z.r * .5, 0x86705f); VFX3D.flash(z.x, 1.2, z.z, color, 26); } ringFx(z.x, z.z, z.r, color); burst(z.x, .3, z.z, color, 16, z.r * 1.6); } }
   if (def.kind === 'projectile') { Sound.release(def, c.slot); const s = def.shot; if (def.golpeB) GolpeInicial.solta(def, { ...o, dir }); if (Disparo.serve(def, c.slot)) return Disparo.soltar(c, zonesOf(def, o, dir, point), o); if (s.crescente) Foice.solta(o, dir); for (const z of zonesOf(def, o, dir, point)) spawnShot({ x: o.x + z.dir.x * .7, z: o.z + z.dir.z * .7, dir: z.dir, range: s.range - .7, speed: s.speed, r: s.r, pierce: s.pierce, blade: s.blade, crescente: s.crescente, color: Elem.PAL[def.ess || essId()].light, src: def, ctx: c, el: def.ess || P.essence, ...(c.mont && Cavalgada.on && { fall: Cavalgada.vis.y + P.y + 1, fallD: 4 }) }); burst(o.x + dir.x, .95, o.z + dir.z, 0xffe9b0, 3, 2); VFX3D.flash(o.x + dir.x, 1, o.z + dir.z, Elem.PAL[def.ess || essId()].main, 7, .1); }
   if (def.kind === 'field') startField(def, c);
 }
@@ -10875,6 +10973,7 @@ function posarHeroi(dt, time, forca) {
   // giro no chão e tempo do golpe: todo quadro. Pose do corpo e clipes do .glb: só quando o relógio marcado bate
   const ctx = { porte: Porte, weapon: Porte.pose, carga: P.carga ? Carga.k : -1, combat: P.combat > 0 || !!P.tool, vel: P.dash || Cavalgada.on ? { x: 0, z: 0 } : P.vel, aim: Doma.D ? { x: sin(Doma.D.h), z: cos(Doma.D.h) } : Cavalgada.on ? { x: sin(Cavalgada.S.h), z: cos(Cavalgada.S.h) } : P.aim, time, air: P.monta ? 0 : P.y, sela: Cavalgada.on || !!Doma.D || Cavaleiro.saindo, moving: P.moving, esf: Estamina, dashK: P.dash ? P.dash.k : -1, dashDir: P.dash && P.dash.c.dir }, tiro = forca === 'tiro'; let q = forca ? dt : Stepped.of(rig); if (tiro) dt = 0; else if (rig.adiou && q >= 0 && !forca) { rig.adiou = false; q = -1; }
   anim.steer(dt, ctx); if (q >= 0) { Porte.passo(); anim.update(q, ctx); GLB_ARMORS.forEach(a => a.update(q)); Porte.assentar(q); } if (Cavaleiro.ativo || !Cavaleiro.solto) Cavaleiro.sentar(); Corda.update(dt);
+  if (anim.a?.mare && dt >= 0) MareVFX.pose(anim.a);
 }
 /* ---- folga entre braço e arma guardada → src/animation/folga.js ----
    Braço que balança não atravessa cabo, bainha nem coldre. A cada quadro das poses, mede a distância do antebraço e da mão até o eixo da arma e, se faltar espaço, abre o braço para fora só o necessário.
