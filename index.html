@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>ATHLAS</title>
+<link rel="icon" href="./assets/menu/pas.webp" type="image/webp">
 <meta name="claude:search" content="ATHLAS, protótipo jogável de Action RPG isométrico 2.5D no navegador, feito com Three.js. Tem a Arena das Brumas e a Floresta de Büdun, uma mata densa para explorar com névoa de guerra e lugares escondidos, painel de ambiente com dia e noite, 4 estações e 5 climas, 7 armas, 4 essências com mascote, filhotes Voltrix, o sapo-cogumelo Múgo e a boss Voltriz, de duas fases. Inclui níveis, 5 atributos, inventário, runas, skills trocáveis e um modo teste com cheats. Vencer a boss libera adagas elétricas. Tem editor de personagem. Funciona com teclado e mouse ou com joystick e botões de toque.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <style>
@@ -1400,7 +1401,7 @@ const CHAVES_VISUAIS = ['athlas-estilo', 'athlas-pintura', 'athlas-contornos', '
 // antes de qualquer sistema ler a própria chave: preferência de versão anterior sai, e o primeiro quadro já é o oficial
 try { if (!(+localStorage.getItem('athlas-visual-versao') >= VISUAL_PRESET_VERSION)) { for (const k of CHAVES_VISUAIS) localStorage.removeItem(k); localStorage.setItem('athlas-visual-versao', VISUAL_PRESET_VERSION); } } catch {}
 /** Versão dos dados. Mudou o formato de alguma chave? Suba o número e escreva em MIGRACOES como levar os dados da versão anterior para esta. Campo novo com valor padrão não precisa de migração. */
-const VERSAO_SAVE = 3, VERSAO_JOGO = '05.5B.1';
+const VERSAO_SAVE = 3, VERSAO_JOGO = '05.5B.2';
 /** 1 = chaves soltas, até a 02.3B. 2 = registro único; o conteúdo é o mesmo. 3 = cinco personagens: a aventura ganha nome, e qualidade dos efeitos e botão de sacar viram configurações do aparelho. */
 const MIGRACOES = { 2: dados => dados,
   3: d => { for (const k of ['athlas-efeitos-armas', 'athlas-porte-botao']) if (k in d) { try { if (localStorage.getItem(k) === null) localStorage.setItem(k, d[k]); } catch {} delete d[k]; } d['athlas-heroi'] ||= JSON.stringify({ v: 1, nome: 'Aventureiro' }); return d; } };
@@ -7863,6 +7864,8 @@ addItem('elixir', { nome: 'Elixir Elemental', plural: 'Elixires Elementais', des
 Object.defineProperty(ITEMS.elixir, 'descricao', { get: () => `+${Math.round((ELIXIR.mul - 1) * 100)}% de dano elemental por ${ELIXIR.time} s.`, enumerable: true, configurable: true });
 addItem('escama', { nome: 'Escama de Voltrix', plural: 'Escamas de Voltrix', descricao: 'Placa leve que ainda solta faíscas.', categoria: 'materiais_criaturas', raridade: 'incomum', valorComercial: 12, origem: 'Cai dos Voltrix e da Voltriz, no Ninho da Tempestade', utilizacoes: ['Forjar runas'], visual: { cor: '#a56be0' } });
 addItem('nucleo', { nome: 'Núcleo de Tempestade', plural: 'Núcleos de Tempestade', descricao: 'O raio preso dentro dele nunca para.', categoria: 'materiais_criaturas', raridade: 'epico', valorComercial: 150, origem: 'Cai da Voltriz, no Ninho da Tempestade', utilizacoes: ['Forjar runas', 'Aprimorar as Presas da Tempestade'], visual: { cor: '#ffe600' } });
+addItem('encomenda_mae', { nome: 'Encomenda de Marta', descricao: 'Um embrulho fechado que Marta separou para sua mãe.', categoria: 'itens_chave', maxStack: 1, valorComercial: 0, origem: 'Marta, em Uma Volta por Amora', utilizacoes: ['Entregar à mãe'], desenho: itemSvg('#b98650 M5 17l20-9 18 9v20l-19 7-19-8z|=#764522 M5 17l19 9 19-9M24 26v18|#f5d291 M12 13l20 9v8l-6 3v-9L7 16z') });
+addItem('utensilio_mae', { nome: 'Colher consertada', descricao: 'Otto trocou o cabo de madeira da colher preferida da sua mãe.', categoria: 'itens_chave', maxStack: 1, valorComercial: 0, origem: 'Otto, em Uma Volta por Amora', utilizacoes: ['Entregar à mãe'], desenho: itemSvg('#b37b45 M5 41l20-22 5 5L10 46z|#d7e0e5 M23 19C17 11 31 1 39 6c8 6-3 20-12 18z|=#eff5f9 M27 14l8-6') });
 addItem('mapa_budun', { nome: 'Mapa da Floresta de Büdun', descricao: 'Era do pai de Aldren. O papel cheira a fumaça e as dobras já sabem o caminho. O que você não visitou continua no escuro.', categoria: 'itens_chave', raridade: 'raro', maxStack: 1, valorComercial: 0, origem: 'Aldren entrega na despedida, no portão da vila', utilizacoes: ['Mostra o minimapa e abre o mapa grande'], visual: { cor: '#e8cf96' } });
 
 /* recursos naturais. [id, nome, plural, descrição, raridade, valor, origem, cor] */
@@ -10767,7 +10770,7 @@ const Zone = { now: 'arena', cand: '', ct: 0, sub: null, sct: 0,
   /** Depois de um salto grande de posição: zona, vegetação, luz e câmera entram no lugar sem transição. */
   snap() { Respawn.chegou(); Veg.update(true); collide(P.pos, P.r); this.ct = 9; this.update(0); this.tint.copy(this.aim); this.wood = this.now === 'arena' ? 0 : 1; Sky.apply(); updateCamera(0, true); World.hole(); },
   /** A troca só vale depois de .2 s na zona nova: andar em cima da divisa não fica piscando o nome. */
-  update(dt) { const q = this.at(P.pos.x, P.pos.z), l = this.lugar(P.pos.x, P.pos.z); if (l === this.sub) this.sct = 0; else if ((this.sct += dt) >= .2 || this.ct >= 9) { this.sub = l; this.sct = 0; this.draw(); } if (q === this.now) this.ct = 0; else { if (q !== this.cand) { this.cand = q; if (this.ct < 9) this.ct = 0; } if ((this.ct += dt) >= .2) { const was = this.now; this.now = q; this.ct = 0; this.draw(); Salvador.pedir('regiao'); if (was === 'ninho' || q === 'ninho') Fight.setAggro(q === 'ninho'); } }
+  update(dt) { const q = this.at(P.pos.x, P.pos.z), l = this.lugar(P.pos.x, P.pos.z); if (l === this.sub) this.sct = 0; else if ((this.sct += dt) >= .2 || this.ct >= 9) { this.sub = l; this.sct = 0; this.draw(); } if (q === this.now) this.ct = 0; else { if (q !== this.cand) { this.cand = q; if (this.ct < 9) this.ct = 0; } if ((this.ct += dt) >= .2) { const was = this.now; this.now = q; this.ct = 0; this.draw(); FalasAmora.voltou(was, q); Salvador.pedir('regiao'); if (was === 'ninho' || q === 'ninho') Fight.setAggro(q === 'ninho'); } }
     this.wet = field(FIELD.wet, P.pos.x, P.pos.z); this.aim.copy(TINTS[this.now]); if (this.now === 'mata') this.aim.lerp(TINTS.pantano, smooth(.15, .7, this.wet)).lerp(TINTS.ravina, smooth(.3, .95, field(FIELD.rock, P.pos.x, P.pos.z)) * .8);
     const k = 1 - Math.exp(-1.8 * dt); this.tint.lerp(this.aim, k); this.wood = lerp(this.wood, this.now === 'arena' ? 0 : 1, k); if (ZONES[this.now].find) Found.add(this.now); Mina.dentro = this.now === 'mina'; },
   /** Para onde leva o botão do topo. Aventura nova volta sempre à vila; save antigo continua indo e voltando da Arena. */
@@ -11163,7 +11166,7 @@ const Dialogo = { on: false, L: [], i: 0, n: 0, txt: '', cheio: false, vel: 44, 
   quieto() { for (const e of Entidades.L.values()) e.falando = false; },
   /** O texto inteiro já ocupa o lugar dele, então nenhuma palavra pula de linha enquanto aparece. */
   pinta() { const k = Math.floor(this.n), T = $('falaT'); T.children[0].textContent = this.txt.slice(0, k); T.children[1].textContent = this.txt.slice(k); $('fala').classList.toggle('cheio', this.cheio); $('falaA').textContent = this.cheio ? 'Avançar' : 'Mostrar tudo'; },
-  completar() { this.n = this.txt.length; this.cheio = true; this.quieto(); this.pinta(); const R = (this.L[this.i].respostas || []).filter(r => !r.se || r.se()); if (R.length) { $('falaA').hidden = true; for (const r of R) { const b = document.createElement('button'); b.textContent = Grupo.texto(r.texto); if (r.icone) b.insertAdjacentHTML('afterbegin', r.icone); b.onclick = () => { this.escolhas.push(r.id ?? r.vai); Tutorial.fez('resposta'); Sound.playUI(); if (r.faz) return r.faz(); this.seguir(r.vai); }; $('falaO').append(b); } } },
+  completar() { this.L[this.i]?.aoLer?.(); this.n = this.txt.length; this.cheio = true; this.quieto(); this.pinta(); const R = (this.L[this.i].respostas || []).filter(r => !r.se || r.se()); if (R.length) { $('falaA').hidden = true; for (const r of R) { const b = document.createElement('button'); b.textContent = Grupo.texto(r.texto); if (r.icone) b.insertAdjacentHTML('afterbegin', r.icone); b.onclick = () => { this.escolhas.push(r.id ?? r.vai); Tutorial.fez('resposta'); Sound.playUI(); if (r.faz) return r.faz(); this.seguir(r.vai); }; $('falaO').append(b); } } },
   /** 1º toque completa o texto, 2º avança. */
   avancar() { if (!this.on || performance.now() - this.em < 110) return; if (!this.cheio) { this.em = performance.now(); return this.completar(); } if (!$('falaO').children.length) { Sound.playUI(); Tutorial.fez('fala'); this.seguir(); } },
   update(dt) { if (!this.on || this.cheio) return; const k = Math.floor(this.n); this.n += dt * this.vel * opt.velTexto; if (this.n >= this.txt.length) return this.completar(); if (Math.floor(this.n) !== k) this.pinta(); },
@@ -11299,7 +11302,7 @@ const Narrativa = { ultima: 'cena_01', parada: false, congela: 0, ritmo: 1, on: 
   roda(s, pulo) { try { return PASSOS[s.passo](s, pulo); } catch (e) { console.error(`Narrativa ${this.on}, passo ${this.i} (${s.passo}):`, e); return undefined; } },
   /** ritmo = quanto o tempo das cenas anda agora: 0 parado pela Central ou no impacto do golpe; velCena acelera ou freia. */
   update(dt) { if (this.congela > 0) this.congela -= dt; this.ritmo = this.on ? this.parada || this.congela > 0 ? 0 : opt.velCena : 1; dt *= this.ritmo; if (!dt) return this.on && (P.iframes = max(P.iframes, .3));
-    NPCs.update(dt); Entidades.update(dt); Portal.update(dt); Horta.update(dt); Missoes.update(dt); Pesca.update(dt); Comida.update(dt); Pacto.update(dt); Ordem.update(dt); Portao.update(dt); Tobias.update(dt); Guia.update(dt); Orienta.update(dt); Achados.update(dt); Indicadores.update(dt); Sombra.update(dt); Invasao.update(dt); Sitio.update(dt); Missao.update(dt); if (!this.on) return; P.iframes = max(P.iframes, .3); Dialogo.update(dt); this.fundo = this.fundo.filter(f => !this.passou(f, dt));
+    NPCs.update(dt); Entidades.update(dt); Portal.update(dt); Horta.update(dt); Missoes.update(dt); Pesca.update(dt); Comida.update(dt); Pacto.update(dt); Ordem.update(dt); Portao.update(dt); Tobias.update(dt); Guia.update(dt); Orienta.update(dt); Achados.update(dt); Indicadores.update(dt); Sombra.update(dt); Invasao.update(dt); Sitio.update(dt); VoltaAmora.atualizar(); Missao.update(dt); if (!this.on) return; P.iframes = max(P.iframes, .3); Dialogo.update(dt); this.fundo = this.fundo.filter(f => !this.passou(f, dt));
     if (this.tarefa) { this.parado += dt; const livre = Dialogo.on || this.R.passos[this.i - 1]?.passo === 'ate'; if (this.passou(this.tarefa, dt) || (!livre && this.parado > 40)) this.tarefa = null; }   // 40 s no mesmo passo = travou: segue em frente
     for (let n = 0; !this.tarefa && this.on && n < 60; n++) { const s = this.R.passos[this.i++]; if (!s) return this.fim(); const t = this.roda(s, false); this.parado = 0; if (typeof t === 'function') { if (s.junto) this.fundo.push(t); else this.tarefa = t; } } this.botao(); },
   passou(t, dt) { try { return t(dt); } catch (e) { console.error(`Narrativa ${this.on}:`, e); return true; } },
@@ -11447,25 +11450,185 @@ const Sitio = {
   }
 };
 
+const ITENS_FAVORES = { marta: 'encomenda_mae', otto: 'utensilio_mae' };
+const CONVITE_FAVORES = [
+  { quem: 'mae', texto: 'Já que está tão disposto hoje, tenho algumas coisas para você resolver na vila.' },
+  { quem: 'jogador', texto: 'Eu sabia que aquele café da manhã sairia caro.' },
+  { quem: 'mae', texto: 'Aprendeu rápido.', expressao: 'alegre' },
+  { quem: 'mae', texto: 'Pegue minha encomenda com Marta e o utensílio que Otto consertou. Leve esta cenoura para o potro do Davi. Se ficar sem ela, pode pegar outra comigo.' }
+];
+/** Usa o mesmo quadro, a mesma seta e os mesmos controles de interação do café da manhã. */
+const VoltaAmora = {
+  alimentou: false, potro: null, curral: [56.4, 4.9],
+  get ativa() { return Historia.etapa === 'favores_amora'; },
+  get livre() { return Historia.etapa === 'amora_livre'; },
+  get dia() { return this.ativa || this.livre; },
+  get pronta() { return this.ativa && this.alimentou && Object.values(ITENS_FAVORES).every(id => Bag.count(id) > 0); },
+  iniciar() {
+    this.alimentou = false;
+    Prog.give('cenoura', 1);
+    Historia.ir('favores_amora');
+    Saves.marco();
+    Hud.items([['cenoura', 1]]);
+    Hud.nota(ICONE_MISSAO, 'Nova missão', 'Uma Volta por Amora');
+  },
+  recolher(id) {
+    const item = ITENS_FAVORES[id];
+    if (!this.ativa || !item || Bag.count(item)) return false;
+    Bag.give([[item, 1]]);
+    Afinidade.somar(id, 1);
+    Saves.marco();
+    return true;
+  },
+  repor() {
+    if (!this.ativa || this.alimentou || Bag.count('cenoura')) return false;
+    Bag.give([['cenoura', 1]]);
+    Saves.marco();
+    return true;
+  },
+  alimentar() {
+    if (!this.ativa || this.alimentou || !Bag.count('cenoura')) return false;
+    Prog.items.cenoura--;
+    this.alimentou = true;
+    Historia.store();
+    Saves.marco();
+    const e = this.potro;
+    if (e) {
+      const dx = P.pos.x - e.pos.x, dz = P.pos.z - e.pos.z, d = hypot(dx, dz);
+      if (d > 1.15 && d < 5) {
+        const passo = min(.9, d - 1.1) / d;
+        e.ir([[e.pos.x - AMORA.x + dx * passo, e.pos.z - AMORA.z + dz * passo]], 1.15);
+      }
+      e.olhar('heroi');
+      e.gesto('inclinar', 1.6);
+    }
+    Hud.banner('O potro comeu a cenoura', 2.8);
+    Sound.playItem();
+    return true;
+  },
+  entregar() {
+    if (!this.pronta) return false;
+    for (const id of Object.values(ITENS_FAVORES)) Prog.items[id]--;
+    Historia.ir('amora_livre');
+    Saves.marco();
+    Hud.nota(ICONE_MISSAO, 'Missão concluída', 'Uma Volta por Amora');
+    return true;
+  },
+  anoitecer() {
+    if (!this.livre) return;
+    Historia.ir('tarefas_concluidas');
+    Saves.marco();
+    Narrativa.tocar('cena_03');
+  },
+  /** O mesmo potro reaparece na missão de Davi, com a aparência gravada aqui. */
+  atualizar() {
+    const e = Entidades.pega('potro');
+    if (!this.dia) {
+      if (e && e === this.potro) Entidades.tira('potro');
+      this.potro = null;
+      return;
+    }
+    if (e && e === this.potro) return;
+    if (!Potro.S.va) {
+      Potro.S.va = CreatureVariationSystem.rola(CONFIG_POTRO.esp);
+      Potro.store();
+    }
+    this.potro = Entidades.por('potro', { em: this.curral, olha: LUGARES.curral[0] });
+  },
+  get poiAtivo() { return this.dia && !Narrativa.on && !!this.potro; },
+  get itens() {
+    return [['encomenda_mae', 'Encomenda de Marta', 1, 'marta'], ['utensilio_mae', 'Utensílio de Otto', 1, 'otto'],
+      ['cenoura', this.alimentou || Bag.count('cenoura') ? 'Alimentar o potro' : 'Pedir cenoura à Mãe', 1, 'potro']];
+  },
+  alvos() {
+    const achar = id => {
+      const e = Entidades.pega(id);
+      return e && { p: e.pos, y: e.C.altura + .9 };
+    };
+    if (this.pronta) return [achar('mae')].filter(Boolean);
+    return this.itens.filter(q => !Missao.tem(q)).map(([, , , alvo]) => {
+      if (alvo !== 'potro') return achar(alvo);
+      return achar(!Bag.count('cenoura') ? 'mae' : this.potro ? 'potro' : ESTABULO.davi);
+    }).filter(Boolean).sort((a, b) => hypot(a.p.x - P.pos.x, a.p.z - P.pos.z) - hypot(b.p.x - P.pos.x, b.p.z - P.pos.z));
+  },
+  pendente(id) {
+    return this.ativa && (id === 'mae' || (id === ESTABULO.davi ? !this.alimentou : ITENS_FAVORES[id] && !Bag.count(ITENS_FAVORES[id])));
+  },
+  falar(h) {
+    const id = h.d.id;
+    if (id === 'marta' && this.recolher(id)) {
+      return FalasAmora.abrir(h, [...FALAS_AMORA.marta, 'Leve isso para sua mãe. E nem pense em comer no caminho. Conheço você.'], 'vila:marta');
+    }
+    if (id === 'otto' && this.recolher(id)) return FalasAmora.abrir(h, [
+      'Consertei o que sua mãe pediu. Dessa vez, tente não descobrir como funciona desmontando tudo.',
+      ['jogador', 'Eu tinha oito anos!'], 'E eu levei três dias para montar aquilo novamente.'
+    ]);
+    if (id === ESTABULO.davi) return FalasAmora.abrir(h, [
+      ...FALAS_AMORA.campones_4, Bag.count('cenoura') ? 'Pode chegar perto e oferecer a cenoura. Ele já está de olho nela.' :
+        'Sua mãe tem mais cenouras. Volte aqui quando pegar uma.'
+    ], 'vila:campones_4');
+    if (id === 'mae') {
+      if (this.pronta) return FalasAmora.abrir(h, ['Trouxe tudo? Pode me entregar aqui.']);
+      return FalasAmora.abrir(h, [!this.alimentou && !Bag.count('cenoura') ?
+        'Conheço essa cara. Acabou a cenoura? Tem mais aqui comigo.' : 'Você pode fazer os favores na ordem que quiser. Depois nos vemos aqui em casa.']);
+    }
+  },
+  opcoes(h) {
+    if (h.d.id !== 'mae' || !this.dia) return [];
+    const o = [];
+    if (this.ativa && !this.alimentou && !Bag.count('cenoura')) o.push({
+      id: 'cenoura', texto: 'Pedir outra cenoura', faz: () => { this.repor(); Conversa.menu('Tome. Esta é do potro.'); }
+    });
+    if (this.pronta) o.push({
+      id: 'entregar_favores', texto: 'Entregar a encomenda e o utensílio', faz: () => {
+        if (this.entregar()) Conversa.menu('Obrigada, meu bem. Pode passear mais um pouco. Quando estiver pronto para a noite, venha falar comigo.');
+      }
+    });
+    if (this.livre) o.push({
+      id: 'anoitecer', texto: 'Já terminei de passear', faz: () => {
+        Dialogo.abrir([{ quem: 'mae', texto: 'Quer ficar por aqui comigo até anoitecer?', respostas: [
+          { id: 'sim', texto: 'Sim, vamos esperar a noite', faz: () => { Conversa.depois = () => this.anoitecer(); Dialogo.fechar(); } },
+          { id: 'nao', texto: 'Ainda vou dar uma volta', faz: () => Dialogo.fechar() }
+        ] }]);
+      }
+    });
+    return o;
+  }
+};
+
+Entidades.pois.push({
+  id: 'potro_curral', get x() { return VoltaAmora.potro?.pos.x ?? 1e6; },
+  get z() { return VoltaAmora.potro?.pos.z ?? 1e6; }, r: 2.8,
+  on: () => VoltaAmora.poiAtivo, icon: () => ITEMS.cenoura.icone,
+  label: () => !VoltaAmora.ativa || VoltaAmora.alimentou ? 'Cumprimentar o potro' :
+    Bag.count('cenoura') ? 'Oferecer cenoura' : 'Ver o potro',
+  act() {
+    if (VoltaAmora.alimentar()) return;
+    VoltaAmora.potro?.olhar('heroi');
+    if (VoltaAmora.ativa && !VoltaAmora.alimentou) Hud.banner('Peça outra cenoura à sua mãe', 2.8);
+    else VoltaAmora.potro?.gesto('inclinar', .8);
+  }
+});
 const MISSOES = { ajudando: { titulo: 'Ajudando em Casa', get itens() {
     const n = max(0, 2 - Bag.count('ovo_cozido'));
     const preparar = n && (Bag.count('ovo_cru') < n || Bag.count('agua') < n);
     return [...(preparar ? [['ovo_cru', 'Ovos crus', n, 'ovo'], ['agua', 'Água', n, 'agua']] : [['ovo_cozido', 'Cozinhe em casa', 2, 'cozinha']]), ['galho', 'Galhos', 3, 'galho'], ['fruta', 'Frutas', 2, 'fruteira']]; }, fim: 'Entregue o café à Mãe' },
   /** Objetivos de ir até um lugar: sem itens, com alvo. */
+  volta: { titulo: 'Uma Volta por Amora', get itens() { return VoltaAmora.itens; }, seta: true, fim: 'Volte para casa' },
   encontrar: { titulo: 'Encontre sua mãe!', itens: [], fim: 'Siga a seta até sua mãe', dica: 'fugir', seta: true, alvo: () => { const m = Entidades.pega('mae'); return m && { p: m.pos, y: m.C.altura + 1.1 }; } },
   arma: { titulo: 'Um Novo Começo', itens: [], get fim() { return Treino.pronto ? 'Fabrique sua primeira arma na bancada.' : `Teste as armas do quintal: ${Treino.provas.size} de ${CONFIG_PORTAO.provas}`; }, dica: 'armas', seta: true, alvo: () => { if (Treino.pronto || Treino.prova) return Treino.bancada && { p: Treino.bancada, y: 2.7 }; let b = null, bd = 1e9; for (const [k, [u, v]] of Object.entries(CONFIG_QUINTAL.suportes)) { const x = amX(u), z = amZ(v), d = hypot(x - P.pos.x, z - P.pos.z); if (!Treino.provas.has(k) && d < bd) { bd = d; b = { x, z }; } } return b && { p: b, y: 2.7 }; } } };
 const DICAS = { mover: ['Arraste o lado esquerdo da tela para andar', 'Use W, A, S e D para andar'], coletar: ['Siga os losangos dourados: ovos, água, galhos e frutas'], interagir: ['Toque no botão amarelo para colher', 'Aperte F para colher'], inventario: ['Veja o que colheu em Inventário / Status', 'Aperte I para ver o que colheu'],
   fugir: ['Sem arma: empurre, esquive e corra!'], armas: ['Dê um golpe com cada arma e depois fabrique a sua na bancada'] };
 const Missao = { k: '', t: 0, gt: 0, alvos: [], dica: '', andou: 0, em: null, vi: 0,
-  get M() { const e = Historia.etapa; return e === 'tarefas_mae' ? MISSOES.ajudando : Invasao.on ? MISSOES.encontrar : e === 'treinamento_disponivel' && Treino.ativo && !Treino.fab ? MISSOES.arma : null; },
-  tem: ([id, , n]) => min(Prog.items[id] || 0, n), get pronta() { return Historia.etapa === 'tarefas_mae' && this.M.itens.every(q => this.tem(q) >= q[2]); },
+  get M() { if (VoltaAmora.ativa) return MISSOES.volta; const e = Historia.etapa; return e === 'tarefas_mae' ? MISSOES.ajudando : Invasao.on ? MISSOES.encontrar : e === 'treinamento_disponivel' && Treino.ativo && !Treino.fab ? MISSOES.arma : null; },
+  tem: ([id, , n, alvo]) => alvo === 'potro' ? +VoltaAmora.alimentou : min(Prog.items[id] || 0, n), get pronta() { return VoltaAmora.pronta || Historia.etapa === 'tarefas_mae' && this.M.itens.every(q => this.tem(q) >= q[2]); },
   falta() { return this.M.itens.filter(q => this.tem(q) < q[2]); },
   /** Tira só o combinado; a sobra fica com o jogador. Tudo ou nada. */
-  entregar() { if (!this.pronta) return false; for (const [id, , n] of this.M.itens) Prog.items[id] -= n; Historia.ir('tarefas_concluidas'); Prog.save(); Hud.refresh(); return true; },
+  entregar() { if (Historia.etapa !== 'tarefas_mae' || !this.pronta) return false; for (const [id, , n] of this.M.itens) Prog.items[id] -= n; VoltaAmora.iniciar(); Hud.refresh(); return true; },
   /** As fontes da vila nunca acabam enquanto a missão precisar delas: as mais perto da casa renascem na hora. */
-  garantir() { const c = Cine.lugar(CONFIG_NPCS.mae.em); for (const q of this.falta()) { if (['agua','ovo','cozinha'].includes(q[3])) continue; const L = [...Nodes.list.values()].filter(n => n.tipo === q[3] && Amora.em(n.x, n.z)).sort((a, b) => hypot(a.x - c.x, a.z - c.z) - hypot(b.x - c.x, b.z - c.z)); let ok = L.filter(n => !Nodes.out.has(n.id)).length; for (const n of L) { if (ok >= q[2] - this.tem(q)) break; if (Nodes.out.has(n.id) && !Nodes.busy(n)) { Nodes.restore(n, true); ok++; Nodes.store(); } } } },
+  garantir() { if (Historia.etapa !== 'tarefas_mae') return; const c = Cine.lugar(CONFIG_NPCS.mae.em); for (const q of this.falta()) { if (['agua','ovo','cozinha'].includes(q[3])) continue; const L = [...Nodes.list.values()].filter(n => n.tipo === q[3] && Amora.em(n.x, n.z)).sort((a, b) => hypot(a.x - c.x, a.z - c.z) - hypot(b.x - c.x, b.z - c.z)); let ok = L.filter(n => !Nodes.out.has(n.id)).length; for (const n of L) { if (ok >= q[2] - this.tem(q)) break; if (Nodes.out.has(n.id) && !Nodes.busy(n)) { Nodes.restore(n, true); ok++; Nodes.store(); } } } },
   /** Para onde apontar: poço, galho e fruteira mais próximos, ou a mãe quando tudo estiver pronto. */
-  mirar() { const m = Entidades.pega('mae'); if (!this.M) return []; if (this.M.alvo) return [this.M.alvo()].filter(Boolean); if (this.pronta) return m ? [{ p: m.pos, y: m.C.altura + 1.1 }] : []; return this.falta().map(q => {
+  mirar() { if (VoltaAmora.ativa) return VoltaAmora.alvos(); const m = Entidades.pega('mae'); if (!this.M) return []; if (this.M.alvo) return [this.M.alvo()].filter(Boolean); if (this.pronta) return m ? [{ p: m.pos, y: m.C.altura + 1.1 }] : []; return this.falta().map(q => {
       if (q[3] === 'ovo') return Sitio.ovos.length ? { p: Sitio.pontos[Sitio.ovos[0]], y: 1.2 } : null;
       if (q[3] === 'cozinha') return { p: Stations.list.find(s => s.tipo === 'cozinha'), y: 2 };
       if (q[3] === 'agua') { const p = Predios.slots.get('poco'); return { p, y: 4.1 }; } let b = null, bd = 1e9; for (const n of Nodes.list.values()) { if (n.tipo !== q[3] || Nodes.out.has(n.id) || !Amora.em(n.x, n.z)) continue; const d = hypot(n.x - P.pos.x, n.z - P.pos.z) - (n === this['a' + q[0]] ? 2 : 0); if (d < bd) { bd = d; b = n; } } this['a' + q[0]] = b; return b && { p: b, y: q[3] === 'galho' ? 1.3 : 2.1 }; }).filter(Boolean); },
@@ -11488,6 +11651,7 @@ const Missao = { k: '', t: 0, gt: 0, alvos: [], dica: '', andou: 0, em: null, vi
 const CASA_H = [-25.6, 45.6], CASA_M = [-20.6, 44.2], DRAGAO_EM = [-1.5, 13.4], GUERREIRO_EM = [9.2, 12.3];
 const PALCOS = {
   cena_01: { heroi: [-28.6, 42.6], mae: [CASA_M, [-17, 38]], gente: true }, cena_02: { heroi: [-28.6, 42.6], mae: [CASA_M, [-17, 38]], gente: true }, tarefas: { heroi: CASA_H, mae: [CASA_M, [-17, 38]], gente: true },
+  volta_amora: { heroi: CASA_H, mae: [CASA_M, 'heroi'], gente: true, hora: 'dia', faz: () => VoltaAmora.atualizar() },
   cena_03: { heroi: CASA_H, mae: [CASA_M, [-17, 38]], gente: true, hora: 'tarde' },
   cena_04: { heroi: CASA_H, mae: [CASA_M, 'heroi'], gente: 'parada', hora: 'noite' },
   busca: { heroi: CASA_H, olha: [-13, 43.5], mae: [[4.6, 12.4], 'bruto'], hora: 'noite', vila: 'sob_ataque', faz: () => Invasao.postos() },
@@ -11499,7 +11663,7 @@ const PALCOS = {
   cena_10: { heroi: [-47.6, 40.4], olha: [-52, 33], mae: [CASA_M, [-17, 38]], gente: true, vila: 'pos_ataque', solto: true } };
 const Palco = {
   montar(id) { const C = PALCOS[id]; if (!C) return false; Invasao.limpar(); Entidades.limpar(); Portal.fechar(true); P.caido = false; Hud.nt = 0; const V = C.vila || 'pacifica'; if (Amora.estado !== V) Amora.mudar(V);
-    if (C.hora !== 'tarde') Sky.set(C.hora || 'dia', true); else Sky.t = .5; if (!C.hora) Sky.t = .06; Sky.preso = !C.solto; Sky.apply(); Amora.luz();
+    if (C.hora !== 'tarde') Sky.set(C.hora || 'dia', true); else Sky.t = .5; if (!C.hora) Sky.t = .06; if (id === 'volta_amora') Sky.t = Relogio.t(9.6); Sky.preso = !C.solto; Sky.apply(); Amora.luz();
     if (C.gente === true) NPCs.povoar(); if (C.gente === 'parada') for (const k of [1, 2, 3, 4, 5]) Entidades.por('campones_' + k); if (C.gente === 'parada') { Entidades.por('mensageiro', { em: ROTEIRO.praca, olha: [12, 16] }); for (const q of Entidades.L.values()) q.solta = false; }
     if (C.dragao) { const d = Entidades.por('dragao', { em: DRAGAO_EM }); d.rumo = d.quer = PI / 2; d.solta = false; } if (C.guerreiro) Entidades.por('guerreiro', { em: GUERREIRO_EM }).solta = false; Entidades.por('mae', { em: C.mae[0] });
     P.pos.set(amX(C.heroi[0]), 0, amZ(C.heroi[1])); P.vel.x = P.vel.z = P.push.x = P.push.z = 0; P.y = 0; Mascot.root.position.set(P.pos.x, 2, P.pos.z); C.faz?.(); Entidades.pega('mae').olhar(C.mae[1], true); if (C.guerreiro) Entidades.pega('guerreiro').olhar(C.guerreiro, true); const q = Cine.lugar(C.olha || 'mae'), dx = q.x - P.pos.x, dz = q.z - P.pos.z, l = hypot(dx, dz) || 1; P.aim = { x: dx / l, z: dz / l }; P.aimHold = .6; const on = Cine.on; Zone.snap(); if (!on) updateCamera(0, true); return true; },
@@ -11509,7 +11673,7 @@ const Palco = {
 /* ---- HISTÓRIA → src/story/Historia.js ----
    Em que ponto do prólogo este save está. É o único lugar que grava isso. A ordem de ETAPAS é a ordem da história.
      fora = save de antes do prólogo (ou Laboratório vazio): nada aqui roda. */
-const ETAPAS = { nao_iniciado: 'Não iniciado', apresentacao_vila: 'Apresentação da vila', tarefas_mae: 'Ajudando a mãe', tarefas_concluidas: 'Tarefas concluídas', invasao_iniciada: 'Invasão iniciada', mae_encontrada: 'Mãe encontrada', guerreiro_chegou: 'O guerreiro chegou', monstros_derrotados: 'Monstros derrotados', guerreiro_partiu: 'O guerreiro partiu', prologo_concluido: 'Prólogo concluído', treinamento_disponivel: 'Treinamento disponível', primeira_arma_escolhida: 'Primeira arma escolhida' };
+const ETAPAS = { nao_iniciado: 'Não iniciado', apresentacao_vila: 'Apresentação da vila', tarefas_mae: 'Ajudando a mãe', favores_amora: 'Uma Volta por Amora', amora_livre: 'Passeio em Amora', tarefas_concluidas: 'Tarefas concluídas', invasao_iniciada: 'Invasão iniciada', mae_encontrada: 'Mãe encontrada', guerreiro_chegou: 'O guerreiro chegou', monstros_derrotados: 'Monstros derrotados', guerreiro_partiu: 'O guerreiro partiu', prologo_concluido: 'Prólogo concluído', treinamento_disponivel: 'Treinamento disponível', primeira_arma_escolhida: 'Primeira arma escolhida' };
 const ORDEM = Object.keys(ETAPAS);
 /** Cena que cada etapa ainda precisa mostrar. */
 const CENA_DA_ETAPA = { nao_iniciado: 'cena_01', apresentacao_vila: 'cena_01', tarefas_concluidas: 'cena_03', invasao_iniciada: 'cena_04', mae_encontrada: 'cena_05', guerreiro_chegou: 'cena_07', monstros_derrotados: 'cena_08', guerreiro_partiu: 'cena_10' };
@@ -11520,15 +11684,16 @@ const Historia = { V: 2, etapa: 'fora', busca: false, dicas: {},
   get nome() { return this.etapa === 'fora' ? 'Sem prólogo' : ETAPAS[this.etapa] + (this.busca && this.etapa === 'invasao_iniciada' ? ': procurando a mãe' : ''); },
   /** Noite da invasão: ninguém passeia. */
   get alerta() { return this.noPrologo && this.passou('invasao_iniciada'); },
-  load(novo) { this.etapa = 'fora'; this.busca = false; this.dicas = {}; Missao.andou = Missao.vi = 0; Missao.em = null; if (desdeInicio(novo)) { this.etapa = 'nao_iniciado'; return this.store(); }
-    try { const d = JSON.parse(load('athlas-historia')), e = d?.v === 1 ? this.V1[d.etapa] : d?.v === 2 ? d.etapa : null; if (ETAPAS[e]) { this.etapa = e; this.busca = !!d.busca; for (const k in DICAS) if (d.dicas?.[k]) this.dicas[k] = 1; } } catch {}
+  load(novo) { VoltaAmora.alimentou = false; this.etapa = 'fora'; this.busca = false; this.dicas = {}; Missao.andou = Missao.vi = 0; Missao.em = null; if (desdeInicio(novo)) { this.etapa = 'nao_iniciado'; return this.store(); }
+    try { const d = JSON.parse(load('athlas-historia')), e = d?.v === 1 ? this.V1[d.etapa] : d?.v === 2 ? d.etapa : null; if (ETAPAS[e]) { this.etapa = e; VoltaAmora.alimentou = d.favores?.v === 1 && d.favores.potro === true; this.busca = !!d.busca; for (const k in DICAS) if (d.dicas?.[k]) this.dicas[k] = 1; } } catch {}
     if (this.passou('prologo_concluido') && Treino.arma) this.etapa = 'primeira_arma_escolhida'; },
-  store() { save('athlas-historia', JSON.stringify({ v: this.V, etapa: this.etapa, busca: this.busca, dicas: this.dicas })); },
+  store() { save('athlas-historia', JSON.stringify({ v: this.V, etapa: this.etapa, busca: this.busca, dicas: this.dicas, favores: { v: 1, potro: VoltaAmora.alimentou } })); },
   ir(etapa) { const era = this.etapa; this.etapa = etapa; if (etapa !== 'invasao_iniciada') this.busca = false; this.store(); if (era !== etapa) WORLD_STATE.emit('historia', etapa, era); },
   /** Retoma o save: palco da etapa e a cena que falta ver, sempre do começo dela. */
   aplicar() { resetNarrativeState(); Invasao.limpar(); Entidades.limpar(); Sky.preso = false; const e = this.etapa; if (e === 'fora') { NPCs.povoar(); return this.guia(); } if (e === 'prologo_concluido') { Palco.montar('cena_10'); return this.treinar(); }
     if (e === 'primeira_arma_escolhida' || e === 'treinamento_disponivel') { NPCs.povoar(); return this.guia(); }
     if (this.passou('invasao_iniciada')) { this.desarmar(); Amora.liberar(false); } if (e === 'tarefas_mae') { Palco.montar('tarefas'); return this.guia(); }
+    if (VoltaAmora.dia) { Amora.liberar(false); return Palco.montar('volta_amora'); }
     if (this.busca) { Palco.montar('busca'); return this.buscar(); } const c = CENA_DA_ETAPA[e]; Palco.montar(c); Narrativa.tocar(c); },
   /** Quem já tinha escolhido a primeira arma antes de esta parte existir vive a invasão de mãos vazias e recebe a arma de volta no fim. */
   desarmar() { if (P.weapon || P.essence) equip({ weapon: null, essence: null }); },
@@ -11553,7 +11718,7 @@ const Ensaio = { copia: null,
   /** Toca qualquer cena, com pessoas, hora e vila prontas. */
   cena(id) { this.guardar(); Dev.show(false); const vai = () => { resetNarrativeState({ corte: true }); const e = { cena_02: 'apresentacao_vila', cena_06: 'mae_encontrada', cena_09: 'monstros_derrotados' }[id] || Object.keys(CENA_DA_ETAPA).filter(k => CENA_DA_ETAPA[k] === id).pop(); Historia.dicas = {}; Missao.andou = Missao.vi = 0; Historia.ir(e); Historia.desarmar(); Amora.liberar(false); Palco.montar(id); Narrativa.tocar(id); }; Zone.now === 'amora' ? vai() : Zone.teleport('amora', ZONES.amora.entry, vai); },
   /** Vai direto a uma etapa jogável, sem cena. */
-  etapa(e, busca) { this.guardar(); Dev.show(false); Zone.teleport('amora', ZONES.amora.entry, () => { Historia.dicas = {}; Missao.andou = Missao.vi = 0; Historia.ir(e); Historia.busca = !!busca; Historia.store(); Historia.aplicar(); }); },
+  etapa(e, busca, preparar) { this.guardar(); Dev.show(false); Zone.teleport('amora', ZONES.amora.entry, () => { Historia.dicas = {}; Missao.andou = Missao.vi = 0; preparar?.(); Historia.ir(e); Historia.busca = !!busca; Historia.store(); Historia.aplicar(); }); },
   /** Cena vizinha da atual (ou da última vista). */
   vizinha(d) { const i = CENAS_PROLOGO.indexOf(Narrativa.ultima); this.cena(CENAS_PROLOGO[clamp(i + d, 0, CENAS_PROLOGO.length - 1)]); },
   /** Ponto livre a d metros na frente do herói, em medida da vila. */
@@ -11597,10 +11762,12 @@ const ROTEIRO = { praca: [7.5, 11.6],
     { passo: 'fala', get linhas() { const L = Missao.falta().map(q => { const n = q[2] - Missao.tem(q); return q[3] === 'ovo' ? 'recolher ovos perto do cercado' : q[3] === 'cozinha' ? 'cozinhar os ovos na cozinha de casa' : q[0] === 'agua' ? 'buscar água no poço' : `${n} ${q[0] === 'galho' ? n > 1 ? 'galhos' : 'galho' : n > 1 ? 'frutas' : 'fruta'}`; }); return [{ quem: 'mae', expressao: 'gentil', texto: `Ainda falta ${L.length > 1 ? L.slice(0, -1).join(', ') + ' e ' + L[L.length - 1] : L[0]}.` }]; } },
     { passo: 'girar', quem: 'mae', para: [-17, 38] }, { passo: 'volta', T: .7 } ] },
   /** Entrega: só depois da fala os itens saem da mochila. */
-  entrega: { depois: 'cena_03', passos: [
+  entrega: { passos: [
     { passo: 'girar', quem: 'mae', para: 'heroi' }, { passo: 'girar', quem: 'heroi', para: 'mae' }, { passo: 'camera', ...LADO_A_LADO, T: .8, junto: true },
     { passo: 'fala', linhas: [{ quem: 'mae', expressao: 'alegre', texto: { um: 'Até acertou o ponto da gema! Senta aqui comigo, meu bem. Hoje o aluguel é por minha conta.', varios: 'Muito bem! Agora deixem o restante comigo. Vocês já me ajudaram bastante hoje.' } }] },
-    { passo: 'missao', entrega: 'ajudando' }, { passo: 'fade', para: 1, T: .35 } ] },
+    { passo: 'fala', linhas: CONVITE_FAVORES },
+    { passo: 'missao', entrega: 'ajudando' }, { passo: 'volta', T: .7 } ],
+    aoFim: () => { if (VoltaAmora.ativa) { Relogio.por(9.6); NPCs.replanejar(); VoltaAmora.atualizar(); } } },
   /** CENA 03: anoitece, a terra treme e chega o aviso. */
   cena_03: { faixas: true, depois: 'cena_04', passos: [
     { passo: 'fade', para: 1, T: 0 }, { passo: 'mover', quem: 'heroi', para: [[-25.6, 45.6]], junto: true }, { passo: 'chamar', faz: () => { const [u, v] = [-25.6, 45.6]; P.pos.set(amX(u), 0, amZ(v)); Entidades.pega('mae')?.por([-20.6, 44.2]); } }, { passo: 'girar', quem: 'mae', para: [-17, 38] }, { passo: 'girar', quem: 'heroi', para: [-17, 38] },
@@ -11839,8 +12006,8 @@ const ESTADOS_NPC = { parado: 'Parado', caminhando: 'Caminhando', trabalhando: '
 class Habitante {
   constructor(d, e, i) { Object.assign(this, { d, e, i, sorte: hash2(i * 13 + 5, 77), estado: 'parado', motivo: 'ocioso', si: -1, giro: i, lugar: null, rota: null, k: 0, espera: false, fim: 0, gt: 0, som: 0, lat: 0, freio: 1, preso: 0, pt: 0, px: 0, pz: 0, ignora: 0, dentro: false, missao: null, longe: true, acc: 0 }); this.atraso = (this.sorte - .5) * .8; e.npc = this; }
   /** Durante o prólogo, a mãe e os camponeses da história obedecem só às cenas. */
-  get livre() { const c = Narrativa.on, id = this.d.id; if (this.e.retido) return false; if (Historia.noPrologo) return id !== 'mae' && !/^campones_[1-5]$/.test(id); return !(id === 'mae' && /^cena/.test(c || '')); }
-  prioridade() { return !this.livre ? 'narrativa' : Amora.estado === 'sob_ataque' ? 'emergencia' : Conversa.h === this ? 'conversa' : this.missao ? 'missao' : this.d.rotina.length ? 'rotina' : 'ocioso'; }
+  get livre() { const c = Narrativa.on, id = this.d.id; if (this.e.retido) return false; if (Historia.noPrologo) return VoltaAmora.dia && (!c || c === 'conversa' || c === 'entrega') || (id !== 'mae' && !/^campones_[1-5]$/.test(id)); return !(id === 'mae' && /^cena/.test(c || '')); }
+  prioridade() { return !this.livre ? 'narrativa' : Amora.estado === 'sob_ataque' ? 'emergencia' : Conversa.h === this ? 'conversa' : this.missao ? 'missao' : this.d.id === 'mae' && VoltaAmora.ativa ? 'ocioso' : this.d.rotina.length ? 'rotina' : 'ocioso'; }
   /** O que a rotina pede agora. Cada um tem alguns minutos de atraso ou adianto, sempre os mesmos. */
   get horario() { if (this.forca) return -7; if (opt.npcFixa && this.fixa >= 0) return this.fixa; const h = (Relogio.h + this.atraso + 24) % 24; return this.fixa = this.d.rotina.findIndex(s => Relogio.entre(h, [s.de, s.ate])); }
   /** O que está fazendo: o comportamento forçado pela Central ou o período da ficha. */
@@ -11883,9 +12050,178 @@ class Habitante {
 
 /* ---- NPCS → src/npc/NPCs.js ---- */
 /** Quem existe, quando cada um pensa e o que fica salvo. Um quadro nunca calcula mais de uma rota nem decide por mais de dois. */
+/** Falas com identidade estável, independentes da posição nas listas antigas. */
+const FALAS_AMORA = {
+  mae: ['Quando sair, puxe a porta até ouvir o trinco. Até as galinhas aprenderam a empurrar.'],
+  marta: ['Olha só quem apareceu! Ainda me lembro de quando você precisava ficar na ponta dos pés para enxergar o que tinha no balcão.'],
+  otto: ['Se a porta de casa voltar a ranger, me avise. Da última vez você tentou resolver com mel.'],
+  bram: ['Se veio perguntar quando vou ensinar você a fazer uma espada, a resposta continua sendo a mesma.', ['jogador', 'Quando eu crescer?'], 'Quando parar de perguntar.'],
+  tobias: ['Continua fazendo barulho demais quando anda. Até um coelho velho e surdo perceberia você chegando.', 'Por falar nisso, a pedra do caminho da ponte está solta. Pisa do outro lado.'],
+  campones_4: ['Ele gosta de você. Acho que gosta ainda mais das cenouras que você traz.'],
+  aldren: ['É estranho ver você desse tamanho. Parece que foi ontem que corria pela vila com um galho, dizendo que protegeria todos nós.', 'Esse jeito de querer ajudar todo mundo... seu pai também era assim. Morreu protegendo Amora.'],
+  lina: ['Ainda escolhe as folhas de hortelã pelo cheiro? Aos seis anos você misturou as minhas com capim e chamou de chá.'],
+  nilo: ['Senta um pouco. A tábua que range ainda é a mesma em que você pulava para assustar meus peixes.'],
+  campones_1: ['Sua mãe sabe o ponto da terra só de apertar um punhado. Foi ela que me ensinou. Já tentou?'],
+  campones_2: ['O saco de farinha é mais leve que você. Já não posso dizer o contrário desde que parou de se esconder nos sacos vazios.'],
+  campones_3: ['Pode entrar pela porteira. Você já tem idade para lembrar de fechar. Em teoria.'],
+  campones_5: ['Separei as maçãs menores. Você sempre dizia que eram as que cabiam no bolso sem fazer volume.'],
+  campones_6: ['Cuidado com as caixas baixas. Antes você pulava por cima delas. Agora toca empilhar direito.'],
+  campones_7: ['Se essa lama na bainha for da horta, põe de molho. Manchas da praça saem mais fácil. Conheço as duas de tanto lavar suas roupas.'],
+  campones_8: ['O Bram ainda conta como a gente trocou os cabos dos martelos. Ele finge que não achou graça.']
+};
+const MEMORIAS_PAI = {
+  aldren: FALAS_AMORA.aldren,
+  otto: ['Às vezes você faz exatamente a mesma expressão que seu pai fazia quando eu dizia que o conserto ia demorar. De braços cruzados, assim mesmo.']
+};
+const MARCOS_AMORA = [
+  ['proteger', 'Protegeu a mãe', () => Fatos.ataque(), {
+    mae: 'Você ficou na minha frente naquela noite. Quando lembro, ainda quero puxar você para trás e dar um abraço ao mesmo tempo.',
+    bram: 'Você se pôs entre ela e o bicho. Foi a escolha certa. Da próxima vez, leve alguma coisa na mão.',
+    tobias: 'Contaram onde você ficou na hora do ataque. Foi corajoso. Da próxima, olhe também para onde pode recuar.'
+  }],
+  ['arma', 'Primeira arma', () => !!Treino.arma, {
+    bram: 'O acabamento está torto. Mas você fez com as próprias mãos. Traga aqui, quero ver como ficou a empunhadura.',
+    mae: 'Deixa eu ver essa arma. Eu me lembro de quando ainda tinha que tirar os galhos pontudos da sua mão.',
+    otto: 'Você reconheceu o veio da madeira. Aquele monte de serragem no chão serviu de alguma coisa.'
+  }],
+  ['obras', 'Primeiras obras', () => Obras.feitas.size > 0, {
+    mae: 'Hoje ouvi martelo em vez de gente chorando. Foi bom ouvir aquilo.',
+    otto: 'Gostei de ver aquelas tábuas de volta no lugar. Da próxima vez, me ajuda a medir antes de cortar?',
+    aldren: 'As primeiras obras já estão de pé. Ontem, na praça, foi a primeira vez que ouvi alguém fazendo planos para a semana.'
+  }],
+  ['saida', 'Primeira saída', () => Portao.fora || Portao.antigo && NPCs.mata, {
+    mae: 'Dezessete anos sem passar do portão. E agora tenho que me acostumar a ouvir seus passos vindo do outro lado.',
+    tobias: 'Agora você já viu como o caminho muda depois do portão. Na volta, guarde um olho para a trilha.',
+    aldren: 'Já passou do portão. Daqui, é fácil esquecer quantas vezes você parou ali só para olhar a estrada.'
+  }],
+  ['retorno', 'Primeiro retorno da floresta', () => Portao.voltou, {
+    marta: 'Você voltou! Quer dizer... claro que voltou. Eu sabia que conseguiria. Quer uma cadeira?',
+    mae: 'Ouvi você bater os pés antes de entrar. Que bom que era você.',
+    nilo: 'Vi você cruzar a ponte na volta. É bom o caminho acabar num lugar onde conhecem seus passos.'
+  }],
+  ['moinho', 'Moinho reconstruído', () => Obras.feita('moinho'), {
+    campones_2: 'Ouvi as pás girando antes de abrir a janela. Já tinha esquecido esse barulho. Obrigado.',
+    mae: 'A farinha do moinho voltou. Vou fazer o pão que você costumava catar pelas beiradas.',
+    aldren: 'O moinho voltou a girar. Passei tanto tempo vendo você crescer que quase não percebi quando começou a cuidar de todos nós.'
+  }],
+  ['pacto', 'Pacto Elemental', () => !!Ordem.pacto, {
+    mae: 'Ainda estou me acostumando com essa companhia sua. Você continua lavando as mãos antes de comer, certo?',
+    lina: 'Esse Pacto mudou alguma coisa no jeito que você olha o mundo. O resto do que eu conheço continua aí.',
+    aldren: 'Entendo pouco do seu Pacto. Sei que ele foi uma escolha sua, e isso me tranquiliza.'
+  }],
+  ['montaria', 'Primeira montaria', () => Potro.feita || Montarias.minhas.length > 0, {
+    campones_4: 'Vi você cuidar da sua montaria. Cenoura ajuda, mas paciência ajuda mais. Você aprendeu isso cedo.',
+    mae: 'Agora ouço cascos chegando. Ainda sei quando é você pela maneira de chamar do portão.'
+  }],
+  ['voltriz', 'Vitória no Ninho da Tempestade', () => Reward.on, {
+    aldren: 'Soube o que aconteceu no ninho. Amanhã vai ter gente atravessando aquele caminho com menos medo.',
+    marta: 'Quando me contaram do ninho, a primeira coisa que perguntei foi se você vinha jantar em casa.',
+    tobias: 'O ninho sossegou. Espero que você tenha aprendido alguma coisa com a luta além de como começar outra.'
+  }],
+  ['ferrux', 'Vitória na Mina', () => Ferrux.vencido, {
+    bram: 'O pessoal da mina já pode voltar a buscar ferro naquela câmara. Quando voltar com minério, vou querer ouvir como foi.',
+    mae: 'Soube da luta na mina. Agora entendo por que você demorou. Senta aqui um pouco, meu bem.'
+  }],
+  ['towerfield', 'Vitória na Torre', () => Quests.has('vencer_towerfield'), {
+    aldren: 'Enfrentar Sir Towerfield e voltar com a palavra dele vale muito. Quero ouvir como foi quando tiver tempo.',
+    mae: 'Me disseram quem você enfrentou na torre. Tenho orgulho de você. Agora deixa eu ver se trouxe algum arranhão.'
+  }]
+];
+const FalasAmora = {
+  vistos: new Set(), ordem: [], simulacao: '',
+  load(d) {
+    const chaves = [
+      ...Object.keys(FALAS_AMORA).map(id => 'vila:' + id),
+      ...Object.keys(MEMORIAS_PAI).map(id => 'pai:' + id), 'mae:pai',
+      ...MARCOS_AMORA.flatMap(([k,,, falas]) => Object.keys(falas).map(id => k + ':' + id))
+    ];
+    this.vistos = new Set(Array.isArray(d?.ouvidas) ? d.ouvidas.filter(k => chaves.includes(k)) : []);
+    const validos = MARCOS_AMORA.map(([k]) => k);
+    this.ordem = Array.isArray(d?.marcos) ? [...new Set(d.marcos.filter(k => validos.includes(k)))] : [];
+    this.simulacao = '';
+  },
+  dados() { return { v: 1, ouvidas: [...this.vistos], marcos: this.ordem }; },
+  /** A ordem observada decide as reações. Saves antigos usam a ordem da campanha para os marcos já alcançados. */
+  registrar() {
+    if (Historia.noPrologo || this.simulacao) return;
+    let mudou = false;
+    for (const [k,, atingiu] of MARCOS_AMORA) if (!this.ordem.includes(k) && atingiu()) {
+      this.ordem.push(k); mudou = true;
+    }
+    if (mudou) NPCs.store();
+  },
+  voltou(was, q) {
+    if (q !== 'amora' || !ZONES[was]?.wood || !(Portao.fora || Portao.antigo && NPCs.mata) ||
+      Historia.noPrologo || Sigilo.on || this.simulacao || this.ordem.includes('retorno')) return;
+    this.registrar();
+    if (!this.ordem.includes('retorno')) { this.ordem.push('retorno'); NPCs.store(); }
+  },
+  linhas(id, textos) {
+    return textos.map(t => typeof t === 'string' ? { quem: id, texto: t } :
+      Array.isArray(t) ? { quem: t[0], texto: t[1] } : { quem: id, ...t });
+  },
+  abrir(h, textos, chave) {
+    const id = h.d.id, linhas = this.linhas(id, textos), ultima = linhas[linhas.length - 1];
+    ultima.respostas = Conversa.opcoes(h);
+    if (chave && !this.vistos.has(chave)) ultima.aoLer = () => this.ouviu(chave);
+    if (chave === 'mae:pai') h.e.gesto('inclinar', .85);
+    NPCs.conhece.add(id);
+    Dialogo.abrir(linhas);
+  },
+  ouviu(chave) {
+    if (this.simulacao || this.vistos.has(chave)) return;
+    this.vistos.add(chave);
+    NPCs.store();
+  },
+  pai(id) {
+    if (id === 'mae') {
+      const ouvidas = [...this.vistos].filter(k => k.startsWith('pai:'));
+      const nome = this.vistos.has('pai:aldren') ? 'Aldren' : NPCS[ouvidas.at(-1)?.slice(4)]?.nome;
+      return [
+        ['jogador', nome ? `${nome} disse que estou ficando parecido com o pai.` : 'Mãe... as pessoas dizem que eu estou ficando parecido com o pai.'],
+        { texto: '…', expressao: 'gentil' },
+        { texto: 'Ele também tinha essa mania de voltar para casa com os sapatos cheios de barro.' },
+        ['jogador', 'Só nisso?'],
+        { texto: 'Não... você também tem o coração dele.', expressao: 'alegre' }
+      ];
+    }
+    return MEMORIAS_PAI[id];
+  },
+  get antes() { return this.simulacao ? this.simulacao === 'antes' : Sitio.antes; },
+  reacoes(id) {
+    const ordem = this.simulacao ? [this.simulacao] : this.ordem;
+    return ordem.slice().reverse().flatMap(k => {
+      const marco = MARCOS_AMORA.find(m => m[0] === k);
+      return marco?.[3][id] ? [{ chave: k + ':' + id, nome: marco[1], texto: marco[3][id] }] : [];
+    });
+  },
+  /** Uma única reação pode abrir o encontro. Os botões de serviço continuam no menu. */
+  falar(h, inicial) {
+    const id = h.d.id;
+    if (inicial) {
+      if (Portao.quer(id)) return this.abrir(h, ['Ainda bem que você veio. Temos um assunto importante.']);
+      if (VoltaAmora.pendente(id)) return VoltaAmora.falar(h);
+      if (Missoes.de(id).some(m => Missoes.viva(m.estado))) return this.abrir(h, ['Como estão indo as coisas?']);
+      this.registrar();
+      const q = !this.antes && this.reacoes(id).find(q => !this.vistos.has(q.chave));
+      if (q) return this.abrir(h, [q.texto], q.chave);
+      const chave = (id === 'aldren' ? 'pai:' : 'vila:') + id;
+      if (this.antes && FALAS_AMORA[id] && !this.vistos.has(chave))
+        return this.abrir(h, FALAS_AMORA[id], chave);
+    }
+    if (this.antes && id === 'mae') return this.abrir(h, ['Estou bem, meu bem. Falta só olhar a horta. Você tem dezessete anos, mas quando vejo seus sapatos na porta ainda acho que vai sair correndo atrás das galinhas.']);
+    return Conversa.menu(Conversa.escolher(h.d, !inicial || this.antes));
+  },
+  opcoes(h) {
+    const id = h.d.id, chave = id === 'mae' ? 'mae:pai' : 'pai:' + id;
+    if (!Sitio.antes || this.vistos.has(chave) || !(id === 'mae' ? VoltaAmora.livre : MEMORIAS_PAI[id])) return [];
+    return [{ id: 'lembrar_pai', texto: id === 'mae' ? 'Falar sobre o pai' : 'Perguntar sobre meu pai', se: () => !this.vistos.has(chave), faz: () => this.abrir(h, this.pai(id), chave) }];
+  }
+};
+
 const NPCs = { L: new Map(), lista: [], reserva: new Map(), roda: 0, dt8: 0, seg: 0, hora: -1, sinal: null, conhece: new Set(), ditas: {}, ocultos: new Set(), nomes: true, mata: false, travas: 0, alvo: null, LONGE: 42,
-  load() { Object.assign(this, { conhece: new Set(), ditas: {}, ocultos: new Set(), nomes: true, mata: false }); try { const d = JSON.parse(load('athlas-npcs')); if (d?.v !== 1) return; const ok = L => (Array.isArray(L) ? L : []).filter(k => NPCS[k]); this.conhece = new Set(ok(d.conhece)); this.ocultos = new Set(ok(d.ocultos)); this.nomes = d.nomes !== false; this.mata = !!d.mata; for (const k of ok(Object.keys(d.ditas || {}))) { const n = L => (Array.isArray(L) ? L : []).filter(Number.isInteger); this.ditas[k] = { n: n(d.ditas[k]?.n), u: n(d.ditas[k]?.u) }; } } catch {} },
-  store() { save('athlas-npcs', JSON.stringify({ v: 1, conhece: [...this.conhece], ditas: this.ditas, ocultos: [...this.ocultos], nomes: this.nomes, mata: this.mata })); },
+  load() { FalasAmora.load(); Object.assign(this, { conhece: new Set(), ditas: {}, ocultos: new Set(), nomes: true, mata: false }); try { const d = JSON.parse(load('athlas-npcs')); if (d?.v !== 1) return; const ok = L => (Array.isArray(L) ? L : []).filter(k => NPCS[k]); this.conhece = new Set(ok(d.conhece)); this.ocultos = new Set(ok(d.ocultos)); this.nomes = d.nomes !== false; this.mata = !!d.mata; if (d.dialogueMemory?.v === 1) FalasAmora.load(d.dialogueMemory); for (const k of ok(Object.keys(d.ditas || {}))) { const n = L => (Array.isArray(L) ? L : []).filter(Number.isInteger); this.ditas[k] = { n: n(d.ditas[k]?.n), u: n(d.ditas[k]?.u) }; } } catch {} },
+  store() { save('athlas-npcs', JSON.stringify({ v: 1, conhece: [...this.conhece], ditas: this.ditas, ocultos: [...this.ocultos], nomes: this.nomes, mata: this.mata, dialogueMemory: FalasAmora.dados() })); },
   /** Cria quem falta e põe cada um onde a hora manda. A mãe e os camponeses do prólogo são os mesmos de sempre: nunca há dois. */
   povoar() { if (!opt.npcs) return; if (!Rede.pronta) Rede.montar(); Object.values(NPCS).forEach((d, i) => { if (d.interior || this.L.has(d.id)) return; const e = Entidades.por(d.id, d.id === 'mae' || CONFIG_NPCS[d.id].rota ? {} : { em: LUGARES[d.residencia][0] }), h = new Habitante(d, e, i); this.L.set(d.id, h); this.rotulo(h); }); this.lista = [...this.L.values()]; this.reserva.clear(); this.hora = Relogio.h; this.estado = Amora.estado; for (const h of this.lista) h.assentar(); this.medir(); },
   tira(id) { const h = this.L.get(id); if (!h) return; h.soltar(); this.L.delete(id); this.lista = [...this.L.values()]; if (Conversa.h === h) Conversa.parar(); }, esvaziar() { this.L.clear(); this.lista = []; this.reserva.clear(); this.alvo = null; Conversa.parar(); },
@@ -11902,7 +12238,7 @@ const NPCs = { L: new Map(), lista: [], reserva: new Map(), roda: 0, dt8: 0, seg
     for (const h of L) { if (h.motivo === 'narrativa' || h.motivo === 'conversa' || (h.parada && !h.porta)) continue; if (h.longe) { h.acc += dt; if (h.acc > .5) { if (h.rota) h.mover(h.acc, true); h.acc = 0; } continue; }
       if (h.porta) { const e = h.e; e.esc = clamp(e.esc + h.porta * dt * 3.4, .05, 1); if (h.porta < 0) { e.pos.x += sin(e.rumo) * dt * 1.4; e.pos.z += cos(e.rumo) * dt * 1.4; } if (e.esc <= .05 || e.esc >= 1) { if (h.porta < 0) { e.oculta = true; e.esc = 1; const [[u, v]] = LUGARES[h.lugar]; e.pos.x = amX(u); e.pos.z = amZ(v); } h.porta = 0; } continue; }
       if (t8) h.desviar(perto); if (h.rota) h.mover(dt); else h.agir(dt); if (t1) h.vigiar(); }
-    if (t1) { this.seg = 0; if (opt.npcEst || this.est) { this.est = opt.npcEst; for (const h of L) if (h.d.principal || opt.npcEst || h.est) { h.est = opt.npcEst; this.rotulo(h); } } } this.destacar(dt); },
+    if (t1) { this.seg = 0; FalasAmora.registrar(); if (opt.npcEst || this.est) { this.est = opt.npcEst; for (const h of L) if (h.d.principal || opt.npcEst || h.est) { h.est = opt.npcEst; this.rotulo(h); } } } this.destacar(dt); },
   /** Habitante com quem dá para falar agora: o mais próximo, acordado e sem pressa. */
   podeFalar(h) { return !h.dentro && !h.longe && h.livre && h.motivo !== 'emergencia' && (!h.d.condicoesInteracao || h.d.condicoesInteracao(h)); },
   procurar() { let b = null, bd = 2.3; if (!Narrativa.on) for (const h of this.lista) { const d = hypot(h.e.pos.x - P.pos.x, h.e.pos.z - P.pos.z) - (h === this.alvo ? .25 : 0); if (d < bd && this.podeFalar(h)) { bd = d; b = h; } } this.alvo = b; },
@@ -11920,15 +12256,32 @@ const Conversa = { h: null, on: false, servico: null, forca: null, depois: null,
   /** Uma condição da ficha vale agora? */
   vale(c, d) { if (!c) return true; const um = (v, x) => Array.isArray(v) ? v.includes(x) : v === x; return (!c.hora || Relogio.entre(Relogio.h, c.hora)) && (!c.clima || um(c.clima, Weather.now)) && (!c.estacao || um(c.estacao, Sky.season)) && (!c.vila || um(c.vila, Amora.estado)) && (!c.fato || Fatos[c.fato]()) && (!c.sem || !Fatos[c.sem]()) && (c.arma === undefined || (typeof c.arma === 'boolean' ? c.arma === !!P.weapon : tipoArma(P.weapon) === c.arma)) && (!c.armadura || LOOK.armor > 0) && (!c.essencia || !!P.essence) && (!c.primeira || !NPCs.conhece.has(d.id)) && (!c.se || c.se(d)); },
   /** Primeira conversa → novidade ainda não contada → sorteio entre as que valem, longe das últimas ditas. */
-  escolher(d) { const F = d.dialogos, D = NPCs.ditas[d.id] ||= { n: [], u: [] }, v = F.map((f, i) => i).filter(i => this.vale(F[i][1], d)); let i = v.find(i => F[i][1]?.primeira) ?? v.find(i => F[i][1]?.agora && !D.n.includes(i)) ?? v.find(i => F[i][1]?.novidade && !D.n.includes(i));
-    if (i === undefined) { let L = v.filter(i => !D.u.includes(i)); if (!L.length) L = v.filter(i => i !== D.u[D.u.length - 1]); const p = L.map(i => F[i][1] ? F[i][1].novidade ? .5 : F[i][1].peso || 2.2 : 1); let r = random() * p.reduce((a, b) => a + b, 0); i = L[0]; for (let k = 0; k < L.length; k++) if ((r -= p[k]) <= 0) { i = L[k]; break; } }
+  escolher(d, cotidiano = false) { const F = d.dialogos, D = NPCs.ditas[d.id] ||= { n: [], u: [] }, v = F.map((f, i) => i).filter(i => {
+      const c = F[i][1];
+      return !(c?.primeira && d.comunidade === 'amora') &&
+        !(c?.novidade && cotidiano) && this.vale(c, d);
+    });
+    if (!v.length) return 'A gente se fala daqui a pouco.';
+    let i = v.find(i => F[i][1]?.agora && !D.n.includes(i)) ?? v.find(i => F[i][1]?.novidade && !D.n.includes(i));
+    if (i === undefined) { let L = v.filter(i => !D.u.includes(i)); if (!L.length) L = v.filter(i => i !== D.u[D.u.length - 1]); if (!L.length) L = v; const p = L.map(i => F[i][1] ? F[i][1].novidade ? .5 : F[i][1].peso || 2.2 : 1); let r = random() * p.reduce((a, b) => a + b, 0); i = L[0]; for (let k = 0; k < L.length; k++) if ((r -= p[k]) <= 0) { i = L[k]; break; } }
     NPCs.conhece.add(d.id); if (F[i][1]?.novidade && !D.n.includes(i)) D.n.push(i); D.u = D.u.filter(k => k !== i).concat(i).slice(-4); NPCs.store(); return F[i][0]; },
   /** Estação que esta pessoa pode oferecer: só se ela estiver ao lado dela. */
   estacao(h) { for (const k of h.d.servicos) { const S = SERVICO[k], s = Stations.list.find(s => s.tipo === S.estacao && (!s.on || s.on()) && hypot(s.x - h.e.pos.x, s.z - h.e.pos.z) < 4.8 && Stations.dist(s) < 8); if (s) return { ...S, s }; } return null; },
   /** O menu mostra só o que dá para fazer. Missões e presente são ligados pela Jornada. */
   GANCHOS: { missoes: null, presente: null },
-  opcoes(h) { const S = this.estacao(h), G = this.GANCHOS, o = [{ texto: 'Conversar', id: 'conversar', faz: () => this.falar() }, ...Portao.opcoes(h), ...Tobias.opcoes(h), ...Estabulo.opcoes(h)]; if (S) o.push({ texto: `Serviços: ${S.texto.toLowerCase()}`, id: 'servicos', faz: () => { this.servico = S.estacao; Dialogo.fechar(); } }); if (Loja.tem(h.d.id)) o.push({ texto: 'Negociar', id: 'negociar', faz: () => Loja.pedir(h) }); if (Ferreiro.tem(h.d.id)) o.push({ texto: 'Aprimorar arma', id: 'aprimorar', faz: () => Ferreiro.pedir(h) }); if (G.missoes && Missoes.temConversa(h.d.id)) o.push({ texto: 'Missões', id: 'missoes', faz: () => G.missoes(h) }); if (G.presente && Missoes.base && Afinidade.vale(h.d.id)) o.push({ texto: 'Entregar presente', id: 'presente', faz: () => G.presente(h) }); o.push({ texto: 'Encerrar conversa', id: 'encerrar', faz: () => Dialogo.fechar() }); return o; },
-  falar() { const h = this.h; if (!h) return; const texto = this.forca || this.escolher(h.d); this.forca = null; Dialogo.abrir([{ quem: h.d.id, texto, respostas: this.opcoes(h) }]); },
+  opcoes(h) { const S = this.estacao(h), G = this.GANCHOS, o = [...Portao.opcoes(h), ...VoltaAmora.opcoes(h), ...Tobias.opcoes(h), ...Estabulo.opcoes(h),
+      ...FalasAmora.opcoes(h), { texto: h.d.id === 'mae' ? 'Como você está?' : 'Conversar', id: 'conversar', faz: () => this.falar(false) }]; if (S) o.push({ texto: `Serviços: ${S.texto.toLowerCase()}`, id: 'servicos', faz: () => { this.servico = S.estacao; Dialogo.fechar(); } }); if (Loja.tem(h.d.id)) o.push({ texto: 'Negociar', id: 'negociar', faz: () => Loja.pedir(h) }); if (Ferreiro.tem(h.d.id)) o.push({ texto: 'Aprimorar arma', id: 'aprimorar', faz: () => Ferreiro.pedir(h) }); if (G.missoes && Missoes.temConversa(h.d.id)) o.push({ texto: 'Missões', id: 'missoes', faz: () => G.missoes(h) }); if (G.presente && Missoes.base && Afinidade.vale(h.d.id)) o.push({ texto: 'Entregar presente', id: 'presente', faz: () => G.presente(h) }); o.push({ texto: 'Encerrar conversa', id: 'encerrar', faz: () => Dialogo.fechar() }); return o; },
+  falar(inicial = true) {
+    const h = this.h;
+    if (!h) return;
+    if (!this.forca) return FalasAmora.falar(h, inicial);
+    const texto = this.forca; this.forca = null;
+    if (Array.isArray(texto)) {
+      const ultima = texto.at(-1);
+      if (ultima) { ultima.respostas = this.opcoes(h); Dialogo.abrir(texto); }
+      else this.menu('Nenhuma fala para este momento.');
+    } else this.menu(texto);
+  },
   /** A cena acabou: solta a pessoa e, se foi pedido, abre a estação. */
   fim() { NPCs.calma = now + 4; const h = this.h, S = this.servico, F = this.depois; this.parar(); if (h) h.decidir(); if (F) return F(); if (S) { Stations.emprestada = S; Menu.abrir(S); } },
   parar() { this.h = null; this.servico = null; this.depois = null; } };
@@ -13767,11 +14120,11 @@ const Economia = { V: 2, ac: 0, ini: 0, seg: 0, unicas: new Set(), hist: [], tot
 
 /* ---- LOJA → src/economy/Loja.js ---- */
 const Loja = { est: {}, rec: {},
-  get base() { return !Historia.noPrologo && !Treino.ativo; }, tem(id) { return (this.base || opt.lojaReq) && !!COMERCIANTES[id]; },
+  get base() { return !Historia.noPrologo && !Treino.ativo; }, tem(id) { return (this.base || opt.lojaReq || id === 'marta' && VoltaAmora.dia) && !!COMERCIANTES[id]; },
   /** A construção deste comerciante ainda está danificada? */
   provisoria(c) { return !opt.lojaReq && Amora.estado === 'pos_ataque' && !Obras.feita(COMERCIANTES[c].obra); },
   /** '' = atendendo; senão, o que a pessoa responde. */
-  fechada(h) { if (opt.lojaHora) return ''; if (Amora.estado === 'sob_ataque') return 'Agora não! Corra para um lugar seguro!'; const E = COMERCIANTES[h.d.id].expediente, s = h.forca || h.d.rotina[h.horario]; if (s && E.includes(s.faz)) return ''; const R = h.d.rotina.filter(q => E.includes(q.faz)).map(q => (q.de - h.atraso + 24) % 24), agora = Relogio.h, t = R.sort((a, b) => (a - agora + 24) % 24 - (b - agora + 24) % 24)[0], m = Math.ceil(t * 6 - 1e-6) * 10 % 1440; return `Agora não estou atendendo. Volto a negociar às ${Math.floor(m / 60)}h${m % 60 ? String(m % 60).padStart(2, '0') : ''}.`; },
+  fechada(h) { if (opt.lojaHora || h.d.id === 'marta' && VoltaAmora.dia) return ''; if (Amora.estado === 'sob_ataque') return 'Agora não! Corra para um lugar seguro!'; const E = COMERCIANTES[h.d.id].expediente, s = h.forca || h.d.rotina[h.horario]; if (s && E.includes(s.faz)) return ''; const R = h.d.rotina.filter(q => E.includes(q.faz)).map(q => (q.de - h.atraso + 24) % 24), agora = Relogio.h, t = R.sort((a, b) => (a - agora + 24) % 24 - (b - agora + 24) % 24)[0], m = Math.ceil(t * 6 - 1e-6) * 10 % 1440; return `Agora não estou atendendo. Volto a negociar às ${Math.floor(m / 60)}h${m % 60 ? String(m % 60).padStart(2, '0') : ''}.`; },
   pedir(h) { const f = this.fechada(h); if (f) return Conversa.menu(f); Conversa.depois = () => Menu.abrirLoja(h.d.id); Dialogo.fechar(); },
   /** Desconto e bônus que a amizade dá. */
   amizade(c) { const a = Afinidade.get(c), q = CONFIG_ECONOMIA.afinidade.find(([n]) => a >= n) || [0, 0, 0]; return { compra: q[1], venda: q[2] }; },
@@ -16199,9 +16552,9 @@ Object.assign(TUTORIAIS, {
   indicadores: { nome: 'Indicadores de objetivo', priority: 80, opcional: true, pauseMode: 'allow_action', desenho: 'alvo', depois: ['movimentacao'],
     activationCondition: () => TUT.longe() > 5, disponivel: () => TUT.longe() > 1, falta: 'Aparece quando há um objetivo marcado no mundo.', alreadyDoneCheck: () => Historia.noPrologo && !!Historia.dicas.coletar,
     preparar: () => TUT.preparaMissao(),
-    steps: [{ id: 'seguir', title: 'Para onde ir', text: { completa: () => Historia.noPrologo ? 'Os losangos dourados marcam o que você procura. Ande até o mais próximo.' : 'A seta mostra a direção do seu objetivo e a distância até ele. Ande alguns passos para o lado que ela aponta.', resumida: () => Historia.noPrologo ? 'Siga o losango dourado.' : 'Siga a seta.' }, targetSelector: () => { const r = TUT.rumo(); if (!r) return null; return (!Historia.noPrologo && [$('guiaD'), $('guiaB')].filter(e => +e.style.opacity > .5).map(e => e.firstElementChild).find(e => Tutorial.ve(e))) || TUT.naTela(r.p, r.y, 24); }, semAlvoOk: true, chips: ['KeyW', 'KeyA', 'KeyS', 'KeyD'], libera: ['mover'], lugar: 'topo', expectedAction: 'chegar mais perto do objetivo', inicio: c => { c.d0 = TUT.longe(); }, completionCondition: c => { const d = TUT.longe(); return d > 0 && (d < 2.6 || c.d0 - d > 5); } }] },
+    steps: [{ id: 'seguir', title: 'Para onde ir', text: { completa: () => VoltaAmora.ativa ? 'O quadro mostra os favores. Siga a seta para o objetivo mais próximo ou escolha outro losango dourado.' : Historia.noPrologo ? 'Os losangos dourados marcam o que você procura. Ande até o mais próximo.' : 'A seta mostra a direção do seu objetivo e a distância até ele. Ande alguns passos para o lado que ela aponta.', resumida: () => Historia.noPrologo ? 'Siga o losango dourado.' : 'Siga a seta.' }, targetSelector: () => { const r = TUT.rumo(); if (!r) return null; return (!Historia.noPrologo && [$('guiaD'), $('guiaB')].filter(e => +e.style.opacity > .5).map(e => e.firstElementChild).find(e => Tutorial.ve(e))) || TUT.naTela(r.p, r.y, 24); }, semAlvoOk: true, chips: ['KeyW', 'KeyA', 'KeyS', 'KeyD'], libera: ['mover'], lugar: 'topo', expectedAction: 'chegar mais perto do objetivo', inicio: c => { c.d0 = TUT.longe(); }, completionCondition: c => { const d = TUT.longe(); return d > 0 && (d < 2.6 || c.d0 - d > 5); } }] },
   interacao: { nome: 'Interação', priority: 75, opcional: false, pauseMode: 'full_world', desenho: 'tocar', fez: 'interagir', depois: ['movimentacao'],
-    activationCondition: () => !!World.poi && !$('act').hidden && !$('act').classList.contains('no') && !Gather.n && (!Historia.noPrologo || World.poi.ovo || !!World.poi.fonte), disponivel: () => !!World.poi, falta: 'Chegue perto de algo que dê para usar.', alreadyDoneCheck: () => !!Historia.dicas.interagir,
+    activationCondition: () => !!World.poi && !$('act').hidden && !$('act').classList.contains('no') && !Gather.n && (!Historia.noPrologo || VoltaAmora.dia || World.poi.ovo || !!World.poi.fonte), disponivel: () => !!World.poi, falta: 'Chegue perto de algo que dê para usar.', alreadyDoneCheck: () => !!Historia.dicas.interagir,
     preparar: () => TUT.preparaFonte(),
     steps: [{ id: 'usar', title: 'Interagir', text: { completa: () => `Perto de algo útil, este botão aparece com o que dá para fazer: ${World.lb || 'usar'}. ${Tutorial.toque ? 'Toque nele.' : `Aperte ${TUT.tecla('interagir')} ou clique nele.`}`, resumida: T('Toque no botão amarelo.', 'Aperte F para interagir.') }, targetSelector: '#act', teclas: ['KeyF'], expectedAction: 'usar o que está perto', completionCondition: c => c.n('interagir') > 0, recoveryFallback: () => World.poi ? 'livre' : 'adiar' }] },
   coleta: { nome: 'Coleta', priority: 70, opcional: true, pauseMode: 'allow_action', desenho: 'coleta', depois: ['interacao'], cobre: ['coleta'],
@@ -16279,7 +16632,7 @@ Object.assign(TUT, {
 Object.assign(TUTORIAIS, {
   /* ---- vila, economia e sobrevivência ---- */
   comercio: { nome: 'Comércio', priority: 88, pauseMode: 'full_world', desenho: 'comercio', cat: 'comercio', gasta: true,
-    emMenu: () => TUT.menuEm(10, () => !!Menu.loja), activationCondition: () => !!Menu.loja, disponivel: () => !!Menu.loja, falta: 'Aparece ao negociar com um comerciante.', conhece: () => Missoes.base, base: () => Missoes.base, preparar: () => Menu.abrirLoja('marta'),
+    emMenu: () => TUT.menuEm(10, () => !!Menu.loja), activationCondition: () => !!Menu.loja, disponivel: () => !!Menu.loja, falta: 'Aparece ao negociar com um comerciante.', conhece: () => Missoes.base, base: () => Missoes.base || VoltaAmora.dia, preparar: () => Menu.abrirLoja('marta'),
     steps: [
       { id: 'escolher', title: 'Escolher', text: { completa: 'Toque em uma mercadoria para ver para que ela serve e quanto custa.', resumida: 'Escolha uma mercadoria.' }, targetSelector: () => TUT.q('#mbody [data-a=lit]'), expectedAction: 'selecionar uma mercadoria', completionCondition: c => c.n('mercadoria') > 0, onde: 'menu', recoveryFallback: () => 'adiar' },
       { id: 'negocio', title: 'Preço e moedas', text: { completa: 'Aqui aparecem o preço, quantas você já tem e o total. O pagamento é em Athlas Coins, e a amizade com o comerciante melhora os preços.', resumida: 'Compre, ou deixe para depois.' }, targetSelector: () => TUT.q('#mbody [data-a=lok]'), decidir: 'Agora não preciso', semAlvoOk: true, expectedAction: 'comprar ou decidir não comprar', completionCondition: c => c.n('negocio') > 0, onde: 'menu' },
@@ -17921,7 +18274,7 @@ const ESPECIE_GUIADA = Object.create(ESPECIE_JOVEM[CONFIG_POTRO.esp], { rodar: {
 const Potro = { S: { e: 0, t: 0, d: 0, v: 0 }, u: null, T: [], m: null, qt: 0, ck: 0, nm: '', nt: 0, ensaio: false, tn: 0, ax: null,
   /* ---- estado e save ---- */
   load() { this.solta(); this.S = { e: 0, t: 0, d: 0, v: 0 }; this.ensaio = false; this.nm = ''; $('potroN').hidden = true; this.telaTutorial(true); let d; try { d = JSON.parse(load('athlas-potro')); } catch {} if (d?.v !== 1) return; const n = (v, b) => clamp(Math.floor(+v) || 0, 0, b); this.S = { e: n(d.e, FIM_POTRO), t: n(d.t, 8), d: n(d.d, 99), v: n(d.a, 1), ...(d.va && { va: CreatureVariationSystem.novo(CONFIG_POTRO.esp, d.va) }) }; const m = Missoes.S.potro_fujao; if (m?.c) this.S.e = FIM_POTRO; else if (!m?.a) this.S.e = 0; else this.S.e = clamp(this.S.e, 1, FIM_POTRO - 1); },
-  store() { const { e, t, d, v, va } = this.S; save('athlas-potro', e || t || d || v ? JSON.stringify({ v: 1, e, t, d, a: v, ...(va && { va }) }) : null); },
+  store() { const { e, t, d, v, va } = this.S; save('athlas-potro', e || t || d || v || va ? JSON.stringify({ v: 1, e, t, d, a: v, ...(va && { va }) }) : null); },
   get M() { return MISSOES_VILA.potro_fujao; }, get e() { return this.S.e; }, get variation() { const V = CreatureVariationSystem, e = CONFIG_POTRO.esp; if (!this.S.va && this.andando) { this.S.va = V.rola(e); if (!this.ensaio) this.store(); } return this.S.va || (this.va0 ||= V.novo(e)); }, get feita() { return this.S.e >= FIM_POTRO; }, get andando() { return this.S.e > 0 && !this.feita; },
   /** Outras montarias só depois desta. Quem já tem alguma (saves de antes) não perde nada, e o Laboratório testa tudo. */
   get livre() { return (LS.lab && !opt.potTrava) || this.feita || Montarias.minhas.length > 0; },
@@ -22237,6 +22590,20 @@ const DEV_TABS = {
       C.bt('na:fimCafe', 'Simular entrega', () => { if (Historia.etapa !== 'tarefas_mae') return Dev.say('Simule as tarefas da mãe primeiro'); Ensaio.guardar(); Sitio.preparar(); Dev.show(false); Narrativa.tocar('entrega'); }),
       C.bt('na:tarefas', 'Concluir tarefas', () => { Ensaio.guardar(); if (Historia.etapa !== 'tarefas_mae') return Dev.say('Vá antes para as tarefas da mãe'); Sitio.preparar(); Dev.say('Ovos cozidos, galhos e frutas na mochila: fale com a mãe'); }), C.bt('na:treino', 'Liberar treinamento', () => { Ensaio.guardar(); resetNarrativeState(); Invasao.limpar(); if (!Treino.ativo) Treino.reiniciar(); Historia.ir('treinamento_disponivel'); Sky.preso = false; Dev.say('Suportes e bancada do quintal liberados'); }),
       C.bt('na:rest', 'Restaurar estado anterior', () => { if (Ensaio.restaurar()) Dev.say('Laboratório como estava antes dos testes'); }, { when: () => !!Ensaio.copia }), C.bt('na:limpa', 'Limpar estado narrativo', () => { resetNarrativeState(); Dev.say('Controles, HUD e câmera normais'); })] },
+    { t: 'Uma Volta por Amora', c: [
+      C.rd('av:estado', 'Favores da mãe', () => VoltaAmora.dia ? VoltaAmora.itens.map(q => `${q[1]} ${Missao.tem(q)}/1`).join(' · ') : 'Fora dos favores'),
+      C.bt('av:inicio', 'Simular início dos favores', () => Ensaio.etapa('favores_amora', false, () => {
+        for (const id of Object.values(ITENS_FAVORES)) Prog.items[id] = 0;
+        VoltaAmora.iniciar();
+      }), { nofav: true }),
+      ...[['marta', 'Buscar encomenda'], ['otto', 'Buscar utensílio']].map(([id, nome]) =>
+        C.bt('av:' + id, nome, () => VoltaAmora.recolher(id), { when: () => VoltaAmora.ativa })),
+      C.bt('av:cenoura', 'Pedir outra cenoura', () => VoltaAmora.repor(), { when: () => VoltaAmora.ativa }),
+      C.bt('av:potro', 'Alimentar potro', () => VoltaAmora.alimentar(), { when: () => VoltaAmora.ativa }),
+      C.bt('av:fim', 'Entregar favores à mãe', () => {
+        if (!VoltaAmora.entregar()) Dev.say('Complete os três objetivos antes de voltar para casa');
+      }, { when: () => VoltaAmora.ativa })
+    ] },
     { t: 'Ir para uma cena', grid: 2, c: CENAS_PROLOGO.map((k, i) => C.bt('na:' + k, `${String(i + 1).padStart(2, '0')} ${NOME_CENA[k]}`, () => Ensaio.cena(k), { on: () => Narrativa.on === k })) },
     { t: 'Ir para uma parte jogável', c: [C.bt('na:pt', 'Tarefas da mãe', () => Ensaio.etapa('tarefas_mae')), C.bt('na:pb', 'Encontre sua mãe!', () => Ensaio.etapa('invasao_iniciada', true)), C.bt('na:pa', 'Escolher a primeira arma', () => { Ensaio.guardar(); Treino.reiniciar(); Ensaio.etapa('prologo_concluido'); })] },
     { t: 'O Pacto Elemental', c: [C.rd('pc:marco', 'Último marco', () => { const L = [...Pacto.m]; return L.length ? MARCOS_PACTO[L[L.length - 1]] : 'Nenhum'; }), C.rd('pc:luta', 'Luta', () => Pacto.luta ? `${Math.floor(Pacto.t)} de ${CONFIG_ELEMENTALISTA.duracao} s, vida em ${Math.round(Elementalista.hp / Elementalista.maxHp * 100)}%` : Pacto.motivo ? `Encerrada: ${FIM_PACTO[Pacto.motivo].toLowerCase()}` : 'Ainda não aconteceu'),
@@ -22262,6 +22629,34 @@ const DEV_TABS = {
     { t: `Rotina de ${nome}`, c: [C.rd('hb:agora', 'Agora', () => { const q = h(), s = q?.tarefa; return s ? `${s.faz}${q.forca ? ' (forçado)' : ''}` : 'Nada marcado'; }), ...(TB ? [C.num('hb:de', 'Começa a trabalhar às', () => d.rotina[TB[0]].de, v => DevJornada.horario(D.npc, 0, v), { min: 3, max: 12, step: .5, nofav: true }), C.num('hb:ate', 'Para de trabalhar às', () => d.rotina[TB[1]].ate, v => DevJornada.horario(D.npc, 1, v), { min: 13, max: 23, step: .5, nofav: true }), C.bt('hb:hback', 'Restaurar horário e velocidade', () => { Tune.reset(`habitantes/${D.npc}/`); const q = h(); if (q) q.si = -1; }, { nofav: true, when: () => Tune.count(`habitantes/${D.npc}/`) })] : []),
       C.sel('hb:faz', 'Comportamento', () => Object.keys(ATIVIDADES).map(k => [k, k]), () => D.faz, v => { D.faz = v; }, { nofav: true }), C.sel('hb:lug', 'Lugar', () => Object.keys(LUGARES).filter(k => !LUGARES[k][2]?.se || LUGARES[k][2].se()).map(k => [k, k.replace(/_/g, ' ')]), () => D.lugar, v => { D.lugar = v; }, { nofav: true }), C.bt('hb:forca', 'Fazer isso agora', () => Dev.say(DevJornada.forcar(D.npc, D.faz, D.lugar) ? `${nome} foi ${D.faz} em ${D.lugar.replace(/_/g, ' ')}` : 'Fora da vila'), { nofav: true }), C.bt('hb:solta', 'Voltar à rotina', () => { const q = h(); q.forca = null; q.si = -1; }, { nofav: true, when: () => h()?.forca })] },
     { t: 'Testar diálogos', c: [C.sel('hb:fala', 'Fala', () => DevJornada.falas(D.npc).map((t, i) => [i, t.length > 44 ? t.slice(0, 42) + '…' : t]), () => D.fala, v => { D.fala = +v; }, { nofav: true }), C.bt('hb:falar', 'Ouvir esta fala', () => DevJornada.ouvir(D.npc, DevJornada.falas(D.npc)[D.fala]), { nofav: true, hint: 'Traz a pessoa para perto antes' }), C.bt('hb:conv', 'Conversar normalmente', () => DevJornada.ouvir(D.npc), { nofav: true })] },
+    { t: 'Testar diálogos de Amora', c: [
+      C.sel('av:marco', 'Simular marco para as falas', () => [['', 'Progresso real'], ['antes', 'Antes da invasão'],
+        ...MARCOS_AMORA.map(([id, nome]) => [id, nome])], () => FalasAmora.simulacao,
+        v => { FalasAmora.simulacao = v; }, { redraw: true, nofav: true }),
+      C.rd('av:disp', 'Disponíveis', () => {
+        const id = D.npc, L = FalasAmora.reacoes(id).map(q => q.nome + (FalasAmora.vistos.has(q.chave) ? ' (ouvida)' : ' (inédita)'));
+        if (FalasAmora.antes && FALAS_AMORA[id]) L.unshift(id === 'aldren' ? 'Sobre o pai' : 'Rotina antes da invasão');
+        if (VoltaAmora.pendente(id)) L.unshift('Uma Volta por Amora');
+        if (id === 'mae' && VoltaAmora.livre) L.unshift('Conversa sobre o pai');
+        return L.join(' · ') || 'Somente falas cotidianas';
+      }),
+      C.rd('av:mem', 'Memórias ouvidas', () => {
+        const id = D.npc;
+        return [...FalasAmora.vistos].filter(k => k.endsWith(':' + id) || (id === 'mae' && k === 'mae:pai')).map(k => {
+          const assunto = k.split(':')[0];
+          return MARCOS_AMORA.find(m => m[0] === assunto)?.[1] || (assunto === 'vila' ? 'Rotina antes da invasão' : 'Conversa sobre o pai');
+        }).join(' · ') || 'Nenhuma';
+      }),
+      C.bt('av:ouvir', 'Testar reação do morador', () => {
+        const id = D.npc, q = FalasAmora.reacoes(id)[0];
+        if (FalasAmora.simulacao === 'antes') return DevJornada.ouvir(id, FalasAmora.linhas(id, FALAS_AMORA[id] || []));
+        if (q) DevJornada.ouvir(id, q.texto);
+        else Dev.say('Esse morador não tem fala para o marco selecionado');
+      }, { nofav: true }),
+      C.bt('av:zerar', 'Reiniciar memórias de diálogos', () => {
+        Ensaio.guardar(); FalasAmora.vistos.clear(); NPCs.store(); Dev.say('Memórias de Amora reiniciadas');
+      }, { ask: true, nofav: true })
+    ] },
     { t: 'Afinidade e presentes', c: vale ? [C.rd('af:nv', nome, () => `${Afinidade.get(D.npc)} de 100, ${Afinidade.titulo(D.npc)}`), C.num('af:v', 'Afinidade', () => Afinidade.get(D.npc), v => Afinidade.por(D.npc, v), { min: 0, max: 100, hard: 100, step: 5, nofav: true }), C.rd('af:dia', 'Presente de hoje', () => Afinidade.podeDar(D.npc) ? 'Ainda pode' : 'Já entregue'), C.bt('af:lim', 'Reiniciar limite diário de todos', () => { Afinidade.dado = {}; Jornada.store(); Dev.say('Todos aceitam presente de novo'); }), C.bt('af:bom', 'Pegar um presente de que gosta', () => { const k = Afinidade.GOSTOS[D.npc]?.[0]; if (k) Bag.give([[k, 1]]); }, { nofav: true }), C.bt('af:zero', 'Redefinir afinidade de todos', () => { Afinidade.P = {}; Afinidade.sinc(); Jornada.store(); Dev.say('Todos voltaram a Conhecido'); }, { ask: true })] : [C.rd('af:nv', nome, () => D.npc === 'mae' ? 'Relação familiar, fora da escala' : 'Só habitantes principais têm afinidade'), C.bt('af:lim', 'Reiniciar limite diário de todos', () => { Afinidade.dado = {}; Jornada.store(); Dev.say('Todos aceitam presente de novo'); })] },
     { t: 'Missões', c: [C.sel('mi:qual', 'Missão', () => Missoes.todas.map(q => [q.id, `${q.nome}${q.npcResponsavel ? ` (${NPCS[q.npcResponsavel].nome})` : ''}`]), () => D.missao, v => { D.missao = v; }, { redraw: true, nofav: true }), C.rd('mi:est', 'Situação', () => ESTADO_MISSAO[m.estado] + (m.estado === 'bloqueada' ? `: ${Missoes.trava(m)}` : '')),
       C.bt('mi:disp', 'Disponibilizar', () => { delete Missoes.S[m.id]; Missoes.livres.add(m.id); Jornada.store(); Dev.say('Disponível, mesmo sem os requisitos'); }, { nofav: true, when: () => m.estado === 'bloqueada' }), C.bt('mi:ok', 'Aceitar', () => Missoes.aceitar(m.id), { nofav: true, when: () => m.estado === 'disponivel' }),
@@ -23220,7 +23615,7 @@ const DESTINO_DEV = {
   interface: [[/./, 'interface/progressiva']], mina: [[/./, 'mundo/mina']],
   expedicao: [[/^Construções/, 'mundo/construcoes'], [/^Animais/, 'mundo/vila'], [/^Ferramentas/, 'itens/ferramentas'], [/./, 'npcs/expedicao']],
   tobias: [[/./, 'npcs/tobias']],
-  narrativa: [[/./, 'npcs/prologo', /^na:(ini|pt|tarefas|cafe|fimCafe)$/], [/^O Pacto/, 'npcs/pacto'], [/^Velocidade/, 'npcs/dialogos'], [/^Câmera/, 'camera/cameras'], [/^(Invocar|Invasores|Testar)/, 'npcs/eventos'], [/^Estado da vila/, 'mundo/vila'], [/./, 'npcs/campanha']],
+  narrativa: [[/^Uma Volta por Amora/, 'npcs/prologo'], [/./, 'npcs/prologo', /^na:(ini|pt|tarefas|cafe|fimCafe)$/], [/^O Pacto/, 'npcs/pacto'], [/^Velocidade/, 'npcs/dialogos'], [/^Câmera/, 'camera/cameras'], [/^(Invocar|Invasores|Testar)/, 'npcs/eventos'], [/^Estado da vila/, 'mundo/vila'], [/./, 'npcs/campanha']],
   jornada: [[/^Testar diálogos/, 'npcs/dialogos'], [/^Missões/, 'npcs/missoes'], [/^Reconstrução/, 'mundo/construcoes'], [/^Tempo/, 'mundo/clima'], [/./, 'npcs/moradores']],
   economia: [[/^(Loja|Item|Multiplicadores|Afinidade|Serviços)/, 'itens/lojas'], [/^(Encomendas|Modelo)/, 'itens/encomendas'], [/^Recompensas/, 'itens/recompensas'], [/./, 'itens/dinheiro']],
   agricultura: [[/./, 'itens/agricultura']], pesca: [[/./, 'itens/pesca']], culinaria: [[/./, 'itens/culinaria']], consumiveis: [[/./, 'itens/consumiveis']], icones: [[/./, 'itens/icones']],
@@ -24288,7 +24683,7 @@ renderer.setAnimationLoop(t => { const raw = (t - prev) / 1000; prev = t; if (ra
     else if (!i.origem) i.origem = i.id === 'armadura_2' ? 'Só em aventuras antigas. Ainda não pode ser obtida em uma aventura nova' : 'Ainda não pode ser obtida na aventura';
     else if (V.length && !/venda/i.test(i.origem)) i.origem = i.origem.trim() + `. À venda com ${nomes(V)}`;
     if (/^(recursos_naturais|materiais_processados|materiais_criaturas)$/.test(i.categoria)) { const U = [...i.utilizacoes], mais = t => { if (!U.includes(t)) U.push(t); }; if (usaFerreiro.has(i.id) && !U.some(t => /Aprimorar/.test(t))) mais('Aprimorar armas no Bram'); if (obras.has(i.id)) mais('Reconstruir a vila'); if (pede[i.id]) mais(`Encomendas de ${nomes(pede[i.id])}`.replace('de Mãe', 'da Mãe')); if (gosta[i.id]) mais(`Presente preferido de ${nomes(gosta[i.id])}`); if (i.receitasRelacionadas.length && !U.some(t => /Fabrica|Forjar|Cozinhar|Pães/.test(t))) U.splice(0, 0, 'Fabricação'); if (!U.length) mais('Vender'); i.utilizacoes = U; } } }
-window.DEBUG = { Sitio, Basalsito, CorpoBasalsito, RostoBasalsito, CONFIG_BASALSITO, DevBasalsito, ESTADOS_BASALSITO, EXPRESSOES_BASALSITO, criaMonstro, NinhoMontaria, DevNinhoMontaria, CreatureVariationSystem, DevVariedade, applyMountVariation, SPECIES_COLOR_OVERRIDES, Caracol, PosesCaracol, SnailSlimeTrailSystem, HabCaracol, DevCaracol, CONFIG_CARACOL, ESTADOS_CARACOL, Escavador, CorpoEscavador, RostoEscavador, TunelEscavador, CONFIG_ESCAVADOR, DevEscavador, ESTADOS_ESCAVADOR, CONFIG_ARANHA, PosesAranha, OlhosAranha, TeiasCristal, Preso, TiroTeia, Aranha, OvoAranha, HabAranha, DevAranha, PATAS_ARANHA, ESTADOS_ARANHA, LabVFX, VFXR, VFX_RECIPES, playVFXRecipe, FORMAS_VFX, StylizedVFX, AtlasVFX, PALETA_VFX, DevVFX, spawnShot, shots, renderer_: renderer, OcultarPet, Marcas, FOLGA_MARCA, EscalaBase, Rato, CorpoRato, OlhosRato, LascasRato, TocaRato, CONFIG_RATO, DevRato, Morcego, CorpoMorcego, RostoMorcego, AneisSonicos, Poleiros, CONFIG_MORCEGO, DevMorcego, Gamba, CorpoGamba, RostoGamba, CaudaGamba, CuspeVeneno, CONFIG_GAMBA, DevGamba, SelaProcedural, SELAS, SELA_CORES, SELA_AJUSTE, MoldeSela, createProceduralSaddle, DevSela, FABRICA_VISUAL, Tamanhos, SIZE_TIER, DevLobo, OlhosLobo, ClipesLobo, GestosLobo, CONFIG_LOBO, MarcaLobo, CLIPES_LOBO, Slime, Slimes, CorpoSlime, RostoSlime, MalhaSlime, GelSlime, GotasSlime, FichaSlime, DevSlime, CONFIG_SLIMES, SLIME_VARIANTS, SLIME_TAMANHOS, Primata, CorpoPrimata, RostoPrimata, Sementes, DevPrimata, CONFIG_PRIMATA, OlhosBesouro, CONFIG_OLHOS_BESOURO, DevBesouro, ClipesBesouro, GestosBesouro, CONFIG_BESOURO, BESOURO_RESERVA, DEFAULT_VISUAL_CONFIG, VISUAL_PRESET_VERSION, PresetVisual, DevLebre, Afago, CONFIG_LEBRE, ClipesLebre, GestosLebre, RostoLebre, EXPRESSOES_LEBRE, CLIPES_LEBRE, LEBRE_RESERVA, AtaquePet, ATAQUES_PET, DevPets, Protagonista, DevHeroi, CONFIG_PROTAGONISTA, ESTADOS_HEROI, OFFSETS_ARMA_HEROI, PLAYER_MODEL_URL, MANUAL, CATS_MANUAL, MECANICAS_ILUSTRADAS, DESENHO_TUTORIAL, Tutorial, TUTORIAIS, TUT, CONFIG_TUTORIAL, ILUSTRA_TUTORIAL, DevTutorial, Tracos, CONFIG_TRACOS, Corpos, MASSA_CORPO, CAPSULA_CORPO, CONFIG_CORPOS, Arsenal, canUseArsenalSandbox, podeEquipar, kitSalvo, DevSalas, Casas, SALAS, Interiores, enterInterior, exitInterior, Morada, MORADA, Provacoes, PROVACOES, DevMorada, Copa, AMOREIRA, KIT_VILA, MARCOS, BLOCKOUT_VILA: BLOCKOUT, Pintura, CONFIG_PINTURA, Estilo, CONFIG_ESTILO, Dof, CONFIG_DOF, Mov, CONFIG_MOV, Flut, Restauro, Lente, Vinculo, Favs, Pesquisa, Viagem, Sigilo, FONTES_DESTINO, SelecaoDev, EDITOR_MONTARIA, ANEXO_DEV, CATEGORIAS_DEV, DESTINO_DEV, RegistroDev, Acessorios, DevAcessorios, CONFIG_ACESSORIOS, SOCKETS_ACESSORIO, PreviaMenu, COLUNA_BAG, RostoCoruja, AnimoCoruja, OrelhasCoruja, MarcaGarra, EXPRESSOES_CORUJA, PassadaCoruja, DevCoruja, SelaModular, RostoCavalo, CrinaCavalo, AnimoCavalo, OrelhasCavalo, CaudaCavalo, EXPRESSOES_CAVALO, Barulho, PassadaCavalo, ChaoMontaria, DevCavalo, GestosBisao, MountSeat, PosturaCavaleiro, MODELO_3D, AjusteVisual, FABRICA_VISUAL, ClipesMontaria, Decalque, RostoMontaria, EXPRESSOES_MONTARIA, DevBisao, CorpoMontaria, ModelosMontaria, Cavaleiro, VISUAL_MONTARIA, ANIMACOES_MONTARIA, DevVisualMontaria, Potro, CONFIG_POTRO, ETAPAS_POTRO, FIM_POTRO, DevPotro, Doma, CONFIG_DOMA, DOMA_ESPECIE, Raras, RARAS, DevDoma, IAMontaria, CONFIG_IA_MONTARIA, ORDENS_MONTARIA, Radial, DevIAMontaria, Atropelo, CONFIG_ATROPELO, DevHabMontaria, Evolucao, CONFIG_EVOLUCAO, RAMOS_MONTARIA, ARVORES_MONTARIA, DESAFIOS_MONTARIA, DevEvolucao, CONFIG_MONTARIAS_: CONFIG_MONTARIAS, Gates_: Gates, FOG_GATES_: FOG_GATES, Horta_: Horta, Montado, CONFIG_MONTADO, ACOES_MONTARIA, DevMontado, resolveCast_: resolveCast, Input_: Input, anim_: anim, EquipMontaria, EQUIPAMENTOS_MONTARIA, SLOTS_MONTARIA, DevEquipMontaria, Craft_: Craft, RECEITAS_: RECEITAS, ITEMS_: ITEMS, CONFIG_ITEMS_: CONFIG_ITEMS, Loja_: Loja, SECRET_: SECRET, SaudeMontaria, CONFIG_SAUDE_MONTARIA, DevSaude, spawnShot_: spawnShot, hurtPlayer_: hurtPlayer, Consumo_: Consumo, Receitas_: Receitas, CAM_: CAM, Amora_: Amora, RIGHT_: RIGHT, FWD_: FWD, paralyze_: paralyze, Cavalgada, FisicaMontaria, CONFIG_CAVALGADA, DevCavalgada, CONFIG_MONTARIAS, colliders, Estabulo, ESTABULO, CONFIG_ESTABULO, PECAS_ESTABULO, DevEstabulo, Conversa_: Conversa, Montarias, ESPECIES_MONTARIA, ESTADOS_MONTARIA, DevMontarias, Transferencia, DevArquivos, MenuP, Previa, Pausa, DevMenu, Retrato, Ajustes, PARTIDA, Heroi, Lugar, Aventuras, DevPersonagens, Cofre, CofreSave, Salvador, Resgate, DevSalvar, CONFIG_SALVAR, CONFIG_COFRE, MIGRACOES, VERSAO_SAVE, LS, get ABERTURA() { return ABERTURA; }, GolpeInicial, GOLPES_B, GESTOS_B, DevGolpes, resolveAim, shots, Interface, DevInterface, ETAPAS_HUD, Input, LayoutHud, tryCast, Ferrux, CONFIG_FERRUX, Registros, Porta, DevFerrux, colunaEntre, MINA_CRIAS, Teias, Perigos, Carrinho, PASSAGENS, BAU_MINA, TEIAS_MINA, TETO_FRACO, CONFIG_PERIGOS, DevPerigos, GOLPES, collide, Mina, MINA, MP, GALERIAS, TUNEIS, CONFIG_MINA, MINA_BOCA, MINA_FORA, PORTA_ATALHO, NICHO, miX, miZ, DevMina, Veg, DevMapa, DevSaida, KIT_TOBIAS, RODA_DESPEDIDA, FORA_DO_PORTAO, Tools, Tobias, ETAPAS_TOBIAS, CONFIG_TOBIAS, CASA_TOBIAS, HortaTobias, RUMORES, Rumores, DevTobias, IDENTIDADE_ARMAS, Identidade, Portao, DevPortao, Vivencia, CONFIG_PORTAO, CONFIG_XP_VILA, ESSENCIAIS, FABRICOS, XP_MISSOES, FALAS_CAPITULO, FALAS, Planta, Orienta, DICAS_JOGO, CONFIG_ORIENTA, Sugestoes, SUGESTOES, DevOrienta, TRILHA_VILA, TRILHA_JORNADA, Ensaio, STALLS, Craft, Avisos, CONFIG_AVISOS, DevAvisos, AtalhosArma, CONFIG_TOQUE, caminhoLivre, PASSAGEM, DiagCombate, DevEquip, Comparador, VERSAO_ORIGINAL, CONJUNTOS_CRIATURA, EXIGENCIAS, DevDescoberta, abalar, Passivas, CONFIG_PASSIVAS, EFEITOS_PASSIVA, LIMITES_PASSIVAS, GATILHOS, EQUIP_CRIATURAS, EquipCriaturas, DevPassivas, freio, VESTES, SlimeArmor, Disparo, CONFIG_DISPARO, DevDisparo, CORRIDA_MAOS, DevCorrida, CONFIG_SPRINT_KATANA, CONFIG_BRACOS, DevBracos, Folga, CONFIG_FOLGA, LayoutHud, HUD_LIMITES, USOS, CURATIVO, CONFIG_CURA, Consumo, Slots, CONFIG_CONSUMO, CONFIG_SLOTS, GRUPO_ITEM, Estamina, CONFIG_ESTAMINA, CONFIG_ESTAMINA_MONTARIA, ReservaEstamina, POSE_FOLEGO, Icones, PainelIcones, ICONES_ARTE, CONFIG_ICONES, Modificadores, CONSUMIVEIS, EFEITOS, AuditoriaItens, COMIDAS_: COMIDAS, Foice, DevFoice, posarHeroi, reachTo, Katana, DevKatana, AjustesVisuais, Vitrine, Miniaturas, Evolucoes, DevVisual, Telegraph, Energia, Rastros, CONFIG_ENERGIA, IDENTIDADES, CURVA_KATANA, Ascensao, Tiers, TIER_ORIGEM, CONFIG_TIERS, PERFIS_ASCENSAO, MODELOS_ASCENSAO, SUPORTES_3D, oficina, forge, equipModels, Corda, Revanche, Ferreiro, Diagnostico, CONFIG_FERREIRO, RECEITAS_APRIMORO, DevFerreiro, Maestria, addWeaponMasteryXP, CONFIG_MAESTRIA, ATRIBUTOS_MAESTRIA, ESPECIALIDADES, EXTRAS_MAESTRIA, TelaMaestria, DevMaestria, ID_ESQUIVA, canUseSkill, lockText, tryCast, skillId, Porte, AjustesPorte, EditorPorte, Inspecao, Env, Conversa, posarHeroi, CATEGORIAS_ARMA, PONTOS_FIXACAO, PORTE_ARMAS, PORTE_ARMADURAS, SUPORTES_3D, THREE, Bestiario, RELACOES_FUTURAS, DevCriaturas, GRUPOS_BESTIARIO, Obter, Encomendas, ENCOMENDAS, Loja, COMERCIANTES, Relatorio, Respawn, Colmeias, Ecossistema, CONFIG_RESPAWN, PONTOS, ACAO_CRIATURA, Reward, CRIATURAS, Monstro, Monstros, Veneno, CONFIG_VENENO, Charcos, GOLPES, premioDe, NOVAS, hurtDummy, dealDamage, hurtPlayer, DROPS, BUMBLEBEAR_EM, POIS_ENT: Entidades.pois, Bombarus, BombarusRosto, CONFIG_BOMBARUS, BOMBARUS_OSSOS, BOMBARUS_MEL, setBombarusExpression, Vespar, VesparRosto, CONFIG_VESPAR, VESPAR_OSSOS, setVesparExpression, Tune, Ordem, Soldados, CONFIG_SOLDADOS, DevOrdem, playerPet, Posse, Input, FICHA_ESSENCIA, Noite, Pocas, Vagalumes, SOL, WU, sun, hemi, Env, Luzes, Glow, LAMPS, Pacto, Elementalista, CONFIG_ELEMENTALISTA, ZefiroDoMonge, Zefiro3D, DevPacto, Pecas, Balao, Templo, TEMPLO, TP, PACTO_EM, MARCOS_PACTO, ROTEIRO, tpX, tpZ, cenaP, field, FIELD, shots, inside, Predios, inZone, colliders, Comida, Cozinha, COMIDAS, CONFIG_COMIDA, RECEITAS_CULINARIA, Pesca, PescaHud, PescaVisual, PontosPesca, Colecao, PEIXES, VARAS, ISCAS, CONFIG_PESCA, Guia, GuiaVisual, COR_GUIA, Horta, HortaVisual, PLANTACOES, CONFIG_HORTA, ESTADOS_CANTEIRO, RECEITAS_HORTA, Encomendas, ENCOMENDAS, Obter, Recompensas, PREMIOS_AC, Relatorio, SERVICOS_PAGOS, CONFIG_FONTES, Economia, Loja, CONFIG_ECONOMIA, COMERCIANTES, PRECOS, MATERIAL_OBRA, CONFIG_WEAPONS, LOOK, MISSOES_VILA, Missoes, OBRAS, Obras, Jornada, Afinidade, Achados, Indicadores, Quadro, DevJornada, Menu, Mini, Found, Gates, Sky, NPCS, NPCs, Rede, Relogio, Fatos, Conversa, LUGARES, ATIVIDADES, FALAS, ESTADOS_NPC, Habitante, Reward, Palco, PALCOS, Ensaio, Invasao, CONFIG_INVASAO, MAOS, Portal, Sombra, golpeDoGuerreiro, pousar, ETAPAS, CENAS_PROLOGO, getSkill, hurtPlayer, Cine, Dialogo, Entidades, Entidade, CONFIG_NPCS, Narrativa, PASSOS, ROTEIRO, Missao, MISSOES, Historia, Grupo, resetNarrativeState, Treino, Posse, Quintal, Medidor, Ajuste, ARMAS_INICIAIS, RECEITA_ARMA, CONFIG_QUINTAL, POIS_QUINTAL, BLOCKOUT, ARQUETIPOS, FICHAS, MATERIAIS, criarArma, Carga, Corda, arma, essencia, tipoArma, resolveAim, zonesOf, kitSalvo, KIT_INICIAL, WEAPON_ANIMATIONS, SKILL_SLOTS, Cena, CENAS, CENA_OBJ, Luzes, Fogo, Fumaca, Queimados, VU, AMB_PADRAO, ESTADOS_VILA, Amora, AMORA, Planta, PREDIOS, Predios, MODELOS_VILA, Bau, VP, caixaSd, colliders, RECEITAS, Receitas, Craft, Stations, CONFIG_ESTACOES, CURATIVO, CAMP, Veg, ITEMS, CONFIG_FONTES, Nodes, Gather, Bag, Tools, Cracks, World, tryCast, LS, Saves, Tune, Dev, Invoked, CREATURES, BOSSES, OPT_DEFAULT, METER, DevView, QUESTS, DevSel, DEV_TABS, SlimeArmor, CONFIG_SLIME, Gecko3D, GeckoFaceAnimator, GeckoTailEyesAnimator, GECKO_FACE_OFFSET, GECKO_MOUTH_OFFSET, GECKO_TAIL_EYES_OFFSET, CONFIG_GECKO_3D, Mare3D, MareFaceAnimator, MARE_FACE, MARE_FACE_OFFSET, CONFIG_MARE_3D, Basalto3D, BasaltoEyesAnimator, BASALTO_EYES, BASALTO_EYES_OFFSET, CONFIG_BASALTO_3D, Mascot, Zefiro3D, ZefiroEyeAnimator, ZEFIRO_EYE, ZEFIRO_EYE_OFFSET, CONFIG_ZEFIRO_3D, VOLTRIZ_MOUTH_BOX, CONFIG_MOUTH, MOUTH_STATES, Voltrix3D, VoltrizEyesAnimator, voltrizEyesOffset, VOLTRIZ_EYES, CONFIG_VOLTRIX_3D, VOLTRIX_BONES, Stepped, STEPPED_ANIM_FPS, GlbArmor, CONFIG_GLB, Face, FACE_FRAMES, towerfield, skeletons, CONFIG_TOWER, CONFIG_ARMOR, armorDef, hurtPlayer, equipIronArmor, IronKit, IRON_TONES, LOOK, Rigs, Sound, SLASH, TRAIL, BELTS, FOG_GATES, Gates, Quests, STALLS, reachTo, WORLD_STATE, WEATHER, Weather, Env, sun, hemi, ZONES, SPAWN_ZONES, POIS, POOLS, MAP, FIELD, field, walkSd, SLIT, NECK, GATE, SECRET, Veg, Found, Wisps, LAMPS, SEASONS, World, Sky, Mini, WU, Ambient, ARENA, Props, Glow, MOBS, Mugo, mugos, Sap, CONFIG_MUGO, MUGO_RIG_CONFIG, canUseSkill, skillId, baseId, Elem, ElTex, VFX3D, FxMat, FX, slashFx, ringFx, skyBolt, shockwave, burst, Prog, STATS, Menu, SKILLS, getSkill, CONFIG_RUNES, CONFIG_ITEMS, CONFIG_STATS, StormFx, trainers, Fight, Reward, voltriz, pups, clouds, CONFIG_VOLTRIZ, paralyze, StormCloud, Zone, FOREST, fitIn, inside, camPos, voltrix, Roster, CONFIG_VOLTRIX, zap, anim, WEAPON_ANIMATIONS, JOINT_LIMITS, LOOK, Cust, ART, Rigs, rig, HU, buildHero, CONFIG_SOCKETS, Armory, WEAPON_MODELS, Ribbon, equipModels, P, dummies, opt, Input, equip, tryCast, step, Hud, shots, fields, teles, temps, CONFIG_WEAPONS, CONFIG_ELEMENTS, RULES, renderer, scene, camera, colliders };
+window.DEBUG = { VoltaAmora, FalasAmora, Sitio, Basalsito, CorpoBasalsito, RostoBasalsito, CONFIG_BASALSITO, DevBasalsito, ESTADOS_BASALSITO, EXPRESSOES_BASALSITO, criaMonstro, NinhoMontaria, DevNinhoMontaria, CreatureVariationSystem, DevVariedade, applyMountVariation, SPECIES_COLOR_OVERRIDES, Caracol, PosesCaracol, SnailSlimeTrailSystem, HabCaracol, DevCaracol, CONFIG_CARACOL, ESTADOS_CARACOL, Escavador, CorpoEscavador, RostoEscavador, TunelEscavador, CONFIG_ESCAVADOR, DevEscavador, ESTADOS_ESCAVADOR, CONFIG_ARANHA, PosesAranha, OlhosAranha, TeiasCristal, Preso, TiroTeia, Aranha, OvoAranha, HabAranha, DevAranha, PATAS_ARANHA, ESTADOS_ARANHA, LabVFX, VFXR, VFX_RECIPES, playVFXRecipe, FORMAS_VFX, StylizedVFX, AtlasVFX, PALETA_VFX, DevVFX, spawnShot, shots, renderer_: renderer, OcultarPet, Marcas, FOLGA_MARCA, EscalaBase, Rato, CorpoRato, OlhosRato, LascasRato, TocaRato, CONFIG_RATO, DevRato, Morcego, CorpoMorcego, RostoMorcego, AneisSonicos, Poleiros, CONFIG_MORCEGO, DevMorcego, Gamba, CorpoGamba, RostoGamba, CaudaGamba, CuspeVeneno, CONFIG_GAMBA, DevGamba, SelaProcedural, SELAS, SELA_CORES, SELA_AJUSTE, MoldeSela, createProceduralSaddle, DevSela, FABRICA_VISUAL, Tamanhos, SIZE_TIER, DevLobo, OlhosLobo, ClipesLobo, GestosLobo, CONFIG_LOBO, MarcaLobo, CLIPES_LOBO, Slime, Slimes, CorpoSlime, RostoSlime, MalhaSlime, GelSlime, GotasSlime, FichaSlime, DevSlime, CONFIG_SLIMES, SLIME_VARIANTS, SLIME_TAMANHOS, Primata, CorpoPrimata, RostoPrimata, Sementes, DevPrimata, CONFIG_PRIMATA, OlhosBesouro, CONFIG_OLHOS_BESOURO, DevBesouro, ClipesBesouro, GestosBesouro, CONFIG_BESOURO, BESOURO_RESERVA, DEFAULT_VISUAL_CONFIG, VISUAL_PRESET_VERSION, PresetVisual, DevLebre, Afago, CONFIG_LEBRE, ClipesLebre, GestosLebre, RostoLebre, EXPRESSOES_LEBRE, CLIPES_LEBRE, LEBRE_RESERVA, AtaquePet, ATAQUES_PET, DevPets, Protagonista, DevHeroi, CONFIG_PROTAGONISTA, ESTADOS_HEROI, OFFSETS_ARMA_HEROI, PLAYER_MODEL_URL, MANUAL, CATS_MANUAL, MECANICAS_ILUSTRADAS, DESENHO_TUTORIAL, Tutorial, TUTORIAIS, TUT, CONFIG_TUTORIAL, ILUSTRA_TUTORIAL, DevTutorial, Tracos, CONFIG_TRACOS, Corpos, MASSA_CORPO, CAPSULA_CORPO, CONFIG_CORPOS, Arsenal, canUseArsenalSandbox, podeEquipar, kitSalvo, DevSalas, Casas, SALAS, Interiores, enterInterior, exitInterior, Morada, MORADA, Provacoes, PROVACOES, DevMorada, Copa, AMOREIRA, KIT_VILA, MARCOS, BLOCKOUT_VILA: BLOCKOUT, Pintura, CONFIG_PINTURA, Estilo, CONFIG_ESTILO, Dof, CONFIG_DOF, Mov, CONFIG_MOV, Flut, Restauro, Lente, Vinculo, Favs, Pesquisa, Viagem, Sigilo, FONTES_DESTINO, SelecaoDev, EDITOR_MONTARIA, ANEXO_DEV, CATEGORIAS_DEV, DESTINO_DEV, RegistroDev, Acessorios, DevAcessorios, CONFIG_ACESSORIOS, SOCKETS_ACESSORIO, PreviaMenu, COLUNA_BAG, RostoCoruja, AnimoCoruja, OrelhasCoruja, MarcaGarra, EXPRESSOES_CORUJA, PassadaCoruja, DevCoruja, SelaModular, RostoCavalo, CrinaCavalo, AnimoCavalo, OrelhasCavalo, CaudaCavalo, EXPRESSOES_CAVALO, Barulho, PassadaCavalo, ChaoMontaria, DevCavalo, GestosBisao, MountSeat, PosturaCavaleiro, MODELO_3D, AjusteVisual, FABRICA_VISUAL, ClipesMontaria, Decalque, RostoMontaria, EXPRESSOES_MONTARIA, DevBisao, CorpoMontaria, ModelosMontaria, Cavaleiro, VISUAL_MONTARIA, ANIMACOES_MONTARIA, DevVisualMontaria, Potro, CONFIG_POTRO, ETAPAS_POTRO, FIM_POTRO, DevPotro, Doma, CONFIG_DOMA, DOMA_ESPECIE, Raras, RARAS, DevDoma, IAMontaria, CONFIG_IA_MONTARIA, ORDENS_MONTARIA, Radial, DevIAMontaria, Atropelo, CONFIG_ATROPELO, DevHabMontaria, Evolucao, CONFIG_EVOLUCAO, RAMOS_MONTARIA, ARVORES_MONTARIA, DESAFIOS_MONTARIA, DevEvolucao, CONFIG_MONTARIAS_: CONFIG_MONTARIAS, Gates_: Gates, FOG_GATES_: FOG_GATES, Horta_: Horta, Montado, CONFIG_MONTADO, ACOES_MONTARIA, DevMontado, resolveCast_: resolveCast, Input_: Input, anim_: anim, EquipMontaria, EQUIPAMENTOS_MONTARIA, SLOTS_MONTARIA, DevEquipMontaria, Craft_: Craft, RECEITAS_: RECEITAS, ITEMS_: ITEMS, CONFIG_ITEMS_: CONFIG_ITEMS, Loja_: Loja, SECRET_: SECRET, SaudeMontaria, CONFIG_SAUDE_MONTARIA, DevSaude, spawnShot_: spawnShot, hurtPlayer_: hurtPlayer, Consumo_: Consumo, Receitas_: Receitas, CAM_: CAM, Amora_: Amora, RIGHT_: RIGHT, FWD_: FWD, paralyze_: paralyze, Cavalgada, FisicaMontaria, CONFIG_CAVALGADA, DevCavalgada, CONFIG_MONTARIAS, colliders, Estabulo, ESTABULO, CONFIG_ESTABULO, PECAS_ESTABULO, DevEstabulo, Conversa_: Conversa, Montarias, ESPECIES_MONTARIA, ESTADOS_MONTARIA, DevMontarias, Transferencia, DevArquivos, MenuP, Previa, Pausa, DevMenu, Retrato, Ajustes, PARTIDA, Heroi, Lugar, Aventuras, DevPersonagens, Cofre, CofreSave, Salvador, Resgate, DevSalvar, CONFIG_SALVAR, CONFIG_COFRE, MIGRACOES, VERSAO_SAVE, LS, get ABERTURA() { return ABERTURA; }, GolpeInicial, GOLPES_B, GESTOS_B, DevGolpes, resolveAim, shots, Interface, DevInterface, ETAPAS_HUD, Input, LayoutHud, tryCast, Ferrux, CONFIG_FERRUX, Registros, Porta, DevFerrux, colunaEntre, MINA_CRIAS, Teias, Perigos, Carrinho, PASSAGENS, BAU_MINA, TEIAS_MINA, TETO_FRACO, CONFIG_PERIGOS, DevPerigos, GOLPES, collide, Mina, MINA, MP, GALERIAS, TUNEIS, CONFIG_MINA, MINA_BOCA, MINA_FORA, PORTA_ATALHO, NICHO, miX, miZ, DevMina, Veg, DevMapa, DevSaida, KIT_TOBIAS, RODA_DESPEDIDA, FORA_DO_PORTAO, Tools, Tobias, ETAPAS_TOBIAS, CONFIG_TOBIAS, CASA_TOBIAS, HortaTobias, RUMORES, Rumores, DevTobias, IDENTIDADE_ARMAS, Identidade, Portao, DevPortao, Vivencia, CONFIG_PORTAO, CONFIG_XP_VILA, ESSENCIAIS, FABRICOS, XP_MISSOES, FALAS_CAPITULO, FALAS, Planta, Orienta, DICAS_JOGO, CONFIG_ORIENTA, Sugestoes, SUGESTOES, DevOrienta, TRILHA_VILA, TRILHA_JORNADA, Ensaio, STALLS, Craft, Avisos, CONFIG_AVISOS, DevAvisos, AtalhosArma, CONFIG_TOQUE, caminhoLivre, PASSAGEM, DiagCombate, DevEquip, Comparador, VERSAO_ORIGINAL, CONJUNTOS_CRIATURA, EXIGENCIAS, DevDescoberta, abalar, Passivas, CONFIG_PASSIVAS, EFEITOS_PASSIVA, LIMITES_PASSIVAS, GATILHOS, EQUIP_CRIATURAS, EquipCriaturas, DevPassivas, freio, VESTES, SlimeArmor, Disparo, CONFIG_DISPARO, DevDisparo, CORRIDA_MAOS, DevCorrida, CONFIG_SPRINT_KATANA, CONFIG_BRACOS, DevBracos, Folga, CONFIG_FOLGA, LayoutHud, HUD_LIMITES, USOS, CURATIVO, CONFIG_CURA, Consumo, Slots, CONFIG_CONSUMO, CONFIG_SLOTS, GRUPO_ITEM, Estamina, CONFIG_ESTAMINA, CONFIG_ESTAMINA_MONTARIA, ReservaEstamina, POSE_FOLEGO, Icones, PainelIcones, ICONES_ARTE, CONFIG_ICONES, Modificadores, CONSUMIVEIS, EFEITOS, AuditoriaItens, COMIDAS_: COMIDAS, Foice, DevFoice, posarHeroi, reachTo, Katana, DevKatana, AjustesVisuais, Vitrine, Miniaturas, Evolucoes, DevVisual, Telegraph, Energia, Rastros, CONFIG_ENERGIA, IDENTIDADES, CURVA_KATANA, Ascensao, Tiers, TIER_ORIGEM, CONFIG_TIERS, PERFIS_ASCENSAO, MODELOS_ASCENSAO, SUPORTES_3D, oficina, forge, equipModels, Corda, Revanche, Ferreiro, Diagnostico, CONFIG_FERREIRO, RECEITAS_APRIMORO, DevFerreiro, Maestria, addWeaponMasteryXP, CONFIG_MAESTRIA, ATRIBUTOS_MAESTRIA, ESPECIALIDADES, EXTRAS_MAESTRIA, TelaMaestria, DevMaestria, ID_ESQUIVA, canUseSkill, lockText, tryCast, skillId, Porte, AjustesPorte, EditorPorte, Inspecao, Env, Conversa, posarHeroi, CATEGORIAS_ARMA, PONTOS_FIXACAO, PORTE_ARMAS, PORTE_ARMADURAS, SUPORTES_3D, THREE, Bestiario, RELACOES_FUTURAS, DevCriaturas, GRUPOS_BESTIARIO, Obter, Encomendas, ENCOMENDAS, Loja, COMERCIANTES, Relatorio, Respawn, Colmeias, Ecossistema, CONFIG_RESPAWN, PONTOS, ACAO_CRIATURA, Reward, CRIATURAS, Monstro, Monstros, Veneno, CONFIG_VENENO, Charcos, GOLPES, premioDe, NOVAS, hurtDummy, dealDamage, hurtPlayer, DROPS, BUMBLEBEAR_EM, POIS_ENT: Entidades.pois, Bombarus, BombarusRosto, CONFIG_BOMBARUS, BOMBARUS_OSSOS, BOMBARUS_MEL, setBombarusExpression, Vespar, VesparRosto, CONFIG_VESPAR, VESPAR_OSSOS, setVesparExpression, Tune, Ordem, Soldados, CONFIG_SOLDADOS, DevOrdem, playerPet, Posse, Input, FICHA_ESSENCIA, Noite, Pocas, Vagalumes, SOL, WU, sun, hemi, Env, Luzes, Glow, LAMPS, Pacto, Elementalista, CONFIG_ELEMENTALISTA, ZefiroDoMonge, Zefiro3D, DevPacto, Pecas, Balao, Templo, TEMPLO, TP, PACTO_EM, MARCOS_PACTO, ROTEIRO, tpX, tpZ, cenaP, field, FIELD, shots, inside, Predios, inZone, colliders, Comida, Cozinha, COMIDAS, CONFIG_COMIDA, RECEITAS_CULINARIA, Pesca, PescaHud, PescaVisual, PontosPesca, Colecao, PEIXES, VARAS, ISCAS, CONFIG_PESCA, Guia, GuiaVisual, COR_GUIA, Horta, HortaVisual, PLANTACOES, CONFIG_HORTA, ESTADOS_CANTEIRO, RECEITAS_HORTA, Encomendas, ENCOMENDAS, Obter, Recompensas, PREMIOS_AC, Relatorio, SERVICOS_PAGOS, CONFIG_FONTES, Economia, Loja, CONFIG_ECONOMIA, COMERCIANTES, PRECOS, MATERIAL_OBRA, CONFIG_WEAPONS, LOOK, MISSOES_VILA, Missoes, OBRAS, Obras, Jornada, Afinidade, Achados, Indicadores, Quadro, DevJornada, Menu, Mini, Found, Gates, Sky, NPCS, NPCs, Rede, Relogio, Fatos, Conversa, LUGARES, ATIVIDADES, FALAS, ESTADOS_NPC, Habitante, Reward, Palco, PALCOS, Ensaio, Invasao, CONFIG_INVASAO, MAOS, Portal, Sombra, golpeDoGuerreiro, pousar, ETAPAS, CENAS_PROLOGO, getSkill, hurtPlayer, Cine, Dialogo, Entidades, Entidade, CONFIG_NPCS, Narrativa, PASSOS, ROTEIRO, Missao, MISSOES, Historia, Grupo, resetNarrativeState, Treino, Posse, Quintal, Medidor, Ajuste, ARMAS_INICIAIS, RECEITA_ARMA, CONFIG_QUINTAL, POIS_QUINTAL, BLOCKOUT, ARQUETIPOS, FICHAS, MATERIAIS, criarArma, Carga, Corda, arma, essencia, tipoArma, resolveAim, zonesOf, kitSalvo, KIT_INICIAL, WEAPON_ANIMATIONS, SKILL_SLOTS, Cena, CENAS, CENA_OBJ, Luzes, Fogo, Fumaca, Queimados, VU, AMB_PADRAO, ESTADOS_VILA, Amora, AMORA, Planta, PREDIOS, Predios, MODELOS_VILA, Bau, VP, caixaSd, colliders, RECEITAS, Receitas, Craft, Stations, CONFIG_ESTACOES, CURATIVO, CAMP, Veg, ITEMS, CONFIG_FONTES, Nodes, Gather, Bag, Tools, Cracks, World, tryCast, LS, Saves, Tune, Dev, Invoked, CREATURES, BOSSES, OPT_DEFAULT, METER, DevView, QUESTS, DevSel, DEV_TABS, SlimeArmor, CONFIG_SLIME, Gecko3D, GeckoFaceAnimator, GeckoTailEyesAnimator, GECKO_FACE_OFFSET, GECKO_MOUTH_OFFSET, GECKO_TAIL_EYES_OFFSET, CONFIG_GECKO_3D, Mare3D, MareFaceAnimator, MARE_FACE, MARE_FACE_OFFSET, CONFIG_MARE_3D, Basalto3D, BasaltoEyesAnimator, BASALTO_EYES, BASALTO_EYES_OFFSET, CONFIG_BASALTO_3D, Mascot, Zefiro3D, ZefiroEyeAnimator, ZEFIRO_EYE, ZEFIRO_EYE_OFFSET, CONFIG_ZEFIRO_3D, VOLTRIZ_MOUTH_BOX, CONFIG_MOUTH, MOUTH_STATES, Voltrix3D, VoltrizEyesAnimator, voltrizEyesOffset, VOLTRIZ_EYES, CONFIG_VOLTRIX_3D, VOLTRIX_BONES, Stepped, STEPPED_ANIM_FPS, GlbArmor, CONFIG_GLB, Face, FACE_FRAMES, towerfield, skeletons, CONFIG_TOWER, CONFIG_ARMOR, armorDef, hurtPlayer, equipIronArmor, IronKit, IRON_TONES, LOOK, Rigs, Sound, SLASH, TRAIL, BELTS, FOG_GATES, Gates, Quests, STALLS, reachTo, WORLD_STATE, WEATHER, Weather, Env, sun, hemi, ZONES, SPAWN_ZONES, POIS, POOLS, MAP, FIELD, field, walkSd, SLIT, NECK, GATE, SECRET, Veg, Found, Wisps, LAMPS, SEASONS, World, Sky, Mini, WU, Ambient, ARENA, Props, Glow, MOBS, Mugo, mugos, Sap, CONFIG_MUGO, MUGO_RIG_CONFIG, canUseSkill, skillId, baseId, Elem, ElTex, VFX3D, FxMat, FX, slashFx, ringFx, skyBolt, shockwave, burst, Prog, STATS, Menu, SKILLS, getSkill, CONFIG_RUNES, CONFIG_ITEMS, CONFIG_STATS, StormFx, trainers, Fight, Reward, voltriz, pups, clouds, CONFIG_VOLTRIZ, paralyze, StormCloud, Zone, FOREST, fitIn, inside, camPos, voltrix, Roster, CONFIG_VOLTRIX, zap, anim, WEAPON_ANIMATIONS, JOINT_LIMITS, LOOK, Cust, ART, Rigs, rig, HU, buildHero, CONFIG_SOCKETS, Armory, WEAPON_MODELS, Ribbon, equipModels, P, dummies, opt, Input, equip, tryCast, step, Hud, shots, fields, teles, temps, CONFIG_WEAPONS, CONFIG_ELEMENTS, RULES, renderer, scene, camera, colliders };
 </script>
 </body>
 </html>
