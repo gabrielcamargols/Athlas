@@ -1401,7 +1401,7 @@ const CHAVES_VISUAIS = ['athlas-estilo', 'athlas-pintura', 'athlas-contornos', '
 // antes de qualquer sistema ler a própria chave: preferência de versão anterior sai, e o primeiro quadro já é o oficial
 try { if (!(+localStorage.getItem('athlas-visual-versao') >= VISUAL_PRESET_VERSION)) { for (const k of CHAVES_VISUAIS) localStorage.removeItem(k); localStorage.setItem('athlas-visual-versao', VISUAL_PRESET_VERSION); } } catch {}
 /** Versão dos dados. Mudou o formato de alguma chave? Suba o número e escreva em MIGRACOES como levar os dados da versão anterior para esta. Campo novo com valor padrão não precisa de migração. */
-const VERSAO_SAVE = 3, VERSAO_JOGO = '05.5B.2';
+const VERSAO_SAVE = 3, VERSAO_JOGO = '05.5B.3';
 /** 1 = chaves soltas, até a 02.3B. 2 = registro único; o conteúdo é o mesmo. 3 = cinco personagens: a aventura ganha nome, e qualidade dos efeitos e botão de sacar viram configurações do aparelho. */
 const MIGRACOES = { 2: dados => dados,
   3: d => { for (const k of ['athlas-efeitos-armas', 'athlas-porte-botao']) if (k in d) { try { if (localStorage.getItem(k) === null) localStorage.setItem(k, d[k]); } catch {} delete d[k]; } d['athlas-heroi'] ||= JSON.stringify({ v: 1, nome: 'Aventureiro' }); return d; } };
@@ -3608,8 +3608,8 @@ const Luzes = { N: 84, L: [], ck: '', c: new THREE.Color(),
   /** Refaz as posições: luzes fixas mais os focos de incêndio do momento. */
   montar(focos) { const O = Predios.O; this.L = [...this.fixas, ...focos.map(q => ({ t: 'f', x: q.x, y: q.y + q.s * .7, z: q.z, X: q.x, Z: q.z, h: 3.2 * q.s, d: q.y > 1 ? 0 : 6 * q.s, f: 0 }))].slice(0, this.N); this.L.forEach((q, i) => { O.rotation.set(0, 0, 0, 'YXZ'); O.position.set(q.X, .03, q.Z); O.scale.setScalar(q.d || 1e-4); O.updateMatrix(); this.disco.setMatrixAt(i, O.matrix); O.rotation.set(-CAM.pitch, CAM.yaw, 0, 'YXZ'); O.position.set(q.x, q.y, q.z); O.scale.setScalar(q.h); O.updateMatrix(); this.halo.setMatrixAt(i, O.matrix); }); O.scale.setScalar(1); for (const m of [this.disco, this.halo]) { m.count = this.L.length; m.instanceMatrix.needsUpdate = true; } this.ck = ''; },
   /** Só escreve cores quando alguma coisa mudou. */
-  update(casa, lamp, dentro, perto) { const on = perto && (casa > .01 || lamp > .01 || this.L.length > this.fixas.length); this.disco.visible = this.halo.visible = on; if (!on) return; { const p = (calm ? 1 : 1 + .05 * sin(now * 1.9)) * min(1.7, Noite.luz); this.disco.material.color.setRGB(p, p * .84, p * .62); this.halo.material.color.setScalar(p); } const ck = `${casa.toFixed(2)} ${lamp.toFixed(2)} ${dentro} ${WU.uNight.value.toFixed(1)}`; if (ck === this.ck) return; this.ck = ck;
-    this.L.forEach((q, i) => { const k = q.t === 'l' ? q.p && !q.p.on ? 0 : acende(lamp, q.f) : q.t === 'f' ? .45 + .55 * WU.uNight.value : q.p.fuligem || (dentro && q.p.tipo.startsWith('casa_jogador_')) ? 0 : acende(casa, q.f) * .5; this.c.set(q.t === 'f' ? 0xff7a2c : 0xffb04a).multiplyScalar(k); this.disco.setColorAt(i, this.c); this.halo.setColorAt(i, this.c); }); this.disco.instanceColor.needsUpdate = this.halo.instanceColor.needsUpdate = true; } };
+  update(casa, lamp, dentro, perto) { const on = perto && (casa > .01 || lamp > .01 || this.L.length > this.fixas.length); this.disco.visible = this.halo.visible = on; if (!on) return; { const p = (calm ? 1 : 1 + .05 * sin(now * 1.9)) * min(1.7, Noite.luz); this.disco.material.color.setRGB(p, p * .84, p * .62); this.halo.material.color.setScalar(p); } const ck = `${UltimaNoite.fogo.toFixed(2)} ${casa.toFixed(2)} ${lamp.toFixed(2)} ${dentro} ${WU.uNight.value.toFixed(1)}`; if (ck === this.ck) return; this.ck = ck;
+    this.L.forEach((q, i) => { const k = q.t === 'l' ? q.p && !q.p.on ? 0 : acende(lamp, q.f) : q.t === 'f' ? UltimaNoite.fogo * (.45 + .55 * WU.uNight.value) : q.p.fuligem || (dentro && q.p.tipo.startsWith('casa_jogador_')) ? 0 : acende(casa, q.f) * .5; this.c.set(q.t === 'f' ? 0xff7a2c : 0xffb04a).multiplyScalar(k); this.disco.setColorAt(i, this.c); this.halo.setColorAt(i, this.c); }); this.disco.instanceColor.needsUpdate = this.halo.instanceColor.needsUpdate = true; } };
 
 /** CENA: aplica um estado. Tudo é ligado, desligado ou inclinado a partir do original, então a ordem das trocas não importa. */
 const Cena = { obj: [], focos: [],
@@ -6857,7 +6857,11 @@ function onPlayerHit(e, slot) { const ps = essencia().passive;
 /** de = { x, z } de quem bateu (ou de onde veio o tiro). Sem ele, a direção não é conhecida e a Carapaça não age. */
 function hurtPlayer(d, essence, de) { if (P.dead) return false; if (P.iframes > 0 || P.y > 1) { floatText(P.pos, 2.4, 'Esquivou', '#8df0c0', 24); return false; }
   const a = advantage(essence, P.essence), bruto = d * (a > 0 ? RULES.advDmg : a < 0 ? RULES.disDmg : 1) * (1 + Passivas.vulneravel(essence)); const d0 = Math.round(bruto * (1 - armorDef()) * (P.monta && Cavalgada.on ? Montado.protege(Cavalgada.m) : Montarias.ativa ? IAMontaria.protegeDono() : 1)); d = Passivas.receber(d0, bruto, de); if (Pacto.luta && Pacto.segura(d - P.shield)) return false; if (Ordem.segura(d - P.shield)) return false; const ab = min(P.shield, d); if (DiagCombate.on) DiagCombate.levou(bruto, d0, d, ab); P.shield -= ab; d -= ab; P.hurt = 0; addShake(.3); Sound.playHurt(!d); if (d) { Gather.cancel('Coleta interrompida'); Face.hurt(); Mascot.feel('hurt'); }
-  floatText(P.pos, 2.4, d ? `−${d}` : 'Bloqueado', d ? '#ff7a86' : '#7fd4f7', 26); if (!opt.god) P.hp -= d; if (Invasao.on || Narrativa.on) P.hp = max(1, P.hp); burst(P.pos.x, 1, P.pos.z, d ? 0xc8424e : 0x58c3ee, 9);
+  floatText(P.pos, 2.4, d ? `−${d}` : 'Bloqueado', d ? '#ff7a86' : '#7fd4f7', 26); if (!opt.god) P.hp -= d; if (Historia.noPrologo || Invasao.on || Narrativa.on) P.hp = max(1, P.hp);
+  if (Invasao.on && P.hp <= STATS.hp * .18) {
+    P.hp = Math.ceil(STATS.hp * .6); P.iframes = 3; P.cds.mobility = 0;
+    Sound.playFolego(2); floatText(P.pos, 3, 'Recuperou o fôlego', '#ffedba', 22);
+  } burst(P.pos.x, 1, P.pos.z, d ? 0xc8424e : 0x58c3ee, 9);
   if (P.hp <= 0) { P.hp = 0; P.dead = 2; P.cura = 0; Gather.stop(); cancelCast(); Katana.limpar(); Foice.limpar(); Porte.firmar(); P.dash = null; floatText(P.pos, 2.9, 'Você caiu', '#ff7a86', 32); } return true; }
 const addShake = v => { if (!calm) shake = max(shake, v); };
 /** Nada entre o herói e o alvo? Mesma regra que segura o dash: parede, mata fechada e névoa. */
@@ -8840,7 +8844,7 @@ const Amora = { V: 1, inicio: false, saida: true, estado: 'pacifica', amb: { ...
   barrar(pos, r) { if (this.saida || abs(pos.z - amZ(AMORA.portao[1])) > 5 || abs(pos.x - amX(AMORA.portao[0])) > .4 + r) return; const X = amX(AMORA.portao[0]), k = pos.x < X ? -1 : 1; pos.x = X + k * (.4 + r); if (pos === P.pos && !(this.aviso > now)) { this.aviso = now + 3; Hud.banner(Historia.alerta ? 'Sua mãe ainda está na vila' : Historia.noPrologo ? 'Ainda não é hora de sair da vila' : 'O portão da vila está fechado', 2.6); } },
   ESTACOES: [['bancada', HX - 4.3, HZ + .3, PI / 2, { caixa: [.42, 1.05], on: () => Amora.dentro }], ['fogueira', HX - .2, HZ - 3, 0, { modelo: false, nome: 'Usar Lareira', fogo: [0, .22, .5], on: () => Amora.dentro }], ['cozinha', HX + 1.95, HZ - 3.22, 0, { caixa: [.95, .4], on: () => Amora.dentro }], ['moinho', 53.4, -45.4, 0, { modelo: false, on: () => Cozinha.moinho }], ['fornalha', AMORA.forja[0] - 2, AMORA.forja[1] + 1.4, 0, { vila: true }], ['bigorna', AMORA.forja[0] + 1, AMORA.forja[1] + 2, -.3, { modelo: false }], ['bancada', 45, 31.2, 0, { caixa: [1.05, .42] }], ['alquimia', MESA_ALQUIMIA[0], MESA_ALQUIMIA[1], MESA_ALQUIMIA[2], { caixa: [.9, .42] }],
     // a do quintal oferece a primeira arma; depois vira uma bancada comum
-    ['bancada', -59.4, 30.5, 0, { caixa: [1.05, .42], on: () => !Sitio.antes && !Treino.fab, label: () => Treino.ativo && !Historia.noPrologo ? 'Escolher primeira arma' : 'Usar Bancada', act: () => Treino.ativo && !Historia.noPrologo ? Menu.abrirEscolha() : Menu.abrir('bancada') }]],
+    ['bancada', -59.4, 30.5, 0, { caixa: [1.05, .42], on: () => !Historia.noPrologo && !Treino.fab, label: () => Treino.ativo && !Historia.noPrologo ? 'Escolher primeira arma' : 'Usar Bancada', act: () => Treino.ativo && !Historia.noPrologo ? Menu.abrirEscolha() : Menu.abrir('bancada') }]],
   /** Lugares da vila, para o teleporte da Central. */
   PONTOS: { propriedade: ['Propriedade familiar', -36, 44], cercado: ['Cercado familiar', -47, 45], casa: ['Casa do Jogador', HX + 1.4, HZ + 8.4], interior: ['Dentro da casa', HX + 1.4, HZ + 1.6], quintal: ['Quintal de Treino', -48, 39.5], praca: ['Praça Central', 5, 11.5], ferreiro: ['Ferreiro', 27, -5], serraria: ['Serraria', 45, 34], lago: ['Lago', -38, -26], colina: ['Colina', -14, -50], campos: ['Campos', 31, -46.5], curral: ['Curral', 56.5, 3.2], saida: ['Saída da vila', 70, 27.5], moinho: ['Moinho', 53, -44.5], floresta: ['Entrada da Floresta', ...AMORA_SAIDA[2], true], arena: ['Arena das Brumas', ARENA.x, ARENA.z + 3.5, true] },
   ir(k) { Zone.teleport('amora', this.lugar(k)); },
@@ -8855,7 +8859,7 @@ const Amora = { V: 1, inicio: false, saida: true, estado: 'pacifica', amb: { ...
     Copa.update(dt);
     // luzes, fumaça e fogo: nada roda longe da vila
     const [a, b] = this.alvo(), k = 1 - Math.exp(-1.6 * dt); this.casas = lerp(this.casas, a, k); this.lamp = lerp(this.lamp, b, k); if (abs(a - this.casas) < .004) this.casas = a; if (abs(b - this.lamp) < .004) this.lamp = b; WU.uCasa.value = this.casas; WU.uLampiao.value = this.lamp; Luzes.update(this.casas, this.lamp, this.dentro, perto);
-    Fumaca.visible = perto && Fumaca.geometry.instanceCount > 0; Fogo.visible = perto && Fogo.geometry.instanceCount > 0; Queimados.visible = perto && Queimados.count > 0; if (perto) { const w = Weather.cur.wind; VU.uT.value += dt * (.8 + w * .2); VU.uV.value.set(.16 * w, .06 * w); VU.uAlt.value = 1 - .3 * max(Weather.cur.rain, Weather.cur.snow * .5); }
+    Fumaca.visible = perto && Fumaca.geometry.instanceCount > 0; Fogo.visible = perto && Fogo.geometry.instanceCount > 0; Queimados.visible = perto && Queimados.count > 0; if (perto) { const w = Weather.cur.wind; VU.uT.value += dt * (.8 + w * .2); VU.uV.value.set(.16 * w + UltimaNoite.vento, .06 * w); VU.uAlt.value = UltimaNoite.fogo * (1 - .3 * max(Weather.cur.rain, Weather.cur.snow * .5)); }
     // zona segura: quem não nasceu na vila volta para onde estava ao tentar entrar
     for (const e of dummies) { if (e instanceof Dummy || !e.home || this.em(e.home.x, e.home.z)) continue; if (this.em(e.pos.x, e.pos.z)) { const q = this.pos.get(e) || e.home; e.pos.x = q.x; e.pos.z = q.z; if (e.vel) e.vel.x = e.vel.z = 0; } else { const q = this.pos.get(e) || this.pos.set(e, {}).get(e); q.x = e.pos.x; q.z = e.pos.z; } } },
   get casa() { return this._c ||= Predios.slots.get('casa_jogador'); }, get pas() { return this._p ||= Predios.slots.get('moinho_pas'); },
@@ -8951,7 +8955,7 @@ const Quintal = { armas: {}, ver: true,
   /** Põe os três alvos nas distâncias de opt (perto, médio e longe), sem sair do quintal. */
   posicionar() { const [u, v] = CONFIG_QUINTAL.tiro; this.bonecos().filter(d => d.alvo).forEach((d, i) => { const m = opt[['alvoP', 'alvoM', 'alvoL'][i]], a = CONFIG_QUINTAL.rumo[i] * DEG; d.home.x = amX(clamp(u - cos(a) * m, -63.8, -46)); d.home.z = amZ(clamp(v + sin(a) * m, 30, 45.9)); d.pos.set(d.home.x, 0, d.home.z); d.sync(); }); },
   /** Longe do quintal, nada dele é desenhado. */
-  update() { const v = !Sitio.antes && hypot(P.pos.x - amX(QX), P.pos.z - amZ(QZ)) < 38; if (v !== this.ver) { this.ver = v; } for (const k in this.armas) { const g = this.armas[k]; g.visible = v && Treino.prova?.arma !== k; } } };
+  update() { const v = !Historia.noPrologo && hypot(P.pos.x - amX(QX), P.pos.z - amZ(QZ)) < 38; if (v !== this.ver) { this.ver = v; } for (const k in this.armas) { const g = this.armas[k]; g.visible = v && Treino.prova?.arma !== k; } } };
 
 /* ---- MEDIDOR DE TREINO → src/ui/Medidor.js ----
    Uma série começa no primeiro golpe e termina depois de 4 s sem acertar; os números ficam na tela até a próxima. Só trabalha com bonecos da vila (ou em qualquer lugar, pela Central). */
@@ -9000,7 +9004,7 @@ const Bau = { V: 1,
 const trainers = [...dummies];
 /** Quem está na arena agora: bonecos de treino, Voltrix ou os dois. */
 const Roster = { dum: true, vol: true, mug: true, init() { try { const [a, b, c] = LS.lab && JSON.parse(LS.getItem('brumas-arena')) || [true, true, true]; this.dum = a !== false; this.vol = b !== false; this.mug = c !== false; } catch {} this.apply(); },
-  apply() { dummies.length = 0; for (const d of trainers) { const ativo = this.dum && !(d.vila && Sitio.antes); d.g.visible = ativo; d.el.style.display = ativo ? '' : 'none'; if (ativo) { dummies.push(d); d.label(); } else d.cancel(); } for (const m of Object.values(MOBS)) { const on = this[m.on] && Fight.state === 'pups'; for (const v of m.list) { v.show(on && !v.dead); if (on) { dummies.push(v); v.label(); } } } if (Fight.state === 'fight') dummies.push(voltriz); if (towerfield.hostile) dummies.push(towerfield, ...skeletons.filter(k => !k.gone)); if (Pacto.luta) dummies.push(Elementalista); if (Ferrux.luta) dummies.push(Ferrux.u); if (GolpeInicial.alvos.length) for (const u of GolpeInicial.alvos) { dummies.push(u); u.label(); } if (Soldados.on) dummies.push(...Soldados.L); Invoked.join(); Respawn.join(); Slimes.join(); Raras.join(); Potro.join(); for (const s of [...shots]) if (s.foe && !dummies.includes(s.foe)) killShot(s, false); if (LS.lab) save('brumas-arena', JSON.stringify([this.dum, this.vol, this.mug])); },
+  apply() { dummies.length = 0; for (const d of trainers) { const ativo = this.dum && !(d.vila && Historia.noPrologo); d.g.visible = ativo; d.el.style.display = ativo ? '' : 'none'; if (ativo) { dummies.push(d); d.label(); } else d.cancel(); } for (const m of Object.values(MOBS)) { const on = this[m.on] && Fight.state === 'pups'; for (const v of m.list) { v.show(on && !v.dead); if (on) { dummies.push(v); v.label(); } } } if (Fight.state === 'fight') dummies.push(voltriz); if (towerfield.hostile) dummies.push(towerfield, ...skeletons.filter(k => !k.gone)); if (Pacto.luta) dummies.push(Elementalista); if (Ferrux.luta) dummies.push(Ferrux.u); if (GolpeInicial.alvos.length) for (const u of GolpeInicial.alvos) { dummies.push(u); u.label(); } if (Soldados.on) dummies.push(...Soldados.L); Invoked.join(); Respawn.join(); Slimes.join(); Raras.join(); Potro.join(); for (const s of [...shots]) if (s.foe && !dummies.includes(s.foe)) killShot(s, false); if (LS.lab) save('brumas-arena', JSON.stringify([this.dum, this.vol, this.mug])); },
   /** Liga ou desliga um grupo (dum, vol, mug). */
   toggle(k) { this[k] = !this[k]; if (k === 'mug') Fight.resetMugos(); if (k === 'vol' && this.vol) Fight.reset(); this.apply(); },
   /** Troca a Essência dos bonecos de treino, em roda. */
@@ -9643,7 +9647,7 @@ const Estamina = {
   /** Antes de andar. Devolve quanto a velocidade multiplica neste passo. */
   decidir(dt, mag) { const C = CONFIG_ESTAMINA, A = C.auto, m = this.motivo = this.impede(); this.visto = true; if (m === 'golpe' || m === 'corda') this.pausa = .3; else this.pausa = max(0, this.pausa - dt); if (m && m !== 'suspende' && m !== 'menu' && this.ligado && !this.toqueT) this.ligar(false);
     this.zona = Input.touch && this.pref.toque === 'auto' && mag >= (this.zona ? this.limiar - A.folga : this.limiar); const quer = this.corre ? true : Input.touch ? this.pref.toque === 'auto' ? this.zona : this.ligado : this.pref.shift === 'alternar' ? this.ligado : this.pref.tecla ? Input.keys.has(this.pref.tecla) : Input.keys.has('ShiftLeft') || Input.keys.has('ShiftRight');
-    if (this.travado && this.ligado) this.ligar(false); this.quer = quer; this.sprint = quer && Interface.estamina && P.moving && !m && !(this.pausa > 0) && !this.travado && this.pode(.01) && !this.preso;
+    if (this.travado && this.ligado) this.ligar(false); this.quer = quer; this.sprint = (Invasao.on || quer && Interface.estamina) && P.moving && !m && !(this.pausa > 0) && !this.travado && this.pode(.01) && !this.preso;
     this.k = this.sprint ? min(1, this.k + dt / C.acelera) : max(0, this.k - dt / C.freia); if (m && m !== 'suspende') this.k = 0;
     this.passo = !P.moving ? 'parado' : this.sprint ? 'sprint' : mag < A.andar + (this.passo === 'caminhando' ? .05 : 0) ? 'caminhando' : 'corrida'; return 1 + C.velocidade * this.k; },
   /** No automático, o anel de fora é do sprint: a corrida normal chega ao máximo antes dele. */
@@ -10918,6 +10922,12 @@ const Sky = { preso: false, t: .2, run: true, speed: 1, get LEN() { return opt.c
     const Q = this.arena, ar = (1 - Zone.wood) * (1 - min(1, C.fk / .55)), day = 1 - C.n, dk = W.dark, fl = W.flash, wood = Zone.wood;
     sun.color.copy(C.sun).lerp(Q.sun, ar); if (wood > .01) sun.color.lerp(c.copy(sun.color).multiply(S.tint), wood); sun.color.lerp(c.setRGB(.62, .7, .8), dk * .9).lerp(c.setRGB(.86, .92, 1), min(1, fl)); const sobra = lerp(1, Noite.sobra, C.n ** 1.5); sun.intensity = lerp(C.si * lerp(1, S.mul, day), 2.3, ar) * (1 - dk * lerp(1.25, .8, C.n)) * sobra + fl * 4.2; sun.position.copy(C.p); if (Estilo.on) { const m = max(sun.color.r, sun.color.g, sun.color.b); sun.color.lerp(c.setRGB(m, m, m), 1 - Estilo.p.calor); sun.color.r = max(0, sun.color.r); sun.color.g = max(0, sun.color.g); sun.color.b = max(0, sun.color.b); }
     hemi.color.copy(C.sky).lerp(Q.sky, ar).lerp(c.setRGB(.7, .8, .92), dk * .6); hemi.groundColor.copy(C.gr).lerp(Q.gr, ar).lerp(c.set(0x7f93b8).multiplyScalar(1 - C.n * .6), S.haze * wood); hemi.color.lerp(c.set(0xdfe9ff), S.haze * wood * (1 - C.n)); hemi.intensity = lerp(C.hi, 2.1, ar) * (1 - dk * .6) * sobra * (1 - S.snow * C.n * .5) + fl * 1.6; { const l = hypot(C.p.x, C.p.z) || 1; SOL.value.set(-C.p.x / l, -C.p.z / l, clamp(l / C.p.y * 1.05 - .55, .2, 3.6) * (1 - dk) * lerp(1, .5, C.n)); }
+    if (Amora.estado === 'sob_ataque') {
+      const brasa = UltimaNoite.fogo;
+      hemi.color.lerp(c.set(0xff8942), .46 * brasa);
+      hemi.intensity += .29 * brasa;
+      sun.color.lerp(c.set(0xffab63), .72 * brasa);
+    }
     this.night = WU.uNight.value = C.n; const F = scene.fog; F.color.copy(Zone.tint).lerp(C.fog, C.fk).lerp(c.set(0xdfeaf2).lerp(C.fog, C.n), S.haze * wood).lerp(c.set(0x66747f).multiplyScalar(1 - C.n * .95), min(.8, dk * 1.5)).lerp(c.set(0xc6d2cd).lerp(C.fog, C.n * .96), W.fog * .7).lerp(c.set(0xc9dcff), min(.45, fl * .4)); F.color.multiplyScalar(lerp(1, min(1.6, Noite.sobra), C.n)); scene.background.copy(F.color); Noite.aplicar(Mina.dentro || Interiores.on ? .5 : C.n);
     // névoa: a distância é medida da câmera, que fica a CAM.dist do jogador; ele nunca some dentro dela
     const D = Cine.on ? Cine.cur.dist : CAM.dist + (Fight.cam || 0) * 3.5 + Cavalgada.cam * CONFIG_CAVALGADA.camera.dist, a = min(1, W.fog + S.haze * .3 * wood); F.near = D - a * 3.5; F.far = D + 20 + (Cine.on ? Cine.longe : 0) - a * 9.5; Mina.luz(); if (Interiores.on) Interiores.luz(); Estilo.sync(dt); } };
@@ -11188,7 +11198,7 @@ function poeira(x, z, r, n = 14, f = 1) { for (let i = 0; i < n; i++) { const a 
 function pousar(e, raio = 11) { const { x, z } = e.pos, f = min(1.5, e.C.raio); onda(x, z, 3.5 + f * 4.5, 0xe8cf9f, .6); poeira(x, z, 1.4 + f * 1.8, 16, .7 + f * .4); Sound.playElement('terra', { x, z, size: .7 + f * .6 }); if (f > 1) Cine.on ? Cine.tremer(.42, .8, 90) : addShake(.6); else addShake(.2); for (const m of Invasao.todos()) { const dx = m.pos.x - x, dz = m.pos.z - z, d = hypot(dx, dz) || 1; if (d < raio) { const k = 9 * (1 - d / raio) + 2; m.emp.x += dx / d * k; m.emp.z += dz / d * k; m.gesto('ofegar', .8); } } }
 /** O golpe único do guerreiro. Vence só os monstros do prólogo: herói, moradores, bonecos e mobs do jogo não estão nesta lista. */
 function golpeDoGuerreiro(g) { const { x, z } = g.pos, dir = { x: sin(g.rumo), z: cos(g.rumo) }, A = 0x8fdcff, B = 0x2f7dff, V = VFX3D; g.gesto('investir', .7);
-  V.slash({ x, z, dir, half: 150, r: 5 }, A, { edge: B, tilt: .16, y: 1.5, dur: .5, th: .17 }); V.slash({ x, z, dir, half: 150, r: 11 }, A, { edge: B, tilt: -.05, y: 1.25, dirS: -1, dur: .62, th: .13 }); onda(x, z, 17, A, .85); onda(x, z, 11, B, .6); poeira(x, z, 3, 18, 1.3); V.flash(x + dir.x * 2, 2, z + dir.z * 2, A, 46, .5); Clarao.dar(.5); burst(x + dir.x, 1.4, z + dir.z, 0xffffff, 18, 9, 5, { size: 1.4 });
+  playVFXRecipe('sword_swipe', {x,y:g.alt,z}, { dir, scale: 2.3, colors: StylizedVFX.tom(A) }); V.slash({ x, z, dir, half: 150, r: 11 }, A, { edge: B, tilt: -.05, y: 1.25, dirS: -1, dur: .62, th: .13 }); onda(x, z, 17, A, .85); onda(x, z, 11, B, .6); poeira(x, z, 3, 18, 1.3); V.flash(x + dir.x * 2, 2+g.alt, z + dir.z * 2, A, 46, .5); Clarao.dar(.5); burst(x + dir.x, 1.4, z + dir.z, 0xffffff, 18, 9, 5, { size: 1.4 });
   Sound.playSlash('espada', { power: 1.5 }); Sound.playElement('vento', { size: 1.7 }); Sound.playThunder(); if (Cine.on) Cine.tremer(.4, .7, atan2(dir.z, dir.x) / DEG); else addShake(.7); Narrativa.congela = .13;
   let n = 0; for (const m of Invasao.todos()) { const d = hypot(m.pos.x - x, m.pos.z - z); m.vencer(x, z, .75 + min(.7, d * .035)); V.impact(m.pos.x, 1.2, m.pos.z, A, 1.1); n++; } return n; }
 /** Portal provisório: anéis de energia, espiral, brilho e partículas. rumo = para onde fica a boca. */
@@ -11215,7 +11225,7 @@ Object.assign(MAOS, {
   basic: { name: 'Empurrão', as: 'basic', kind: 'area', cd: .62, cast: .14, dmg: 1, poise: 0, lunge: .3, hitstop: .03, swing: .7, punch: 'cross', empurra: true, zone: { shape: 'cone', r: 2.3, half: 46 }, anim: WEAPON_ANIMATIONS.manopla.attacks.basic[1] },
   mobility: { name: 'Esquiva', as: 'mobility', kind: 'dash', cd: 2.4, cast: .02, dash: { dist: 4.2, time: .28, dir: 'move' }, anim: WEAPON_ANIMATIONS.manopla.attacks.mobility[0] } });
 const Invasao = { on: false, L: [], gt: 0,
-  get n() { return clamp(Math.round(opt.invasores), 6, 10); },
+  get n() { return clamp(Math.round(opt.invasores), 6, Input.touch ? 6 : 10); },
   todos() { return [...Entidades.L.values()].filter(e => e.inimigo && !e.some); },
   /** Cria (ou reaproveita) os monstros nos pontos dados. */
   criar(pts, n = this.n) { for (let i = 0; i < 10; i++) if (i >= n) Entidades.tira('monstro_' + i); return Array.from({ length: n }, (_, i) => { const e = Entidades.por('monstro_' + i, { base: 'monstro', em: pts[i % pts.length], altura: 1.6 + hash2(i, 5) * .4 > 1.8 ? 1.9 : 1.7 }); e.inimigo = true; e.solta = false; return e; }); },
@@ -11228,8 +11238,12 @@ const Invasao = { on: false, L: [], gt: 0,
     M.slice(4).forEach((m, i) => { m.por([[-4, 10], [9, 16], [14, 12], [2, 16], [16, 8], [-6, 13]][i]); m.ir([[[-6, 3]], [[-2, 15]], [[6, 17.5]], [[-5, 20]], [[9, 14]], [[-6, 22]]][i], 4.8); }); },
   /** Cada um no seu posto: começa o objetivo. */
   postos() { this.criar(CONFIG_INVASAO.postos.map(q => q.em || q.ronda[0])).forEach((e, i) => e.olhar(CONFIG_INVASAO.postos[i].bate || CONFIG_INVASAO.postos[i].ronda[1], true)); this.bruto(); },
-  iniciar() { this.parar(); this.on = MAOS.on = true; this.L = this.todos().filter(e => e.id !== 'bruto').map(e => ({ e, P: CONFIG_INVASAO.postos[+e.id.split('_')[1]], modo: 'posto', t: random(), r: 0, rec: 0, tele: null })); P.hp = max(1, P.hp); P.cds.basic = P.cds.mobility = 0; Hud.refresh(); },
-  parar() { for (const m of this.L) m.tele?.release(false); this.L = []; if (!this.on) return; this.on = MAOS.on = false; cancelCast(); Hud.refresh(); },
+  iniciar() { this.parar(); this.aviso = false; this.on = MAOS.on = true; this.L = this.todos().filter(e => e.id !== 'bruto').map(e => ({ e, P: CONFIG_INVASAO.postos[+e.id.split('_')[1]], modo: 'posto', t: random(), r: 0, rec: 0, tele: null })); P.hp = max(1, P.hp); P.cds.basic = P.cds.mobility = 0; Hud.refresh(); },
+  parar() { for (const m of this.L) m.tele?.release(false); this.L = []; if (!this.on) return; this.on = MAOS.on = false;
+    cancelCast();
+    if (P.dash) { P.dash.c.teles.forEach(t => t.release(false)); P.dash = null; P.y = 0; }
+    P.cds.basic = P.cds.mobility = P.combat = P.push.x = P.push.z = Estamina.k = 0;
+    Estamina.sprint = false; Hud.refresh(); },
   /** Empurrão do herói: afasta e atrapalha, sem ferir. */
   empurrao(z) { let n = 0; for (const e of this.todos()) if (inZone(z, e)) { const dx = e.pos.x - P.pos.x, dz = e.pos.z - P.pos.z, d = hypot(dx, dz) || 1, k = e.id === 'bruto' ? 1.2 : 9; e.emp.x = dx / d * k; e.emp.z = dz / d * k; e.gesto('tremer', .35); VFX3D.impact(e.pos.x - dx / d * e.r, 1.2, e.pos.z - dz / d * e.r, 0xffffff, .7); const m = this.L.find(q => q.e === e); if (m) { m.tele?.release(false); m.tele = null; m.modo = 'tonto'; m.t = .7; } n++; } if (n) { P.hitstop = .05; Sound.playHit(false, P.pos, 20); } },
   update(dt) { if (!this.on || Narrativa.on) return; const C = CONFIG_INVASAO, mae = Entidades.pega('mae'), br = Entidades.pega('bruto'); let caca = this.L.filter(m => m.modo === 'caca' || m.modo === 'golpe').length;
@@ -11243,7 +11257,11 @@ const Invasao = { on: false, L: [], gt: 0,
       if (fora > .6) { if (e.andar(amX(casa[0]), amZ(casa[1]), m.modo === 'volta' ? 3.6 : m.P.ronda ? 2.6 : 3.4, dt)) m.modo = 'posto'; else if ((m.preso = (m.preso || 0) + dt) > 9) { m.preso = 0; m.r++; if (m.P.em && d > 22) e.por(m.P.em); } continue; } m.preso = 0; m.modo = 'posto';
       if (m.P.ronda) { if (m.t <= 0) { m.r++; m.t = 1 + random(); } continue; }
       if (m.t <= 0) { m.t = 1.5 + random() * 1.2; e.olhar(m.P.bate); e.gesto('investir', .6); const x = amX(lerp(casa[0], m.P.bate[0], .45)), z = amZ(lerp(casa[1], m.P.bate[1], .45)); if (d < 30) { burst(x, 1.1, z, 0xb5793f, 6, 2.4, 3); Sound.playWood({ x, z }); } } }
-    if (Historia.busca && mae && !P.dead && hypot(P.pos.x - mae.pos.x, P.pos.z - mae.pos.z) < C.achou) Historia.achou(); } };
+    if (Historia.busca && mae && !P.dead) {
+      const d = hypot(P.pos.x-mae.pos.x,P.pos.z-mae.pos.z);
+      if (d < C.achou && !this.aviso) { this.aviso = true; Hud.banner('Corra até sua mãe!',2); }
+      if (d < 2.7) Historia.achou();
+    } } };
 
 /* ---- MOTOR DE EVENTOS → src/story/Narrativa.js ---- */
 /** PASSOS: o que uma cena sabe fazer. Cada um recebe (passo, pulo) e devolve nada (já acabou) ou uma função chamada a cada quadro até devolver verdadeiro.
@@ -11264,6 +11282,17 @@ const PASSOS = {
   controle: s => { Narrativa.prender(!s.livre); },
   /** Hora do dia. Com T, passa pelos momentos do meio; no fim fica presa se a história mandar. */
   hora: (s, pulo) => { Sky.preso = true; if (pulo || !s.T) { Sky.set(s.para, true); if (pulo) Sky.apply(); return; } const a = Sky.t, b = Sky.AT[s.para]; let t = 0; return dt => { t += dt; const u = min(1, t / s.T); Sky.t = lerp(a, b, u); Sky.turn(Sky.phaseAt(Sky.t)); return u >= 1; }; },
+  amanhecer: (s,pulo) => {
+    if (pulo) return;
+    const inicio = Sky.t, fim = 1 + Relogio.t(7.25);
+    let t = 0;
+    return dt => {
+      const k = min(1,(t += dt)/s.T);
+      Sky.t = lerp(inicio,fim,k) % 1; Sky.turn(Sky.phaseAt(Sky.t));
+      UltimaNoite.fogo = 1-k;
+      return k >= 1;
+    };
+  },
   clima: s => { WORLD_STATE.weather = s.para; },
   vila: s => { if (Amora.estado !== s.para) Amora.mudar(s.para); },
   tremor: (s, pulo) => { if (pulo) return; Cine.tremer(s.f, s.T, s.rumo); Sound.playElement('terra', { size: 1.4 }); Sound.playThunder(); let t = s.T ?? 1.4; return dt => (t -= dt) <= 0; },
@@ -11301,21 +11330,23 @@ const Narrativa = { ultima: 'cena_01', parada: false, congela: 0, ritmo: 1, on: 
   botao() { $('pular').hidden = !this.on || Dialogo.on || this.R.semPular; $('pularT').hidden = !this.on || !Historia.noPrologo; },
   roda(s, pulo) { try { return PASSOS[s.passo](s, pulo); } catch (e) { console.error(`Narrativa ${this.on}, passo ${this.i} (${s.passo}):`, e); return undefined; } },
   /** ritmo = quanto o tempo das cenas anda agora: 0 parado pela Central ou no impacto do golpe; velCena acelera ou freia. */
-  update(dt) { if (this.congela > 0) this.congela -= dt; this.ritmo = this.on ? this.parada || this.congela > 0 ? 0 : opt.velCena : 1; dt *= this.ritmo; if (!dt) return this.on && (P.iframes = max(P.iframes, .3));
-    NPCs.update(dt); Entidades.update(dt); Portal.update(dt); Horta.update(dt); Missoes.update(dt); Pesca.update(dt); Comida.update(dt); Pacto.update(dt); Ordem.update(dt); Portao.update(dt); Tobias.update(dt); Guia.update(dt); Orienta.update(dt); Achados.update(dt); Indicadores.update(dt); Sombra.update(dt); Invasao.update(dt); Sitio.update(dt); VoltaAmora.atualizar(); Missao.update(dt); if (!this.on) return; P.iframes = max(P.iframes, .3); Dialogo.update(dt); this.fundo = this.fundo.filter(f => !this.passou(f, dt));
+  update(dt) { if (this.pulando) return; if (this.congela > 0) this.congela -= dt; this.ritmo = this.on ? this.parada || this.congela > 0 ? 0 : opt.velCena : 1; dt *= this.ritmo; if (!dt) return this.on && (P.iframes = max(P.iframes, .3));
+    NPCs.update(dt); Entidades.update(dt); Portal.update(dt); Horta.update(dt); Missoes.update(dt); Pesca.update(dt); Comida.update(dt); Pacto.update(dt); Ordem.update(dt); Portao.update(dt); Tobias.update(dt); Guia.update(dt); Orienta.update(dt); Achados.update(dt); Indicadores.update(dt); Sombra.update(dt); Invasao.update(dt); UltimaNoite.update(dt); Sitio.update(dt); VoltaAmora.atualizar(); Missao.update(dt); if (!this.on) return; P.iframes = max(P.iframes, .3); Dialogo.update(dt); this.fundo = this.fundo.filter(f => !this.passou(f, dt));
     if (this.tarefa) { this.parado += dt; const livre = Dialogo.on || this.R.passos[this.i - 1]?.passo === 'ate'; if (this.passou(this.tarefa, dt) || (!livre && this.parado > 40)) this.tarefa = null; }   // 40 s no mesmo passo = travou: segue em frente
     for (let n = 0; !this.tarefa && this.on && n < 60; n++) { const s = this.R.passos[this.i++]; if (!s) return this.fim(); const t = this.roda(s, false); this.parado = 0; if (typeof t === 'function') { if (s.junto) this.fundo.push(t); else this.tarefa = t; } } this.botao(); },
   passou(t, dt) { try { return t(dt); } catch (e) { console.error(`Narrativa ${this.on}:`, e); return true; } },
   /** Fim natural: limpa tudo e, se a cena tiver continuação, emenda. */
-  fim(pulou) { const { depois: prox, aoFim } = this.R; resetNarrativeState({ corte: !!prox }); if (pulou && PALCOS[prox]) Palco.montar(prox); if (prox) this.tocar(prox); else if (aoFim) aoFim(pulou); else Historia.guia(); },
+  fim(pulou) { const { depois: prox, aoFim } = this.R; resetNarrativeState({ corte: !!prox }); if (pulou && PALCOS[prox]) return Historia.aplicar(prox); if (prox) this.tocar(prox); else if (aoFim) aoFim(pulou); else Historia.guia(); },
   /** Pula a cena inteira: tudo que ela deixaria pronto (posições, hora, missão, save) acontece mesmo assim. */
-  pular() { if (!this.on || this.R.semPular || this.pulando) return; this.pulando = true; Dialogo.fechar(); $('cfade').style.transitionDuration = '.18s'; $('cfade').style.opacity = 1; const id = this.on; setTimeout(() => { this.pulando = false; if (this.on !== id) return resetNarrativeState(); for (const f of this.fundo) this.passou(f, 1e3); if (this.tarefa) this.roda(this.R.passos[this.i - 1], true); this.parada = false; while (this.i < this.R.passos.length) this.roda(this.R.passos[this.i++], true); this.fim(true); }, 190); },
+  pular() { if (!this.on || this.R.semPular || this.pulando) return; this.pulando = true; Dialogo.fechar(); $('cfade').style.transitionDuration = '.18s'; $('cfade').style.opacity = 1; const id = this.on; this.timerPulo = setTimeout(() => { this.pulando = false; if (this.on !== id) return; for (const f of this.fundo) this.passou(f, 1e3); if (this.tarefa) this.roda(this.R.passos[this.i - 1], true); this.parada = false; while (this.i < this.R.passos.length) this.roda(this.R.passos[this.i++], true); this.fim(true); }, 190); },
   /** O caminho do herói numa cena vira movimento de joystick, então a animação de andar é a mesma do jogo. */
   passoHeroi() { const h = this.heroi, q = h?.fila[0]; if (!q) return { x: 0, y: 0 }; const dx = q.x - P.pos.x, dz = q.z - P.pos.z, d = hypot(dx, dz); h.t = (h.t || 0) + 1 / 60; if (d < .22 || h.t > 9) { h.fila.shift(); h.t = 0; if (!h.fila.length) this.heroi = null; return { x: 0, y: 0 }; } const x = dx / d, z = dz / d; return { x: (x * RIGHT.x + z * RIGHT.z) * h.k, y: (x * FWD.x + z * FWD.z) * h.k }; } };
 
 /** LIMPEZA ÚNICA. Fim de cena, pulo, erro, morte, troca de save ou a Central: tudo passa por aqui, e pode ser chamada a qualquer hora.
     Garante controles soltos, HUD de volta, câmera normal, tela clara e nenhuma entidade temporária. corte = outra cena começa já em seguida, então a tela não clareia no meio. */
-function resetNarrativeState({ corte = false } = {}) { Dialogo.fechar(); Cine.desligar(); Invasao.parar(); Sombra.parar(); P.caido = false; Narrativa.congela = 0; Narrativa.parada = false; if (!corte) { Portal.fechar(true); $('ctexto').style.opacity = 0; } if (P.monta) { P.monta = null; P.y = 0; } Object.assign(Narrativa, { on: null, tarefa: null, fundo: [], heroi: null, parado: 0 }); Narrativa.prender(false); document.body.classList.remove('cena', 'faixas'); $('pular').hidden = $('pularT').hidden = true; if (!corte) { $('cfade').style.transitionDuration = '.35s'; $('cfade').style.opacity = 0; } Entidades.limpar(true); for (const e of Entidades.L.values()) { e.falando = false; e.solta = !Historia.alerta; } shake = 0; Zone.draw(); }
+function resetNarrativeState({ corte = false } = {}) {
+  clearTimeout(Narrativa.timerPulo); Narrativa.pulando = false;
+  Dialogo.fechar(); Cine.desligar(); Invasao.parar(); Sombra.parar(); P.caido = false; Narrativa.congela = 0; Narrativa.parada = false; if (!corte) { Portal.fechar(true); $('ctexto').style.opacity = 0; } if (P.monta) { P.monta = null; P.y = 0; } Object.assign(Narrativa, { on: null, tarefa: null, fundo: [], heroi: null, parado: 0 }); Narrativa.prender(false); document.body.classList.remove('cena', 'faixas'); $('pular').hidden = $('pularT').hidden = true; if (!corte) { $('cfade').style.transitionDuration = '.35s'; $('cfade').style.opacity = 0; } Entidades.limpar(true); for (const e of Entidades.L.values()) { e.falando = false; e.solta = !Historia.alerta; } shake = 0; Zone.draw(); }
 
 /* ---- MISSÃO DA CASA → src/story/Missao.js ---- */
 /** itens: [item, nome, quantidade, fonte]. O progresso é o que está na mochila, então vale o que foi colhido antes e nada se perde ao recarregar. */
@@ -11364,8 +11395,8 @@ const Sitio = {
     for (const x of [-61,-57]) for (const z of [31,34]) madeira(x,1.3,z,.22,2.6,.22);
     madeira(-59,1,31,4,2,.2); madeira(-59,2.7,32.5,5,.25,4).rotation.x = -.12;
     for (const x of [-55,-52]) {
-      madeira(x,.28,32,2,.56,1);
-      madeira(x,.58,32,1.72,.08,.76,x === -55 ? 0xf6bc42 : 0x52cbee);
+      for (const m of [madeira(x,.28,32,2,.56,1), madeira(x,.58,32,1.72,.08,.76,x === -55 ? 0xf6bc42 : 0x52cbee)])
+        m.userData.auge = m.position.x;
     }
     const ovo = new THREE.SphereGeometry(.21,10,8);
     for (let i=0; i<12; i++) {
@@ -11396,7 +11427,18 @@ const Sitio = {
     }
   },
   palco(on) {
-    this.ativo = this.abrigo.visible = on;
+    this.ativo = on;
+    // Após o ataque o abrigo fica na faixa entre a casa e a cerca leste do treino.
+    this.abrigo.position.x = on ? 0 : 18;
+    // Os cochos ficam do lado de fora da parede oeste.
+    for (const m of this.abrigo.children) if (m.userData.auge) m.position.x = m.userData.auge - (on ? 0 : 3);
+    for (const a of this.bichos) {
+      if (!a.ave) {
+        a.x = amX(on ? (a.k === 'vaca' ? -56 : -51) : (a.k === 'vaca' ? -42 : -39));
+        a.z = on ? 37+a.i*2 : 35+a.i*1.5;
+      }
+      a.m.position.set(a.x,a.h/2,a.z); a.t = 0;
+    }
     for (const p of Predios.slots.values()) if (p.tipo === 'suporte_arma' || p.id === 'linha_tiro') {
       Predios.ver(p,!on); Predios.solidos(p,!on);
     }
@@ -11407,27 +11449,32 @@ const Sitio = {
   },
   update(dt) {
     if (!this.grupo) this.init();
-    const antes = this.antes; if (this.ativo !== antes) this.palco(antes);
+    const antes = Historia.noPrologo; if (this.ativo !== antes) this.palco(antes);
     this.postura();
     if (!(this.grupo.visible = hypot(P.pos.x-amX(-46),P.pos.z-amZ(40)) < 60)) return;
     for (const p of this.pontos) p.m.visible = p.on();
     const C = this.cfg;
     for (const a of this.bichos) {
-      if (!(a.m.visible = a.i < C[a.k] && (a.ave || this.ativo))) continue;
+      if (!(a.m.visible = a.i < C[a.k])) continue;
       const p = a.m.position, dx = p.x-P.pos.x, dz = p.z-P.pos.z, d = hypot(dx,dz);
-      const fugir = d < C.medo && (a.ave ? P.moving && hypot(P.vel.x,P.vel.z) > RULES.playerSpeed*.65 : a.k === 'vaca');
+      const susto = UltimaNoite.susto > 0 || Invasao.on;
+      const pouso = !susto && Sky.t >= .61 && Sky.t < .98;
+      const fugir = !pouso && d < C.medo && (a.ave ? P.moving && hypot(P.vel.x,P.vel.z) > RULES.playerSpeed*.65 : a.k === 'vaca');
       const voltar = a.ave && !fugir && hypot(p.x-a.x,p.z-a.z) > C.raio+1;
-      if (voltar) { a.tx = a.x; a.tz = a.z; a.estado = 'andar'; a.t = 2; }
+      if (pouso) {
+        a.tx = a.x; a.tz = a.ave ? a.z : a.z - 1;
+        a.estado = hypot(p.x-a.tx,p.z-a.tz) < .12 ? 'descansar' : 'andar'; a.t = 0;
+      } else if (voltar) { a.tx = a.x; a.tz = a.z; a.estado = 'andar'; a.t = 2; }
       else if ((a.t -= dt) <= 0 || fugir) {
-        a.t = 1 + random()*3;
+        a.t = susto ? .8 : 1 + random()*3;
         const ang = random()*PI*2, raio = C.raio*random();
-        a.tx = clamp(fugir ? p.x+dx*3 : a.x+cos(ang)*raio,amX(a.ave?-44:-63),amX(a.ave?-31:-46));
-        a.tz = clamp(fugir ? p.z+dz*3 : a.z+sin(ang)*raio,a.ave?41:35,a.ave?48:46);
-        a.estado = fugir || random()<.45 ? 'andar' : !a.ave && random()<.35 ? 'descansar' : 'buscar';
+        a.tx = clamp(fugir ? p.x+dx*3 : a.x+cos(ang)*raio,amX(a.ave?-44:antes?-63:-43),amX(a.ave?-31:antes?-46:-37));
+        a.tz = clamp(fugir ? p.z+dz*3 : a.z+sin(ang)*raio,a.ave?41:antes?35:34,a.ave?48:antes?46:40);
+        a.estado = susto || fugir || random()<.45 ? 'andar' : !a.ave && random()<.35 ? 'descansar' : 'buscar';
       }
       const x = a.tx-p.x, z = a.tz-p.z, l = hypot(x,z);
       if (a.estado === 'andar' && l>.05) {
-        const f = min(1,dt*C.velocidade*a.v*(fugir && a.ave ? 4 : 1)/l);
+        const f = min(1,dt*C.velocidade*a.v*(susto ? 3 : fugir && a.ave ? 4 : 1)/l);
         p.x += x*f; p.z += z*f; a.m.rotation.y = atan2(x,z);
       }
       a.m.scale.y = a.estado === 'descansar' ? .68 : 1;
@@ -11462,7 +11509,7 @@ const VoltaAmora = {
   alimentou: false, potro: null, curral: [56.4, 4.9],
   get ativa() { return Historia.etapa === 'favores_amora'; },
   get livre() { return Historia.etapa === 'amora_livre'; },
-  get dia() { return this.ativa || this.livre; },
+  get dia() { return this.ativa || this.livre || UltimaNoite.dormir; },
   get pronta() { return this.ativa && this.alimentou && Object.values(ITENS_FAVORES).every(id => Bag.count(id) > 0); },
   iniciar() {
     this.alimentou = false;
@@ -11510,6 +11557,7 @@ const VoltaAmora = {
     if (!this.pronta) return false;
     for (const id of Object.values(ITENS_FAVORES)) Prog.items[id]--;
     Historia.ir('amora_livre');
+    Sky.preso = true;
     Saves.marco();
     Hud.nota(ICONE_MISSAO, 'Missão concluída', 'Uma Volta por Amora');
     return true;
@@ -11517,7 +11565,6 @@ const VoltaAmora = {
   anoitecer() {
     if (!this.livre) return;
     Historia.ir('tarefas_concluidas');
-    Saves.marco();
     Narrativa.tocar('cena_03');
   },
   /** O mesmo potro reaparece na missão de Davi, com a aparência gravada aqui. */
@@ -11581,15 +11628,13 @@ const VoltaAmora = {
     });
     if (this.pronta) o.push({
       id: 'entregar_favores', texto: 'Entregar a encomenda e o utensílio', faz: () => {
-        if (this.entregar()) Conversa.menu('Obrigada, meu bem. Pode passear mais um pouco. Quando estiver pronto para a noite, venha falar comigo.');
+        if (this.entregar()) Conversa.menu('Obrigada, meu bem. Pode dar mais uma volta. Vou pôr a mesa. Venha jantar quando quiser.');
       }
     });
     if (this.livre) o.push({
-      id: 'anoitecer', texto: 'Já terminei de passear', faz: () => {
-        Dialogo.abrir([{ quem: 'mae', texto: 'Quer ficar por aqui comigo até anoitecer?', respostas: [
-          { id: 'sim', texto: 'Sim, vamos esperar a noite', faz: () => { Conversa.depois = () => this.anoitecer(); Dialogo.fechar(); } },
-          { id: 'nao', texto: 'Ainda vou dar uma volta', faz: () => Dialogo.fechar() }
-        ] }]);
+      id: 'anoitecer', texto: 'Jantar com a mãe', faz: () => {
+        Conversa.depois = () => this.anoitecer();
+        Dialogo.fechar();
       }
     });
     return o;
@@ -11615,12 +11660,16 @@ const MISSOES = { ajudando: { titulo: 'Ajudando em Casa', get itens() {
     return [...(preparar ? [['ovo_cru', 'Ovos crus', n, 'ovo'], ['agua', 'Água', n, 'agua']] : [['ovo_cozido', 'Cozinhe em casa', 2, 'cozinha']]), ['galho', 'Galhos', 3, 'galho'], ['fruta', 'Frutas', 2, 'fruteira']]; }, fim: 'Entregue o café à Mãe' },
   /** Objetivos de ir até um lugar: sem itens, com alvo. */
   volta: { titulo: 'Uma Volta por Amora', get itens() { return VoltaAmora.itens; }, seta: true, fim: 'Volte para casa' },
+  jantar: { titulo: 'Volte para casa para jantar.', itens: [], fim: 'Fale com a mãe', seta: true,
+    alvo: () => ({ p: Cine.lugar('mae'), y: 2.6 }) },
+  dormir: { titulo: 'Descanse em sua cama.', itens: [], fim: 'A cama à direita, em casa', seta: true,
+    alvo: () => ({ p: Predios.slots.get('cama_irmaos'), y: 1.6 }) },
   encontrar: { titulo: 'Encontre sua mãe!', itens: [], fim: 'Siga a seta até sua mãe', dica: 'fugir', seta: true, alvo: () => { const m = Entidades.pega('mae'); return m && { p: m.pos, y: m.C.altura + 1.1 }; } },
   arma: { titulo: 'Um Novo Começo', itens: [], get fim() { return Treino.pronto ? 'Fabrique sua primeira arma na bancada.' : `Teste as armas do quintal: ${Treino.provas.size} de ${CONFIG_PORTAO.provas}`; }, dica: 'armas', seta: true, alvo: () => { if (Treino.pronto || Treino.prova) return Treino.bancada && { p: Treino.bancada, y: 2.7 }; let b = null, bd = 1e9; for (const [k, [u, v]] of Object.entries(CONFIG_QUINTAL.suportes)) { const x = amX(u), z = amZ(v), d = hypot(x - P.pos.x, z - P.pos.z); if (!Treino.provas.has(k) && d < bd) { bd = d; b = { x, z }; } } return b && { p: b, y: 2.7 }; } } };
 const DICAS = { mover: ['Arraste o lado esquerdo da tela para andar', 'Use W, A, S e D para andar'], coletar: ['Siga os losangos dourados: ovos, água, galhos e frutas'], interagir: ['Toque no botão amarelo para colher', 'Aperte F para colher'], inventario: ['Veja o que colheu em Inventário / Status', 'Aperte I para ver o que colheu'],
-  fugir: ['Sem arma: empurre, esquive e corra!'], armas: ['Dê um golpe com cada arma e depois fabrique a sua na bancada'] };
+  fugir: ['Corra até a seta. Empurre ou esquive. Use a interação para ajudar a fugir.'], armas: ['Dê um golpe com cada arma e depois fabrique a sua na bancada'] };
 const Missao = { k: '', t: 0, gt: 0, alvos: [], dica: '', andou: 0, em: null, vi: 0,
-  get M() { if (VoltaAmora.ativa) return MISSOES.volta; const e = Historia.etapa; return e === 'tarefas_mae' ? MISSOES.ajudando : Invasao.on ? MISSOES.encontrar : e === 'treinamento_disponivel' && Treino.ativo && !Treino.fab ? MISSOES.arma : null; },
+  get M() { if (VoltaAmora.livre) return MISSOES.jantar; if (UltimaNoite.dormir) return MISSOES.dormir; if (VoltaAmora.ativa) return MISSOES.volta; const e = Historia.etapa; return e === 'tarefas_mae' ? MISSOES.ajudando : Invasao.on ? MISSOES.encontrar : e === 'treinamento_disponivel' && Treino.ativo && !Treino.fab ? MISSOES.arma : null; },
   tem: ([id, , n, alvo]) => alvo === 'potro' ? +VoltaAmora.alimentou : min(Prog.items[id] || 0, n), get pronta() { return VoltaAmora.pronta || Historia.etapa === 'tarefas_mae' && this.M.itens.every(q => this.tem(q) >= q[2]); },
   falta() { return this.M.itens.filter(q => this.tem(q) < q[2]); },
   /** Tira só o combinado; a sobra fica com o jogador. Tudo ou nada. */
@@ -11648,35 +11697,175 @@ const Missao = { k: '', t: 0, gt: 0, alvos: [], dica: '', andou: 0, em: null, vi
 /* ---- PALCO → src/story/Palco.js ----
    Como o mundo está no começo de cada cena: quem existe, onde, a hora e o estado da vila. Montar um palco sempre parte do zero, então nada se duplica.
    Usado com a tela escura: ao retomar um save, depois de pular e para testar uma cena solta. */
-const CASA_H = [-25.6, 45.6], CASA_M = [-20.6, 44.2], DRAGAO_EM = [-1.5, 13.4], GUERREIRO_EM = [9.2, 12.3];
+// 05.5B.3 — a mesa está em (HX-1.3,HZ+.2). Plano pela fachada removível.
+const MESA_FILHO = [HX+.85,HZ+.5], MESA_MAE = [HX-2.65,HZ+1.35], CAMA_FILHO = [HX+2.55,HZ-1.25];
+const ULTIMA_CONVERSA = [
+  ['A', 'Como era meu pai?', 'Teimoso. Corajoso. E incapaz de passar por alguém precisando de ajuda sem parar.',
+    'Parece que você está reclamando.', 'Era uma das coisas que eu mais amava nele.'],
+  ['B', 'Você nunca teve vontade de conhecer o mundo?', 'Já tive. Quando tinha sua idade, queria conhecer até o outro lado das montanhas.',
+    'E por que não foi?', 'Porque encontrei aqui algumas coisas que eram mais importantes para mim.'],
+  ['C', 'Tem mais comida?', 'Você acabou de comer duas porções!', 'Estou crescendo.',
+    'Desse jeito vou precisar comprar outro terreno só para plantar sua comida.']
+];
+const UltimaNoite = {
+  fogo: 1, vento: 0, susto: 0, ambiente: 0, brasa: 0, foco: 0,
+  get dormir() { return Historia.etapa === 'preparar_sono'; },
+  jantar() {
+    const v = FalasAmora.vistos;
+    const dia = v.has('pai:aldren') ? 'Aldren ainda conta aquela história do galho? Eu lavava suas capas de herói. Eram meus panos de prato.' :
+      v.has('vila:bram') ? 'Deixe o Bram jantar em paz hoje. Amanhã você pergunta de novo sobre a espada.' :
+      v.has('vila:lina') ? 'Falou com a Lina? Amanhã podemos fazer aquele chá. Desta vez, deixe que eu escolha as folhas.' :
+      v.has('vila:nilo') ? 'Foi ver o Nilo? Ainda ouço aquela tábua do cais ranger daqui.' :
+      v.has('vila:tobias') ? 'Até o Tobias ouviu você chegando, aposto. Eu reconheço seus passos lá da horta.' :
+      'O potro ganhou a cenoura e eu ganhei a concha de volta. Se o Otto não tivesse consertado, ia servir sua sopa numa caneca.';
+    return [
+      { quem: 'mae', expressao: 'alegre', texto: 'Até que enfim! Já estava pensando em servir sua parte para o porquinho.' },
+      { quem: 'jogador', texto: 'Ele já come melhor do que eu.' },
+      { quem: 'mae', expressao: 'alegre', texto: 'E reclama menos também.' },
+      { quem: 'mae', expressao: 'gentil', texto: dia, respostas: ULTIMA_CONVERSA.map(([id, pergunta, resposta, filho, fim]) => ({
+        id, texto: id + ' — ' + pergunta, faz: () => Dialogo.abrir([
+          { quem: 'jogador', texto: pergunta }, { quem: 'mae', texto: resposta, expressao: id === 'C' ? 'assustado' : 'gentil' },
+          { quem: 'jogador', texto: filho }, { quem: 'mae', texto: fim, expressao: id === 'A' ? 'gentil' : 'alegre' }
+        ])
+      })) }
+    ];
+  },
+  deitar() {
+    if (!this.dormir || Narrativa.on) return false;
+    Historia.ir('invasao_iniciada');
+    // A gravação automática espera o fim de uma cena. Confirme a cama antes do fade.
+    if (!Salvador.agora('historia', { sempre: true, backup: true })) {
+      Historia.ir('preparar_sono');
+      return false;
+    }
+    return Narrativa.tocar('cena_04');
+  },
+  limpar() {
+    this.susto = this.vento = this.ambiente = this.brasa = this.foco = 0;
+    this.fogo = 1;
+    if (!this.efeitos) return;
+    this.efeitos = false;
+    Balao.limpar(); VFXR.limpar();
+    for (const lote of [StylizedVFX.S, StylizedVFX.F]) for (const p of lote) p.t = p.l;
+    for (const p of VFX3D.ps) p.l = 0;
+    $('flash').style.opacity = 0;
+  },
+  update(dt) {
+    if (!Historia.noPrologo) return;
+    if (VoltaAmora.livre) {
+      Sky.preso = true;
+      const fim = Relogio.t(19.8);
+      Sky.t = min(fim, Sky.t + dt * (Sky.t < .45 ? .085 : .032));
+      Sky.turn(Sky.phaseAt(Sky.t));
+    }
+    if ((VoltaAmora.dia || Narrativa.on === 'cena_03' || Narrativa.on === 'cena_04' && !this.susto) && (this.ambiente -= dt) <= 0) {
+      this.ambiente = 1.4 + random()*1.7;
+      const noite = smooth(.49,.69,Sky.t);
+      if (noite < 1) Sound.make('aves',1,.036*(1-noite),null,(t,g) => {
+        Sound.tone(g,t,.18,{f:[1750,2640,2180]}); Sound.tone(g,t+.22,.13,{f:[1850,2420]});
+      });
+      if (noite > 0) this.grilos(noite);
+    }
+    this.susto = max(0,this.susto-dt);
+    this.vento = max(0,this.vento-dt*1.6);
+    const L = Cena.focos;
+    if (Amora.estado !== 'sob_ataque' || !L.length || !this.fogo || (this.brasa -= dt)>0) return;
+    this.brasa = (this.vento ? .045 : .14) / this.fogo;
+    const q = L[this.foco++ % L.length];
+    burst(q.x,q.y+.65,q.z,0xff912b,2,1.2+this.vento,3,{life:1.1,g:-.5,size:.55});
+  },
+  grilos(k) {
+    Sound.make('grilos',.5,.026*k,null,(t,g) => {
+      for (let i=0;i<6;i++) Sound.tone(g,t+i*.074,.05,{f:[4100,4390,4200],a:.014});
+    });
+  },
+  gritos() {
+    Sound.make('alarme',.7,.15,null,(t,g) => {
+      for (let i=0;i<3;i++) {
+        const f = 320+i*85;
+        Sound.tone(g,t+i*.18,.68,{wave:'triangle', f:[f*.75,f*1.32,f,f*.66], a:.1});
+        Sound.noise(g,t+i*.18,.56,{type:'bandpass',f:[f,2*f,f],vol:.38,a:.09});
+      }
+    });
+  },
+  fuga() {
+    for (const [id,em,rota] of [
+      ['marta',[-14,41],[[-20,41],[-24,44]]], ['bram',[-8,31],[[-13,35],[-19,41]]],
+      ['aldren',[-3,22],[[-7,26],[-9,32]]], ['campones_4',[2,19],[[-2,21],[-7,27]]]
+    ]) {
+      const e = Entidades.por(id,{em});
+      e.solta = false; e.fuga = rota; e.gesto('ofegar',4);
+    }
+  },
+  socorro() {
+    for (const [id,em,para] of [['marta',[-3,16],[1,16]],['bram',[15,8],[13,10]]]) {
+      const e = Entidades.por(id,{em});
+      e.solta = false; e.ir([para],3);
+    }
+    for (const [id,em] of [['campones_1',[2,16]],['campones_4',[12,10]]]) {
+      const e = Entidades.por(id,{em}); e.solta = false; e.gesto('ofegar',6);
+    }
+  }
+};
+for (const id of ['marta','bram','aldren','campones_4']) {
+  Entidades.pois.push({id:'ajudar_'+id, r:2.6,
+    get x() { return Entidades.pega(id)?.pos.x ?? 1e6; }, get z() { return Entidades.pega(id)?.pos.z ?? 1e6; },
+    on: () => Invasao.on && !!Entidades.pega(id)?.fuga,
+    label: () => 'Ajudar ' + NPCS[id].nome + ' a fugir', icon: () => ICONE_MISSAO,
+    act() {
+      const e = Entidades.pega(id);
+      if (!Invasao.on || !e?.fuga) return;
+      e.abrigo = true; e.ir(e.fuga,5.6); e.fuga = null;
+      P.iframes = max(P.iframes,1.2); Balao.por(e,'!',.6);
+    }
+  });
+}
+const CASA_H = [-25.6, 45.6], CASA_M = [-20.6, 44.2], DRAGAO_EM = [8.6, 12.3], GUERREIRO_EM = [9.2, 12.3];
 const PALCOS = {
   cena_01: { heroi: [-28.6, 42.6], mae: [CASA_M, [-17, 38]], gente: true }, cena_02: { heroi: [-28.6, 42.6], mae: [CASA_M, [-17, 38]], gente: true }, tarefas: { heroi: CASA_H, mae: [CASA_M, [-17, 38]], gente: true },
   volta_amora: { heroi: CASA_H, mae: [CASA_M, 'heroi'], gente: true, hora: 'dia', faz: () => VoltaAmora.atualizar() },
-  cena_03: { heroi: CASA_H, mae: [CASA_M, [-17, 38]], gente: true, hora: 'tarde' },
-  cena_04: { heroi: CASA_H, mae: [CASA_M, 'heroi'], gente: 'parada', hora: 'noite' },
-  busca: { heroi: CASA_H, olha: [-13, 43.5], mae: [[4.6, 12.4], 'bruto'], hora: 'noite', vila: 'sob_ataque', faz: () => Invasao.postos() },
+  entardecer: { heroi: CASA_H, mae: [CASA_M, 'heroi'], gente: true, hora: 'tarde' },
+  cena_03: { heroi: MESA_FILHO, mae: [MESA_MAE, 'heroi'], hora: 19.8 },
+  descanso: { heroi: MESA_FILHO, mae: [MESA_MAE, 'heroi'], gente: true, hora: 20.5 },
+  cena_04: { heroi: CAMA_FILHO, olha: [HX+1.4,HZ+4], hora: 3.7 },
+  busca: { heroi: CAMA_FILHO, olha: [HX+1.4,HZ+4], mae: [[4.6, 12.4], 'bruto'], hora: 3.8, vila: 'sob_ataque',
+    faz: () => { Invasao.postos(); UltimaNoite.fuga(); } },
   cena_05: { heroi: [-.5, 15.4], olha: [6, 12], mae: [[4.6, 12.4], 'bruto'], hora: 'noite', vila: 'sob_ataque', faz: () => Palco.roda([10.8, 11.9], 'mae') },
-  cena_06: { heroi: [5.6, 15], olha: [8, 13], mae: [[3.4, 13.7], 'bruto'], hora: 'noite', vila: 'sob_ataque', faz: () => { Palco.roda([7.9, 13.6], 'mae'); P.caido = true; } },
+  cena_06: { heroi: [5.6, 15], olha: [8, 13], mae: [[6.5, 14.25], 'bruto'], hora: 'noite', vila: 'sob_ataque', faz: () => { Palco.roda([7.9, 13.6], 'mae'); P.caido = true; } },
   cena_07: { heroi: [5.6, 15], olha: [9, 12], mae: [[3.2, 13.4], 'guerreiro'], hora: 'noite', vila: 'sob_ataque', dragao: true, guerreiro: 'bruto', faz: () => Palco.roda([13.2, 11], 'guerreiro') },
   cena_08: { heroi: [5.6, 15], olha: [9, 12], mae: [[3.2, 13.4], 'guerreiro'], hora: 'noite', vila: 'sob_ataque', dragao: true, guerreiro: [16, 9] },
-  cena_09: { heroi: [6.7, 13.9], olha: [9, 12.3], mae: [[6.7, 10.9], 'guerreiro'], hora: 'noite', vila: 'sob_ataque', dragao: true, guerreiro: [6, 12.6] },
+  cena_09: { heroi: [7.2,16], olha: [9.2,15.5], mae: [[7,14.4], 'guerreiro'], hora: 'noite', vila: 'sob_ataque', dragao: true, guerreiro: [6, 12.6] },
+  depois_portal: { heroi: [6.7,13.9], olha: [19.4,6.4], mae: [[6.7,10.9],'heroi'], hora: 5, vila: 'sob_ataque', faz: () => UltimaNoite.socorro() },
   cena_10: { heroi: [-47.6, 40.4], olha: [-52, 33], mae: [CASA_M, [-17, 38]], gente: true, vila: 'pos_ataque', solto: true } };
 const Palco = {
-  montar(id) { const C = PALCOS[id]; if (!C) return false; Invasao.limpar(); Entidades.limpar(); Portal.fechar(true); P.caido = false; Hud.nt = 0; const V = C.vila || 'pacifica'; if (Amora.estado !== V) Amora.mudar(V);
-    if (C.hora !== 'tarde') Sky.set(C.hora || 'dia', true); else Sky.t = .5; if (!C.hora) Sky.t = .06; if (id === 'volta_amora') Sky.t = Relogio.t(9.6); Sky.preso = !C.solto; Sky.apply(); Amora.luz();
-    if (C.gente === true) NPCs.povoar(); if (C.gente === 'parada') for (const k of [1, 2, 3, 4, 5]) Entidades.por('campones_' + k); if (C.gente === 'parada') { Entidades.por('mensageiro', { em: ROTEIRO.praca, olha: [12, 16] }); for (const q of Entidades.L.values()) q.solta = false; }
-    if (C.dragao) { const d = Entidades.por('dragao', { em: DRAGAO_EM }); d.rumo = d.quer = PI / 2; d.solta = false; } if (C.guerreiro) Entidades.por('guerreiro', { em: GUERREIRO_EM }).solta = false; Entidades.por('mae', { em: C.mae[0] });
-    P.pos.set(amX(C.heroi[0]), 0, amZ(C.heroi[1])); P.vel.x = P.vel.z = P.push.x = P.push.z = 0; P.y = 0; Mascot.root.position.set(P.pos.x, 2, P.pos.z); C.faz?.(); Entidades.pega('mae').olhar(C.mae[1], true); if (C.guerreiro) Entidades.pega('guerreiro').olhar(C.guerreiro, true); const q = Cine.lugar(C.olha || 'mae'), dx = q.x - P.pos.x, dz = q.z - P.pos.z, l = hypot(dx, dz) || 1; P.aim = { x: dx / l, z: dz / l }; P.aimHold = .6; const on = Cine.on; Zone.snap(); if (!on) updateCamera(0, true); return true; },
+  montar(id) {
+    const C = PALCOS[id]; if (!C) return false;
+    Invasao.limpar(); Entidades.limpar(); Portal.fechar(true); Sombra.parar(); UltimaNoite.limpar();
+    P.caido = false; Hud.nt = 0; Missao.t = 0; World.poi = null;
+    const V = C.vila || 'pacifica';
+    UltimaNoite.efeitos = V === 'sob_ataque' || id === 'cena_04';
+    if (Amora.estado !== V) Amora.mudar(V);
+    Sky.preso = !C.solto;
+    if (typeof C.hora === 'number') Relogio.por(C.hora);
+    else if (C.hora === 'noite') Relogio.por(4);
+    else if (id === 'volta_amora') Relogio.por(9.6);
+    else if (C.hora) Sky.set(C.hora,true);
+    else Relogio.por(7.25);
+    Sky.apply(); Amora.luz();
+    if (C.gente) NPCs.povoar();
+    if (C.dragao) { const d = Entidades.por('dragao', { em: DRAGAO_EM }); d.rumo = d.quer = PI / 2; d.solta = false; } if (C.guerreiro) Entidades.por('guerreiro', { em: GUERREIRO_EM }).solta = false; if (C.mae) Entidades.por('mae', { em: C.mae[0] });
+    P.pos.set(amX(C.heroi[0]), 0, amZ(C.heroi[1])); P.vel.x = P.vel.z = P.push.x = P.push.z = 0; P.y = 0; Mascot.root.position.set(P.pos.x, 2, P.pos.z); C.faz?.(); if (C.mae) Entidades.pega('mae').olhar(C.mae[1], true); if (C.guerreiro) Entidades.pega('guerreiro').olhar(C.guerreiro, true); const q = Cine.lugar(C.olha || 'mae'), dx = q.x - P.pos.x, dz = q.z - P.pos.z, l = hypot(dx, dz) || 1; P.aim = { x: dx / l, z: dz / l }; P.aimHold = .6; const on = Cine.on; Zone.snap(); if (!on) updateCamera(0, true);
+    Sitio.update(0); Hud.refresh(); return true; },
   /** Monstros em volta do lugar das cenas, virados para alguém. */
   roda(bruto, para) { for (const e of Invasao.criar(CONFIG_INVASAO.roda)) e.olhar(para, true); Invasao.bruto(bruto).olhar(para, true); } };
 
 /* ---- HISTÓRIA → src/story/Historia.js ----
    Em que ponto do prólogo este save está. É o único lugar que grava isso. A ordem de ETAPAS é a ordem da história.
      fora = save de antes do prólogo (ou Laboratório vazio): nada aqui roda. */
-const ETAPAS = { nao_iniciado: 'Não iniciado', apresentacao_vila: 'Apresentação da vila', tarefas_mae: 'Ajudando a mãe', favores_amora: 'Uma Volta por Amora', amora_livre: 'Passeio em Amora', tarefas_concluidas: 'Tarefas concluídas', invasao_iniciada: 'Invasão iniciada', mae_encontrada: 'Mãe encontrada', guerreiro_chegou: 'O guerreiro chegou', monstros_derrotados: 'Monstros derrotados', guerreiro_partiu: 'O guerreiro partiu', prologo_concluido: 'Prólogo concluído', treinamento_disponivel: 'Treinamento disponível', primeira_arma_escolhida: 'Primeira arma escolhida' };
+const ETAPAS = { nao_iniciado: 'Não iniciado', apresentacao_vila: 'Apresentação da vila', tarefas_mae: 'Ajudando a mãe', favores_amora: 'Uma Volta por Amora', amora_livre: 'Entardecer', tarefas_concluidas: 'Jantar', preparar_sono: 'Preparação para dormir', invasao_iniciada: 'Invasão iniciada', mae_encontrada: 'Resgate da mãe', guerreiro_chegou: 'O guerreiro chegou', monstros_derrotados: 'O encontro', partida: 'Partida do guerreiro', guerreiro_partiu: 'Vila destruída', prologo_concluido: 'Prólogo concluído', treinamento_disponivel: 'Treinamento disponível', primeira_arma_escolhida: 'Primeira arma escolhida' };
 const ORDEM = Object.keys(ETAPAS);
 /** Cena que cada etapa ainda precisa mostrar. */
-const CENA_DA_ETAPA = { nao_iniciado: 'cena_01', apresentacao_vila: 'cena_01', tarefas_concluidas: 'cena_03', invasao_iniciada: 'cena_04', mae_encontrada: 'cena_05', guerreiro_chegou: 'cena_07', monstros_derrotados: 'cena_08', guerreiro_partiu: 'cena_10' };
+const CENA_DA_ETAPA = { nao_iniciado: 'cena_01', apresentacao_vila: 'cena_01', tarefas_concluidas: 'cena_03', invasao_iniciada: 'cena_04', mae_encontrada: 'cena_05', guerreiro_chegou: 'cena_07', monstros_derrotados: 'cena_08', partida: 'cena_09', guerreiro_partiu: 'cena_10' };
 const Historia = { V: 2, etapa: 'fora', busca: false, dicas: {},
   /** Nomes usados nos saves da primeira versão do prólogo. */
   V1: { inicio: 'nao_iniciado', ajudando: 'tarefas_mae', anoitecer: 'tarefas_concluidas', invasao: 'invasao_iniciada' },
@@ -11687,23 +11876,42 @@ const Historia = { V: 2, etapa: 'fora', busca: false, dicas: {},
   load(novo) { VoltaAmora.alimentou = false; this.etapa = 'fora'; this.busca = false; this.dicas = {}; Missao.andou = Missao.vi = 0; Missao.em = null; if (desdeInicio(novo)) { this.etapa = 'nao_iniciado'; return this.store(); }
     try { const d = JSON.parse(load('athlas-historia')), e = d?.v === 1 ? this.V1[d.etapa] : d?.v === 2 ? d.etapa : null; if (ETAPAS[e]) { this.etapa = e; VoltaAmora.alimentou = d.favores?.v === 1 && d.favores.potro === true; this.busca = !!d.busca; for (const k in DICAS) if (d.dicas?.[k]) this.dicas[k] = 1; } } catch {}
     if (this.passou('prologo_concluido') && Treino.arma) this.etapa = 'primeira_arma_escolhida'; },
-  store() { save('athlas-historia', JSON.stringify({ v: this.V, etapa: this.etapa, busca: this.busca, dicas: this.dicas, favores: { v: 1, potro: VoltaAmora.alimentou } })); },
+  store() {
+    // Inclusive no pagehide: durante uma cena grave o último ponto controlável.
+    const resgate = this.alerta && this.passou('mae_encontrada');
+    const etapa = resgate ? 'invasao_iniciada' : this.etapa === 'tarefas_concluidas' ? 'amora_livre' : this.etapa;
+    save('athlas-historia', JSON.stringify({ v: this.V, etapa, busca: resgate || this.busca, dicas: this.dicas, favores: { v: 1, potro: VoltaAmora.alimentou } })); },
   ir(etapa) { const era = this.etapa; this.etapa = etapa; if (etapa !== 'invasao_iniciada') this.busca = false; this.store(); if (era !== etapa) WORLD_STATE.emit('historia', etapa, era); },
-  /** Retoma o save: palco da etapa e a cena que falta ver, sempre do começo dela. */
-  aplicar() { resetNarrativeState(); Invasao.limpar(); Entidades.limpar(); Sky.preso = false; const e = this.etapa; if (e === 'fora') { NPCs.povoar(); return this.guia(); } if (e === 'prologo_concluido') { Palco.montar('cena_10'); return this.treinar(); }
-    if (e === 'primeira_arma_escolhida' || e === 'treinamento_disponivel') { NPCs.povoar(); return this.guia(); }
-    if (this.passou('invasao_iniciada')) { this.desarmar(); Amora.liberar(false); } if (e === 'tarefas_mae') { Palco.montar('tarefas'); return this.guia(); }
-    if (VoltaAmora.dia) { Amora.liberar(false); return Palco.montar('volta_amora'); }
-    if (this.busca) { Palco.montar('busca'); return this.buscar(); } const c = CENA_DA_ETAPA[e]; Palco.montar(c); Narrativa.tocar(c); },
+  /** Entrada única de recarga, ensaio, salto e retorno ao controle. */
+  aplicar(cena) {
+    Cine.soltar(false); resetNarrativeState(); UltimaNoite.limpar();
+    Invasao.limpar(); Entidades.limpar(); Sky.preso = false;
+    const e = this.etapa;
+    if (!this.noPrologo && e !== 'prologo_concluido') {
+      NPCs.povoar(); Sitio.update(0); return this.guia();
+    }
+    this.desarmar(); Amora.liberar(false);
+    if (e === 'prologo_concluido') { Palco.montar('cena_10'); return this.treinar(); }
+    if (this.busca && !cena) { Palco.montar('busca'); return this.buscar(); }
+    const palco = { tarefas_mae: 'tarefas', favores_amora: 'volta_amora', amora_livre: 'entardecer', preparar_sono: 'descanso' }[e];
+    if (palco && !cena) { Palco.montar(palco); return this.guia(); }
+    const c = cena || CENA_DA_ETAPA[e];
+    Narrativa.tocar(c);
+    if (!['cena_03','cena_04','cena_05','cena_10'].includes(c)) Palco.montar(c);
+  },
   /** Quem já tinha escolhido a primeira arma antes de esta parte existir vive a invasão de mãos vazias e recebe a arma de volta no fim. */
   desarmar() { if (P.weapon || P.essence) equip({ weapon: null, essence: null }); },
   /** Objetivo jogável da Cena 04. */
-  buscar() { this.desarmar(); this.busca = true; this.store(); Saves.marco(); Invasao.iniciar(); Hud.nota(ICONE_BAU, 'Encontre sua mãe!', 'Desarmado: empurre, esquive e siga a seta.'); },
+  buscar() { this.desarmar(); this.busca = true; this.store(); Saves.marco(); Invasao.iniciar(); Hud.nota(ICONE_MISSAO, 'MISSÃO PRINCIPAL', 'Encontre sua mãe!'); },
   achou() { this.ir('mae_encontrada'); Saves.marco(); Narrativa.tocar('cena_05'); },
   /** Fim do prólogo: treino no quintal, ciclo do dia solto. Quem já tem a primeira arma a recebe de volta. */
   treinar() { Sky.preso = false; Sky.run = load('athlas-ciclo') !== '0'; if (Treino.arma) { equip({ weapon: Treino.arma }); Portao.sinc(); this.ir('primeira_arma_escolhida'); } else { if (!Treino.ativo) Treino.reiniciar(); else Amora.liberar(false); this.ir('treinamento_disponivel'); } P.hp = STATS.hp; Saves.marco(); Zone.draw(); this.guia(); },
   /** PULAR PRÓLOGO: limpa tudo e deixa o jogo na manhã depois do ataque, diante das armas de treino. */
-  pular() { resetNarrativeState(); this.desarmar(); this.ir('prologo_concluido'); Palco.montar('cena_10'); this.treinar(); },
+  pular() {
+    if (!this.noPrologo) return;
+    if (this.alerta) Jornada.virar();
+    this.ir('prologo_concluido'); this.aplicar();
+  },
   /** A primeira arma foi escolhida (Treino avisa). */
   armado() { if (this.etapa === 'treinamento_disponivel') this.ir('primeira_arma_escolhida'); },
   /** Lembrete curto ao entrar no jogo ou terminar uma cena. */
@@ -11711,12 +11919,12 @@ const Historia = { V: 2, etapa: 'fora', busca: false, dicas: {},
 
 /* ---- ENSAIO → src/story/Ensaio.js ----
    Testes da aba Narrativa. Antes do primeiro, guarda o save do Laboratório inteiro; Restaurar devolve tudo como estava. A Aventura nunca é tocada. */
-const CENAS_PROLOGO = Object.keys(PALCOS).filter(k => /^cena/.test(k)), NOME_CENA = { cena_01: 'A vila', cena_02: 'A mãe chama', cena_03: 'O aviso', cena_04: 'Invasão', cena_05: 'Proteger a mãe', cena_06: 'O dragão', cena_07: 'O golpe', cena_08: 'O guerreiro', cena_09: 'O portal', cena_10: 'Novo começo' };
+const CENAS_PROLOGO = Object.keys(PALCOS).filter(k => /^cena/.test(k)), NOME_CENA = { cena_01: 'A vila', cena_02: 'A mãe chama', cena_03: 'Jantar', cena_04: 'Despertar', cena_05: 'Proteger a mãe', cena_06: 'Chegada do guerreiro', cena_07: 'Golpe devastador', cena_08: 'O encontro', cena_09: 'Abertura do portal', cena_10: 'Amanhecer' };
 const Ensaio = { copia: null,
   guardar() { if (this.copia || !LS.lab) return; Saves.marco(); this.copia = { dados: Saves.list(true), pos: { x: P.pos.x, z: P.pos.z } }; },
   restaurar() { const c = this.copia; if (!c) return false; this.copia = null; Saves.quiet(); Saves.replace(true, c.dados, { id: Cofre.id }); Saves.reload(); P.pos.set(c.pos.x, 0, c.pos.z); Zone.snap(); return true; },
   /** Toca qualquer cena, com pessoas, hora e vila prontas. */
-  cena(id) { this.guardar(); Dev.show(false); const vai = () => { resetNarrativeState({ corte: true }); const e = { cena_02: 'apresentacao_vila', cena_06: 'mae_encontrada', cena_09: 'monstros_derrotados' }[id] || Object.keys(CENA_DA_ETAPA).filter(k => CENA_DA_ETAPA[k] === id).pop(); Historia.dicas = {}; Missao.andou = Missao.vi = 0; Historia.ir(e); Historia.desarmar(); Amora.liberar(false); Palco.montar(id); Narrativa.tocar(id); }; Zone.now === 'amora' ? vai() : Zone.teleport('amora', ZONES.amora.entry, vai); },
+  cena(id) { this.guardar(); Dev.show(false); const vai = () => { resetNarrativeState({ corte: true }); const e = { cena_02: 'apresentacao_vila', cena_06: 'mae_encontrada', cena_09: 'partida' }[id] || Object.keys(CENA_DA_ETAPA).filter(k => CENA_DA_ETAPA[k] === id).pop(); Historia.dicas = {}; Missao.andou = Missao.vi = 0; Historia.ir(e); Historia.busca = false; Historia.store(); Historia.aplicar(id); }; Zone.now === 'amora' ? vai() : Zone.teleport('amora', ZONES.amora.entry, vai); },
   /** Vai direto a uma etapa jogável, sem cena. */
   etapa(e, busca, preparar) { this.guardar(); Dev.show(false); Zone.teleport('amora', ZONES.amora.entry, () => { Historia.dicas = {}; Missao.andou = Missao.vi = 0; preparar?.(); Historia.ir(e); Historia.busca = !!busca; Historia.store(); Historia.aplicar(); }); },
   /** Cena vizinha da atual (ou da última vista). */
@@ -11768,75 +11976,137 @@ const ROTEIRO = { praca: [7.5, 11.6],
     { passo: 'fala', linhas: CONVITE_FAVORES },
     { passo: 'missao', entrega: 'ajudando' }, { passo: 'volta', T: .7 } ],
     aoFim: () => { if (VoltaAmora.ativa) { Relogio.por(9.6); NPCs.replanejar(); VoltaAmora.atualizar(); } } },
-  /** CENA 03: anoitece, a terra treme e chega o aviso. */
-  cena_03: { faixas: true, depois: 'cena_04', passos: [
-    { passo: 'fade', para: 1, T: 0 }, { passo: 'mover', quem: 'heroi', para: [[-25.6, 45.6]], junto: true }, { passo: 'chamar', faz: () => { const [u, v] = [-25.6, 45.6]; P.pos.set(amX(u), 0, amZ(v)); Entidades.pega('mae')?.por([-20.6, 44.2]); } }, { passo: 'girar', quem: 'mae', para: [-17, 38] }, { passo: 'girar', quem: 'heroi', para: [-17, 38] },
-    { passo: 'camera', alvo: [-24, 40], dist: 24, pitch: 38, yaw: 48, longe: 8, T: 0 }, { passo: 'fade', para: 0, T: .7, junto: true }, { passo: 'chamar', faz: () => { Sky.t = .5; } }, { passo: 'hora', para: 'noite', T: 9, junto: true },
-    { passo: 'camera', alvo: [-22, 38], dist: 32, pitch: 38, yaw: 40, longe: 12, T: 4.4 },
-    { passo: 'fade', para: 1, T: .3 }, { passo: 'camera', alvo: [3, 4], dist: 28, pitch: 38, yaw: 52, longe: 12, T: 0 }, { passo: 'fade', para: 0, T: .35, junto: true }, { passo: 'camera', alvo: [7, 8], dist: 23, pitch: 36, yaw: 44, longe: 12, T: 4.4 },
-    { passo: 'fade', para: 1, T: .3 }, { passo: 'camera', alvo: [4, 32], y: 1.6, dist: 20, pitch: 30, yaw: 46, longe: 10, T: 0 }, { passo: 'fade', para: 0, T: .35, junto: true }, { passo: 'camera', alvo: [3, 32], y: 1.6, dist: 16.5, pitch: 27, yaw: 34, longe: 10, T: 2.8 },
-    // o tremor vem da floresta, a leste
-    { passo: 'fade', para: 1, T: .25 }, { passo: 'camera', alvo: [62, 25.5], dist: 24, pitch: 33, yaw: -44, longe: 18, T: 0 }, { passo: 'fade', para: 0, T: .3 }, { passo: 'camera', alvo: [73, 28], y: 2.4, dist: 22, pitch: 25, yaw: -58, longe: 22, T: 2, junto: true }, { passo: 'espera', T: .7 }, { passo: 'tremor', f: .34, T: 1.7, rumo: 0 }, { passo: 'espera', T: .35 },
-    { passo: 'entidade', id: 'mensageiro', em: [74, 28], solta: false }, { passo: 'mover', quem: 'mensageiro', para: [[71, 27.5], [56, 24], [38, 14], [17, 8], [12, 9.6], [7.5, 11.6]], vel: 8.5, fica: true, junto: true }, { passo: 'camera', alvo: 'mensageiro', dist: 17, pitch: 36, yaw: -40, longe: 12, buraco: 5, T: .9 }, { passo: 'espera', T: 2 },
-    { passo: 'camera', alvo: [9, 8.4], dist: 20, pitch: 37, yaw: 44, longe: 10, T: 0 }, { passo: 'girar', quem: ['campones_1', 'campones_4', 'campones_5', 'campones_2'], para: [17, 8] }, { passo: 'ate', quando: () => !Entidades.pega('mensageiro')?.fila.length, max: 9 },
-    { passo: 'girar', quem: 'mensageiro', para: [12, 16], T: .3 }, { passo: 'camera', alvo: 'mensageiro', dist: 13, pitch: 31, yaw: 40, longe: 8, T: .7, junto: true },
-    { passo: 'fala', linhas: [{ quem: 'mensageiro', expressao: 'assustado', texto: 'MONSTROS! ELES ATRAVESSARAM A PONTE!' }] }, { passo: 'gesto', quem: ['campones_1', 'campones_4', 'campones_5'], tipo: 'pular', T: .5 }, { passo: 'espera', T: .5 }, { passo: 'fade', para: 1, T: .4 },
-    // tudo que a Cena 04 precisa encontrar, também quando esta é pulada
-    { passo: 'hora', para: 'noite' }, { passo: 'entidade', id: 'mensageiro', em: [7.5, 11.6], olha: [12, 16], solta: false }, { passo: 'mover', quem: 'mae', para: [[-20.6, 44.2]], junto: true }, { passo: 'girar', quem: ['mae'], para: 'heroi' }, { passo: 'salvar', etapa: 'invasao_iniciada' } ] },
-  /** CENA 04: a mãe sai para avisar os vizinhos e os monstros entram pelo portão. */
+  /** CENA 03: a escolha muda só a conversa. */
+  cena_03: { faixas: true, passos: [
+    { passo: 'fade', para: 1, T: .45 }, { passo: 'palco', id: 'cena_03' },
+    { passo: 'camera', alvo: ['heroi','mae'], dist: 10, pitch: 29, yaw: 7, y: .45, T: 0 },
+    { passo: 'fade', para: 0, T: .55 },
+    { passo: 'fala', get linhas() { return UltimaNoite.jantar(); } },
+    { passo: 'volta', T: .7 }
+  ], aoFim: () => { Historia.ir('preparar_sono'); Historia.aplicar(); Saves.marco(); } },
+  /** CENA 04: a mãe já saiu quando o filho acorda. */
   cena_04: { faixas: true, passos: [
-    { passo: 'fade', para: 1, T: 0 }, { passo: 'palco', id: 'cena_04' }, { passo: 'camera', alvo: [-23, 45], dist: 16, pitch: 33, yaw: 40, y: -.4, longe: 8, buraco: 5, T: 0 }, { passo: 'fade', para: 0, T: .5, junto: true }, { passo: 'tremor', f: .2, T: .9, rumo: 0 },
-    { passo: 'gesto', quem: 'mae', tipo: 'ofegar', T: .8, espera: true }, { passo: 'mover', quem: 'mae', para: [[-13, 43.6], [-8, 36], [-6, 24]], vel: 7, fica: true, junto: true }, { passo: 'girar', quem: 'heroi', para: [-8, 36] }, { passo: 'camera', alvo: [-17, 43], dist: 21, pitch: 35, yaw: 40, longe: 12, T: 2 },
+    { passo: 'fade', para: 1, T: .85 }, { passo: 'palco', id: 'cena_04' },
+    { passo: 'camera', alvo: 'heroi', dist: 9, pitch: 32, yaw: -12, y: .6, T: 0 },
+    { passo: 'efeito', em: 'heroi', faz: () => UltimaNoite.grilos(1) }, { passo: 'espera', T: .95 },
+    { passo: 'efeito', em: 'heroi', faz: () => Sound.playThunder() }, { passo: 'espera', T: 1.1 },
+    { passo: 'efeito', em: 'heroi', faz: () => { UltimaNoite.susto = 24; Sound.playRelincho(null); Sound.playGuincho(null,.7); } },
+    { passo: 'espera', T: .55 }, { passo: 'efeito', em: 'heroi', faz: () => UltimaNoite.gritos() },
+    { passo: 'fade', para: 0, T: .65 }, { passo: 'tremor', f: .19, T: .8, rumo: 0, junto: true },
+    { passo: 'efeito', em: 'heroi', faz: () => { skyFlash(.58,'#ff8832'); Face.hurt(); } },
+    { passo: 'espera', T: .5 }, { passo: 'efeito', em: 'heroi', faz: () => skyFlash(.32,'#ffb35b') },
+    { passo: 'girar', quem: 'heroi', para: [HX-4,HZ-2] },
+    { passo: 'fala', linhas: [{ quem: 'jogador', expressao: 'assustado', texto: 'Mãe?' }] },
     // o portão cai: daqui em diante a vila está sob ataque
     { passo: 'fade', para: 1, T: .3 }, { passo: 'vila', para: 'sob_ataque' }, { passo: 'chamar', faz: pulo => { if (!pulo) Invasao.entrar(); } }, { passo: 'camera', alvo: [70, 27], y: 1.6, dist: 21, pitch: 27, yaw: -50, longe: 20, T: 0 }, { passo: 'fade', para: 0, T: .25, junto: true }, { passo: 'tremor', f: .3, T: .7, rumo: 0, junto: true }, { passo: 'camera', alvo: [60, 25], dist: 24, pitch: 33, yaw: -40, longe: 18, T: 2.9 },
     { passo: 'fade', para: 1, T: .25 }, { passo: 'chamar', faz: pulo => { if (!pulo) Invasao.perseguir(); } }, { passo: 'camera', alvo: [5, 12], dist: 25, pitch: 38, yaw: 40, longe: 14, T: 0 }, { passo: 'fade', para: 0, T: .25, junto: true }, { passo: 'camera', alvo: [-1, 14], dist: 25, pitch: 37, yaw: 34, longe: 14, T: 3.1 },
     { passo: 'fade', para: 1, T: .25 }, { passo: 'chamar', faz: () => { const m = Invasao.todos().filter(e => e.id !== 'bruto'); [[26.6, 39], [26.4, 41.4]].forEach((p, i) => { m[4 + i]?.por(p); m[4 + i]?.olhar([23, 40], true); }); } }, { passo: 'camera', alvo: [24, 40], y: 1.8, dist: 20, pitch: 30, yaw: 62, longe: 12, T: 0 }, { passo: 'fade', para: 0, T: .25, junto: true }, { passo: 'gesto', quem: ['monstro_4', 'monstro_5'], tipo: 'investir', T: .7 }, { passo: 'camera', alvo: [23.5, 40], y: 2.2, dist: 16.5, pitch: 26, yaw: 54, longe: 12, T: 1.1 }, { passo: 'gesto', quem: ['monstro_5', 'monstro_4'], tipo: 'investir', T: .7, espera: true }, { passo: 'espera', T: .4 },
+    { passo: 'fala', linhas: [
+      { quem: 'marta', expressao: 'assustado', texto: 'Saia daí! Corra!' },
+      { quem: 'bram', expressao: 'bravo', texto: 'Para trás, garoto! Você vai se machucar!' },
+      { quem: 'aldren', texto: 'Levem todos para um lugar seguro!' },
+      { quem: 'campones_4', expressao: 'assustado', texto: 'Meu potro! Alguém viu meu potro?' }
+    ] },
     { passo: 'fade', para: 1, T: .3 }, { passo: 'palco', id: 'busca' }, { passo: 'camera', alvo: 'heroi', dist: 17, pitch: 38, yaw: 42, longe: 8, T: 0 }, { passo: 'fade', para: 0, T: .4, junto: true }, { passo: 'espera', T: .4 }, { passo: 'volta', T: .9 } ],
-    aoFim: pulou => { if (pulou) Palco.montar('busca'); Historia.buscar(); } },
+    aoFim: pulou => { Historia.busca = true; if (pulou) Historia.aplicar(); else Historia.buscar(); } },
   /** CENA 05: o herói se põe na frente da mãe. */
   cena_05: { faixas: true, depois: 'cena_06', passos: [
     { passo: 'fade', para: 1, T: .22 }, { passo: 'palco', id: 'cena_05' }, { passo: 'camera', alvo: ['mae', 'bruto'], dist: 15, pitch: 31, yaw: 24, longe: 10, buraco: 6, T: 0 }, { passo: 'fade', para: 0, T: .35, junto: true },
     { passo: 'gesto', quem: 'mae', tipo: 'ofegar', T: 3.2 }, { passo: 'gesto', quem: 'bruto', tipo: 'rugir', T: 1 }, { passo: 'espera', T: .8 }, { passo: 'mover', quem: 'bruto', para: [[8.9, 12.3]], vel: 1.5, junto: true }, { passo: 'camera', alvo: ['heroi', 'bruto'], dist: 15, pitch: 32, yaw: 22, longe: 10, buraco: 5, T: 1.1, junto: true },
-    { passo: 'mover', quem: 'heroi', para: [[4, 14.6], [6.5, 12.7]], k: 1 }, { passo: 'girar', quem: 'heroi', para: 'bruto', T: .2 }, { passo: 'golpear', em: 'bruto', T: .55 }, { passo: 'golpear', em: 'bruto', T: .6 },
+    { passo: 'fala', linhas: [
+      { quem: 'mae', expressao: 'assustado', texto: 'Não! Fique longe!' },
+      { quem: 'jogador', texto: 'Mãe, saia daqui!', respostas: [{ id: 'proteger', texto: 'Correr e empurrar a criatura', faz: () => Dialogo.fechar() }] }
+    ] },
+    { passo: 'mover', quem: 'heroi', para: [[4, 14.6], [6.5, 12.7]], k: 1 }, { passo: 'girar', quem: 'heroi', para: 'bruto', T: .2 }, { passo: 'golpear', em: 'bruto', T: .24 },
+    { passo: 'mover', quem: 'bruto', para: [[10.2,12.1]], vel: 4.5, fica: true },
+    { passo: 'mover', quem: 'bruto', para: [[8.6,12.4]], vel: 3, fica: true },
     // resiste e revida
     { passo: 'gesto', quem: 'bruto', tipo: 'armar', T: .75, espera: true }, { passo: 'gesto', quem: 'bruto', tipo: 'investir', T: .6 }, { passo: 'espera', T: .24 }, { passo: 'derrubar', para: [5.6, 15] }, { passo: 'espera', T: .5 },
-    { passo: 'mover', quem: 'mae', para: [[3.4, 13.7]], vel: 5, fica: true }, { passo: 'girar', quem: 'mae', para: 'heroi' }, { passo: 'camera', alvo: ['heroi', 'mae'], dist: 12.5, pitch: 32, yaw: 26, y: -.3, longe: 8, buraco: 5, T: .7, junto: true },
-    { passo: 'fala', linhas: [{ quem: 'mae', expressao: 'assustado', texto: { um: 'Pare! Você vai se machucar!', varios: 'Parem! Vocês vão se machucar!' } }] },
+    { passo: 'mover', quem: 'mae', para: [[6.5, 14.25]], vel: 5, fica: true }, { passo: 'girar', quem: 'mae', para: 'heroi' }, { passo: 'camera', alvo: ['heroi', 'mae'], dist: 12.5, pitch: 32, yaw: 26, y: -.3, longe: 8, buraco: 5, T: .7, junto: true },
+    { passo: 'fala', linhas: [{ quem: 'mae', expressao: 'assustado', texto: 'Por favor... você também não!' }] },
     { passo: 'camera', alvo: ['heroi', 'bruto'], dist: 17, pitch: 34, yaw: 24, longe: 12, buraco: 5, T: .8, junto: true }, { passo: 'girar', quem: 'mae', para: 'bruto' }, { passo: 'mover', quem: 'bruto', para: [[7.9, 13.6]], vel: 1.8 }, { passo: 'gesto', quem: 'bruto', tipo: 'armar', T: 5 }, { passo: 'espera', T: .5 },
-    { passo: 'efeito', em: [8, 12], faz: () => Sound.playElement('vento', { size: 1.7 }) }, { passo: 'sombra', de: [-20, 27], para: [34, -4], T: 1.7, junto: true }, { passo: 'espera', T: .75 }, { passo: 'camera', alvo: [6, 11], y: 10, dist: 30, pitch: 9, yaw: 24, longe: 30, buraco: 5, T: 1.5 } ] },
-  /** CENA 06: o dragão desce na praça e o guerreiro salta diante dos monstros. */
+    { passo: 'espera', T: .85 } ] },
+  /** CENA 06: a sombra interrompe o ataque. */
   cena_06: { faixas: true, depois: 'cena_07', passos: [
     { passo: 'chamar', faz: pulo => { P.caido = !pulo; } },
+    { passo: 'camera', alvo: ['heroi','bruto'], dist: 17, pitch: 34, yaw: 24, T: 0 },
+    { passo: 'efeito', em: 'bruto', faz: () => {
+      Sound.playSummon(true);
+      for (const e of Invasao.todos()) { e.fila.length = 0; e.gesto('tremer',.45); e.olhar([24,-22]); }
+    } },
+    { passo: 'sombra', de: [-20,27], para: [34,-4], T: 1.7, junto: true }, { passo: 'espera', T: .65 },
+    { passo: 'efeito', em: [8,12], faz: p => {
+      UltimaNoite.vento = 3.5;
+      burst(p.x,.8,p.z,0xff8f36,20,9,4,{g:1,life:1});
+    } },
+    { passo: 'camera', alvo: [6,11], y: 10, dist: 30, pitch: 9, yaw: 24, longe: 30, buraco: 5, T: 1.25 },
     { passo: 'camera', alvo: [6, 11], y: 10, dist: 30, pitch: 9, yaw: 24, longe: 30, buraco: 5, T: 0 }, { passo: 'entidade', id: 'dragao', em: [24, -22], solta: false }, { passo: 'chamar', faz: () => { const d = Entidades.pega('dragao'); d.alt = 33; Entidades.por('guerreiro', { em: [24, -22] }).solta = false; } }, { passo: 'montar', quem: 'guerreiro', em: 'dragao' },
-    { passo: 'efeito', em: [8, 12], faz: () => Sound.playElement('vento', { size: 1.7 }) }, { passo: 'voar', quem: 'dragao', junto: true, pts: [{ p: [10, -4], alt: 19, T: .75, ease: k => k * k }, { p: [-1, 8], alt: 7, T: .55 }, { p: [-1.5, 13.4], alt: 0, T: 1, ease: EASE.outCubic }] }, { passo: 'espera', T: .55 }, { passo: 'camera', alvo: [2, 13], dist: 25, pitch: 27, yaw: 24, y: 1.6, longe: 20, buraco: 5, T: 1.1, junto: true }, { passo: 'ate', quando: () => !Entidades.pega('dragao')?.tr, max: 4 },
-    { passo: 'chamar', faz: pulo => { const d = Entidades.pega('dragao'); d.por([-1.5, 13.4]); d.rumo = d.quer = PI / 2; if (!pulo) pousar(d, 15); } }, { passo: 'girar', quem: ['mae'], para: 'dragao' }, { passo: 'espera', T: .9 }, { passo: 'girar', quem: 'bruto', para: 'dragao' },
-    { passo: 'camera', alvo: ['guerreiro', 'bruto'], alto: 'guerreiro', dist: 19, pitch: 28, yaw: 24, y: .6, longe: 14, buraco: 5, T: .5 }, { passo: 'gesto', quem: 'guerreiro', tipo: 'comprimir', T: .3, espera: true }, { passo: 'saltar', quem: 'guerreiro', para: [9.2, 12.3], h: 4.2, T: .95 }, { passo: 'chamar', faz: pulo => { const g = Entidades.pega('guerreiro'), b = Entidades.pega('bruto'); if (g && b) { g.olhar('bruto', true); if (pulo) b.por([13.2, 11]); else { pousar(g, 7); b.emp = { x: 26, z: -11 }; } b.olhar('guerreiro'); } } }, { passo: 'espera', T: .5 }, { passo: 'derrubar', de: true }, { passo: 'mover', quem: 'mae', para: [[3.2, 13.4]], junto: true }, { passo: 'espera', T: .4 }, { passo: 'salvar', etapa: 'guerreiro_chegou' } ] },
+    { passo: 'efeito', em: [8, 12], faz: () => Sound.playElement('vento', { size: 1.7 }) }, { passo: 'voar', quem: 'dragao', junto: true, pts: [{ p: [10, -4], alt: 19, T: .75, ease: k => k * k }, { p: [8.6, 7], alt: 7, T: .55 }, { p: DRAGAO_EM, alt: 0, T: 1, ease: EASE.outCubic }] }, { passo: 'espera', T: .55 }, { passo: 'camera', alvo: [2, 13], dist: 25, pitch: 27, yaw: 24, y: 1.6, longe: 20, buraco: 5, T: 1.1, junto: true }, { passo: 'ate', quando: () => !Entidades.pega('dragao')?.tr, max: 4 },
+    { passo: 'chamar', faz: pulo => {
+      const d = Entidades.pega('dragao');
+      if (!d || pulo) return;
+      d.por(DRAGAO_EM); d.rumo = d.quer = PI/2; pousar(d,12);
+      Entidades.pega('bruto')?.por([13.2,11]);
+    } },
+    { passo: 'girar', quem: ['mae','bruto'], para: 'dragao' }, { passo: 'espera', T: .75 },
+    { passo: 'derrubar', de: true }, { passo: 'salvar', etapa: 'guerreiro_chegou' } ] },
   /** CENA 07: um golpe só. */
   cena_07: { faixas: true, depois: 'cena_08', passos: [
+    { passo: 'montar', quem: 'guerreiro', em: 'dragao' },
     { passo: 'chamar', faz: () => { for (const m of Invasao.todos()) { m.olhar('guerreiro'); m.gesto('rugir', 1.1); } } }, { passo: 'camera', alvo: [[8.6, 12.6], [17.4, 7.6]], dist: 22, pitch: 33, yaw: 12, longe: 14, buraco: 6, T: .9 }, { passo: 'espera', T: .6 },
-    { passo: 'girar', quem: 'guerreiro', para: [16, 9] }, { passo: 'camera', alvo: 'guerreiro', dist: 10.5, pitch: 22, yaw: 34, y: 1.2, longe: 12, buraco: 6, T: .55 }, { passo: 'gesto', quem: 'guerreiro', tipo: 'armar', T: 1.2 }, { passo: 'efeito', em: 'guerreiro', faz: p => { VFX3D.flash(p.x, 1.6, p.z, 0x8fdcff, 26, .9); burst(p.x, .4, p.z, 0x8fdcff, 16, 1.6, 6); Sound.playElement('raio', { size: .8 }); } }, { passo: 'espera', T: .7 },
+    { passo: 'girar', quem: 'guerreiro', para: [16, 9] }, { passo: 'camera', alvo: 'guerreiro', dist: 10.5, pitch: 22, yaw: 34, y: 1.2, alto: 'guerreiro', longe: 12, buraco: 6, T: .55 }, { passo: 'gesto', quem: 'guerreiro', tipo: 'armar', T: 1.2 }, { passo: 'efeito', em: 'guerreiro', faz: p => { VFX3D.flash(p.x, 1.6, p.z, 0x8fdcff, 26, .9); burst(p.x, .4, p.z, 0x8fdcff, 16, 1.6, 6); Sound.playElement('raio', { size: .8 }); } }, { passo: 'espera', T: .7 },
     { passo: 'camera', alvo: [13, 10.6], dist: 25, pitch: 36, yaw: 24, longe: 14, buraco: 6, T: .16 }, { passo: 'chamar', faz: pulo => { if (pulo) Invasao.limpar(); else golpeDoGuerreiro(Entidades.pega('guerreiro')); } }, { passo: 'espera', T: 1.2 }, { passo: 'ate', quando: () => ![...Entidades.L.values()].some(e => e.inimigo), max: 4 }, { passo: 'chamar', faz: () => Invasao.limpar() }, { passo: 'salvar', etapa: 'monstros_derrotados' }, { passo: 'espera', T: 1 } ] },
-  /** CENA 08: a conversa. */
+  /** CENA 08: um único encontro, sem identificar o cavaleiro. */
   cena_08: { faixas: true, depois: 'cena_09', passos: [
-    { passo: 'derrubar', de: true }, { passo: 'girar', quem: 'guerreiro', para: [5, 13.2] }, { passo: 'mover', quem: 'mae', para: [[6.7, 10.9]], vel: 4.6, fica: true, junto: true }, { passo: 'camera', alvo: ['heroi', 'mae', 'guerreiro'], dist: 13.5, pitch: 29, yaw: 24, y: -.5, longe: 10, buraco: 5, T: 1.3, junto: true }, { passo: 'mover', quem: 'heroi', para: [[6.7, 13.9]], k: .95 }, { passo: 'girar', quem: ['heroi', 'mae'], para: 'guerreiro', T: .5 },
+    { passo: 'montar', quem: 'guerreiro', em: 'dragao' },
+    { passo: 'camera', alvo: ['heroi','dragao'], dist: 18, pitch: 30, yaw: -30, T: 0 },
+    { passo: 'saltar', quem: 'guerreiro', para: [9.2,15.5], h: 1.1, T: .85 },
+    { passo: 'girar', quem: 'guerreiro', para: 'heroi' },
+    { passo: 'mover', quem: 'mae', para: [[7,14.4]], vel: 3.2, fica: true, junto: true },
+    { passo: 'mover', quem: 'heroi', para: [[7.2,16]], k: .8 },
+    { passo: 'girar', quem: ['heroi','mae'], para: 'guerreiro' },
+    { passo: 'camera', alvo: ['heroi','mae','guerreiro'], dist: 12, pitch: 24, yaw: 6, y: .45, T: .85 },
     { passo: 'fala', linhas: [
-      { quem: 'mae', expressao: 'gentil', texto: 'O senhor salvou todos nós... Como podemos agradecer?' },
-      { quem: 'guerreiro', texto: { um: 'Você tentou enfrentá-los com as próprias mãos?', varios: 'Vocês tentaram enfrentá-los com as próprias mãos?' } },
-      { quem: 'jogador', expressao: 'gentil', texto: { um: 'Eu... só queria proteger minha mãe.', varios: 'Nós... só queríamos proteger nossa mãe.' } },
-      { quem: 'guerreiro', expressao: 'gentil', texto: { um: 'Então treine, garoto.', varios: 'Então treinem, garotos.' } },
-      { quem: 'guerreiro', texto: { um: 'Você precisa proteger sua mãe.', varios: 'Vocês precisam proteger sua mãe.' } } ] }, { passo: 'espera', T: .3 } ] },
+      { quem: 'mae', expressao: 'gentil', texto: 'Você salvou nossas vidas... Como podemos agradecer?' },
+      { quem: 'jogador', texto: 'Como você conseguiu fazer aquilo?' }
+    ] },
+    { passo: 'girar', quem: 'guerreiro', para: 'heroi', T: 1.15 },
+    { passo: 'fala', linhas: [
+      { quem: 'guerreiro', texto: 'Você enfrentou aquela criatura sem sequer ter uma arma?' },
+      { quem: 'jogador', texto: 'Ela ia machucar minha mãe.' }
+    ] },
+    { passo: 'girar', quem: 'guerreiro', para: 'mae', T: .8 },
+    { passo: 'girar', quem: 'guerreiro', para: 'heroi', T: .55 },
+    { passo: 'fala', linhas: [{ quem: 'guerreiro', texto: 'Então treine, garoto.' }] },
+    { passo: 'espera', T: .65 },
+    { passo: 'fala', linhas: [{ quem: 'guerreiro', texto: 'Você precisa proteger sua mãe.' }] },
+    { passo: 'salvar', etapa: 'partida' } ] },
   /** CENA 09: o portal. */
   cena_09: { faixas: true, depois: 'cena_10', passos: [
+    { passo: 'entidade', id: 'guerreiro', em: [9.2,15.5], olha: 'heroi', solta: false },
     { passo: 'camera', alvo: [[4, 14], [15.6, 9]], dist: 24, pitch: 30, yaw: 6, y: 1.4, longe: 16, buraco: 5, T: 1, junto: true }, { passo: 'voar', quem: 'dragao', pts: [{ p: [6, 18.2], alt: 5, T: .8, ease: EASE.inOut }, { p: [14.6, 10.2], alt: 0, T: 1, ease: EASE.outCubic }] }, { passo: 'chamar', faz: pulo => { const d = Entidades.pega('dragao'); if (!pulo && d) pousar(d, 3); d?.olhar([19.4, 6.4]); } }, { passo: 'espera', T: .5 },
     { passo: 'camera', alvo: [[7.6, 13], [19.4, 6.4]], y: 2.7, dist: 25, pitch: 24, yaw: -12, longe: 16, buraco: 5, T: 1.2, junto: true }, { passo: 'espera', T: .4 }, { passo: 'portal', em: [19.4, 6.4], rumo: -66 }, { passo: 'espera', T: .5 },
     { passo: 'girar', quem: 'guerreiro', para: 'dragao', T: .3 }, { passo: 'saltar', quem: 'guerreiro', para: [14.6, 10.2], alt: 3.1, h: 2.4, T: .75 }, { passo: 'montar', quem: 'guerreiro', em: 'dragao' }, { passo: 'espera', T: .45 },
     { passo: 'voar', quem: 'dragao', pts: [{ p: [19.4, 6.4], alt: .5, T: 1.35, ease: k => k * k, encolhe: true }] }, { passo: 'efeito', em: [19.4, 6.4], faz: p => { burst(p.x, 3.4, p.z, 0xc79bff, 22, 6, 5, { size: 1.4 }); VFX3D.flash(p.x, 3, p.z, 0xb06cff, 34, .4); Sound.playElement('raio', { size: 1.2 }); } }, { passo: 'entidade', id: 'guerreiro', tira: true }, { passo: 'entidade', id: 'dragao', tira: true }, { passo: 'espera', T: .35 }, { passo: 'portal', fecha: true }, { passo: 'salvar', etapa: 'guerreiro_partiu' }, { passo: 'espera', T: .5 },
-    { passo: 'girar', quem: ['heroi', 'mae'], para: [19.4, 6.4] }, { passo: 'camera', alvo: 'heroi', dist: 12.5, pitch: 23, yaw: 28, y: 1.1, longe: 14, buraco: 5, T: 1.6 }, { passo: 'espera', T: 1.1 }, { passo: 'fade', para: 1, T: 1.1 }, { passo: 'texto', texto: { um: 'Desde aquele dia, comecei a treinar.', varios: 'Desde aquele dia, começamos a treinar.' }, T: 3.8 } ] },
-  /** CENA 10: outra manhã. */
+    { passo: 'girar', quem: ['heroi','mae'], para: [19.4,6.4] }, { passo: 'fade', para: 1, T: .45 } ] },
+  /** CENA 10: a madrugada termina antes de liberar o treino. */
   cena_10: { faixas: true, passos: [
-    { passo: 'fade', para: 1, T: 0 }, { passo: 'palco', id: 'cena_10' }, { passo: 'salvar', etapa: 'prologo_concluido' }, { passo: 'camera', alvo: [-22, 38], y: 1, dist: 31, pitch: 37, yaw: 44, longe: 12, T: 0 }, { passo: 'espera', T: .3 }, { passo: 'fade', para: 0, T: 1.1, junto: true }, { passo: 'camera', alvo: [-30, 40], dist: 27, pitch: 36, yaw: 40, longe: 12, T: 2.6 },
+    { passo: 'fade', para: 1, T: 0 }, { passo: 'palco', id: 'depois_portal' },
+    { passo: 'camera', alvo: ['heroi','mae'], dist: 11, pitch: 25, yaw: 64, y: .5, T: 0 },
+    { passo: 'fade', para: 0, T: .45 }, { passo: 'girar', quem: 'heroi', para: 'mae' },
+    { passo: 'mover', quem: 'mae', para: [[6.7,13.19]], vel: 3.6, fica: true },
+    { passo: 'gesto', quem: 'mae', tipo: 'inclinar', T: 2.8 },
+    { passo: 'fala', linhas: [{ quem: 'mae', expressao: 'assustado', texto: 'Prometa que nunca mais vai fazer uma coisa dessas.' }] },
+    { passo: 'espera', T: 1.2 }, { passo: 'girar', quem: 'heroi', para: [19.4,6.4] },
+    { passo: 'camera', alvo: [19.4,6.4], dist: 14, pitch: 27, yaw: 40, T: 1.4 },
+    { passo: 'espera', T: .65 },
+    { passo: 'camera', alvo: [6,13], dist: 36, pitch: 38, yaw: 36, longe: 18, T: 3.2, junto: true },
+    { passo: 'amanhecer', T: 4 },
+    { passo: 'fade', para: 1, T: .45 }, { passo: 'palco', id: 'cena_10' },
+    { passo: 'camera', alvo: [-22,38], y: 1, dist: 31, pitch: 37, yaw: 44, longe: 12, T: 0 },
+    { passo: 'fade', para: 0, T: .7, junto: true }, { passo: 'camera', alvo: [-30,40], dist: 27, pitch: 36, yaw: 40, T: 2 },
     { passo: 'fade', para: 1, T: .3 }, { passo: 'camera', alvo: [-53, 32], dist: 22, pitch: 33, yaw: 30, longe: 10, buraco: 5, T: 0 }, { passo: 'fade', para: 0, T: .35, junto: true }, { passo: 'mover', quem: 'heroi', para: [[-47, 35.4]], k: .55, junto: true }, { passo: 'camera', alvo: 'heroi', dist: 20, pitch: 35, yaw: 38, longe: 8, buraco: 5, T: 2.6 }, { passo: 'girar', quem: 'heroi', para: [-50, 30], T: .4 }, { passo: 'volta', T: .9 } ],
-    aoFim: pulou => { if (pulou) Palco.montar('cena_10'); Historia.treinar(); } } };
+    aoFim: () => Historia.pular() } };
 
 /* ═════════════════════════ 9B-4. HABITANTES ═══════════════════════════
    → src/data/habitantes.js, falas.js + src/npc/Relogio.js, Rede.js, Fatos.js, Habitante.js, NPCs.js, Conversa.js
@@ -12007,7 +12277,7 @@ class Habitante {
   constructor(d, e, i) { Object.assign(this, { d, e, i, sorte: hash2(i * 13 + 5, 77), estado: 'parado', motivo: 'ocioso', si: -1, giro: i, lugar: null, rota: null, k: 0, espera: false, fim: 0, gt: 0, som: 0, lat: 0, freio: 1, preso: 0, pt: 0, px: 0, pz: 0, ignora: 0, dentro: false, missao: null, longe: true, acc: 0 }); this.atraso = (this.sorte - .5) * .8; e.npc = this; }
   /** Durante o prólogo, a mãe e os camponeses da história obedecem só às cenas. */
   get livre() { const c = Narrativa.on, id = this.d.id; if (this.e.retido) return false; if (Historia.noPrologo) return VoltaAmora.dia && (!c || c === 'conversa' || c === 'entrega') || (id !== 'mae' && !/^campones_[1-5]$/.test(id)); return !(id === 'mae' && /^cena/.test(c || '')); }
-  prioridade() { return !this.livre ? 'narrativa' : Amora.estado === 'sob_ataque' ? 'emergencia' : Conversa.h === this ? 'conversa' : this.missao ? 'missao' : this.d.id === 'mae' && VoltaAmora.ativa ? 'ocioso' : this.d.rotina.length ? 'rotina' : 'ocioso'; }
+  prioridade() { return !this.livre ? 'narrativa' : Amora.estado === 'sob_ataque' ? 'emergencia' : Conversa.h === this ? 'conversa' : this.missao ? 'missao' : this.d.id === 'mae' && (VoltaAmora.ativa || UltimaNoite.dormir) ? 'ocioso' : this.d.rotina.length ? 'rotina' : 'ocioso'; }
   /** O que a rotina pede agora. Cada um tem alguns minutos de atraso ou adianto, sempre os mesmos. */
   get horario() { if (this.forca) return -7; if (opt.npcFixa && this.fixa >= 0) return this.fixa; const h = (Relogio.h + this.atraso + 24) % 24; return this.fixa = this.d.rotina.findIndex(s => Relogio.entre(h, [s.de, s.ate])); }
   /** O que está fazendo: o comportamento forçado pela Central ou o período da ficha. */
@@ -12075,13 +12345,16 @@ const MEMORIAS_PAI = {
 };
 const MARCOS_AMORA = [
   ['proteger', 'Protegeu a mãe', () => Fatos.ataque(), {
-    mae: 'Você ficou na minha frente naquela noite. Quando lembro, ainda quero puxar você para trás e dar um abraço ao mesmo tempo.',
-    bram: 'Você se pôs entre ela e o bicho. Foi a escolha certa. Da próxima vez, leve alguma coisa na mão.',
-    tobias: 'Contaram onde você ficou na hora do ataque. Foi corajoso. Da próxima, olhe também para onde pode recuar.'
+    mae: 'Vi você olhando as armas no quintal. Ainda vejo aquela criatura quando fecho os olhos. Fica aqui comigo um pouco?',
+    bram: 'Na próxima vez, tente segurar alguma coisa mais perigosa que seus próprios punhos.',
+    tobias: 'Coragem você tem. Agora só falta aprender a não morrer por causa dela.',
+    marta: 'Sua mãe já perdeu demais, querido.',
+    campones_6: 'Ele realmente achou que conseguiria derrotar aquilo com as mãos?',
+    campones_7: 'Ouvi o Sálvio rindo de você. Falei pra ele: “Pelo menos ele tentou. Onde você estava?”'
   }],
   ['arma', 'Primeira arma', () => !!Treino.arma, {
     bram: 'O acabamento está torto. Mas você fez com as próprias mãos. Traga aqui, quero ver como ficou a empunhadura.',
-    mae: 'Deixa eu ver essa arma. Eu me lembro de quando ainda tinha que tirar os galhos pontudos da sua mão.',
+    mae: 'Já fez uma arma? Meu filho, eu ainda acordo ouvindo aquele estrondo. Tenha cuidado, por favor.',
     otto: 'Você reconheceu o veio da madeira. Aquele monte de serragem no chão serviu de alguma coisa.'
   }],
   ['obras', 'Primeiras obras', () => Obras.feitas.size > 0, {
@@ -12201,6 +12474,10 @@ const FalasAmora = {
     if (inicial) {
       if (Portao.quer(id)) return this.abrir(h, ['Ainda bem que você veio. Temos um assunto importante.']);
       if (VoltaAmora.pendente(id)) return VoltaAmora.falar(h);
+      if (id === 'mae' && UltimaNoite.dormir) return this.abrir(h, [
+        'Boa noite, meu filho. Amanhã temos muita coisa para fazer.', ['jogador', 'Boa noite, mãe.']
+      ]);
+      if (id === 'mae' && VoltaAmora.livre) return this.abrir(h, ['Já está com fome ou ainda cabe mais uma volta?']);
       if (Missoes.de(id).some(m => Missoes.viva(m.estado))) return this.abrir(h, ['Como estão indo as coisas?']);
       this.registrar();
       const q = !this.antes && this.reacoes(id).find(q => !this.vistos.has(q.chave));
@@ -21805,7 +22082,9 @@ const Casas = { v: {}, emp: [], k: {}, O: new THREE.Object3D(), branco: new THRE
 
 /* ---- CASA DO JOGADOR: já se entra andando, com telhado e frente abertos; ganha descanso, tapete, cadeiras e prateleira de troféus ---- */
 {
-  const em = (a, b) => ({ x: amX(a), z: amZ(b) }), casa = () => Amora.dentro && !Narrativa.on, cama = (id, a, b) => ({ id, ...em(a, b), r: 1.35, on: () => casa() && !Historia.noPrologo, label: () => Casas.noite ? 'Dormir até de manhã' : 'Descansar', icon: () => ICONE_MORADA, act: () => Casas.descansar() });
+  const em = (a, b) => ({ x: amX(a), z: amZ(b) }), casa = () => Amora.dentro && !Narrativa.on, cama = (id, a, b) => ({ id, ...em(a, b), r: 1.35, on: () => casa() && (!Historia.noPrologo || id === 'cama_irmaos' && UltimaNoite.dormir),
+    label: () => UltimaNoite.dormir ? 'Ir dormir' : Casas.noite ? 'Dormir até de manhã' : 'Descansar',
+    icon: () => ICONE_MORADA, act: () => UltimaNoite.dormir ? UltimaNoite.deitar() : Casas.descansar() });
   Entidades.pois.push(cama('cama_mae', HX - 3.3, HZ - 1.2), cama('cama_irmaos', HX + 3.55, HZ - .85),
     { id: 'trofeus_casa', ...em(HX - 2.15, HZ - 2.5), r: 1.15, on: casa, label: () => 'Ver troféus', icon: () => ICONE_MORADA, act: () => { Menu.fil = ''; Menu.tab = Menu.TABS.indexOf('Bestiário'); if (Menu.open) Menu.draw(); else Menu.show(true); } }); }
 
@@ -22604,8 +22883,15 @@ const DEV_TABS = {
         if (!VoltaAmora.entregar()) Dev.say('Complete os três objetivos antes de voltar para casa');
       }, { when: () => VoltaAmora.ativa })
     ] },
+    { t: 'A última noite de paz', c: [
+      C.sel('na:marco', 'Etapa narrativa', () => ORDEM.slice(1,ORDEM.indexOf('prologo_concluido')+1).map(k => [k,ETAPAS[k]]),
+        () => Historia.etapa, e => Ensaio.etapa(e)),
+      C.bt('na:entardecer', 'Vila intacta · entardecer', () => Ensaio.etapa('amora_livre')),
+      C.bt('na:dormir', 'Preparação para dormir', () => Ensaio.etapa('preparar_sono')),
+      C.bt('na:destruida', 'Vila destruída · reconstrução', () => Ensaio.etapa('prologo_concluido'))
+    ] },
     { t: 'Ir para uma cena', grid: 2, c: CENAS_PROLOGO.map((k, i) => C.bt('na:' + k, `${String(i + 1).padStart(2, '0')} ${NOME_CENA[k]}`, () => Ensaio.cena(k), { on: () => Narrativa.on === k })) },
-    { t: 'Ir para uma parte jogável', c: [C.bt('na:pt', 'Tarefas da mãe', () => Ensaio.etapa('tarefas_mae')), C.bt('na:pb', 'Encontre sua mãe!', () => Ensaio.etapa('invasao_iniciada', true)), C.bt('na:pa', 'Escolher a primeira arma', () => { Ensaio.guardar(); Treino.reiniciar(); Ensaio.etapa('prologo_concluido'); })] },
+    { t: 'Ir para uma parte jogável', c: [C.bt('na:pt', 'Tarefas da mãe', () => Ensaio.etapa('tarefas_mae')), C.bt('na:pb', 'Iniciar invasão · Encontre sua mãe!', () => Ensaio.etapa('invasao_iniciada', true)), C.bt('na:pa', 'Escolher a primeira arma', () => { Ensaio.guardar(); Treino.reiniciar(); Ensaio.etapa('prologo_concluido'); })] },
     { t: 'O Pacto Elemental', c: [C.rd('pc:marco', 'Último marco', () => { const L = [...Pacto.m]; return L.length ? MARCOS_PACTO[L[L.length - 1]] : 'Nenhum'; }), C.rd('pc:luta', 'Luta', () => Pacto.luta ? `${Math.floor(Pacto.t)} de ${CONFIG_ELEMENTALISTA.duracao} s, vida em ${Math.round(Elementalista.hp / Elementalista.maxHp * 100)}%` : Pacto.motivo ? `Encerrada: ${FIM_PACTO[Pacto.motivo].toLowerCase()}` : 'Ainda não aconteceu'),
       C.bt('pc:enc', 'Ver o encontro', () => DevPacto.encontro(), { go: true }), C.bt('pc:lutar', 'Começar a luta', () => DevPacto.lutar(), { go: true }), ...[['tempo', 'Encerrar por tempo'], ['vida', 'Encerrar pela vida'], ['fatal', 'Encerrar por golpe fatal']].map(([k, n]) => C.bt('pc:' + k, n, () => { Dev.show(false); if (k === 'tempo') Pacto.t = CONFIG_ELEMENTALISTA.duracao; else if (k === 'vida') Elementalista.hp = Elementalista.maxHp * CONFIG_ELEMENTALISTA.limiar; else Pacto.pend = 'fatal'; }, { when: () => Pacto.luta })),
       C.bt('pc:monge', 'Ver a intervenção', () => DevPacto.cena('pacto_monge'), { go: true }), C.bt('pc:conv', 'Ver o convite e a viagem', () => DevPacto.cena('pacto_convite'), { go: true }), C.bt('pc:templo', 'Ir ao Templo Elemental', () => DevPacto.templo(), { go: true }), C.bt('pc:zero', 'Reiniciar a missão', () => { DevPacto.ate(''); Dev.say('Missão do começo: o Elementalista espera na estrada'); }, { ask: true }),
@@ -23615,7 +23901,7 @@ const DESTINO_DEV = {
   interface: [[/./, 'interface/progressiva']], mina: [[/./, 'mundo/mina']],
   expedicao: [[/^Construções/, 'mundo/construcoes'], [/^Animais/, 'mundo/vila'], [/^Ferramentas/, 'itens/ferramentas'], [/./, 'npcs/expedicao']],
   tobias: [[/./, 'npcs/tobias']],
-  narrativa: [[/^Uma Volta por Amora/, 'npcs/prologo'], [/./, 'npcs/prologo', /^na:(ini|pt|tarefas|cafe|fimCafe)$/], [/^O Pacto/, 'npcs/pacto'], [/^Velocidade/, 'npcs/dialogos'], [/^Câmera/, 'camera/cameras'], [/^(Invocar|Invasores|Testar)/, 'npcs/eventos'], [/^Estado da vila/, 'mundo/vila'], [/./, 'npcs/campanha']],
+  narrativa: [[/^(A última noite de paz|Ir para uma cena)/, 'npcs/prologo'], [/^Uma Volta por Amora/, 'npcs/prologo'], [/./, 'npcs/prologo', /^na:(ini|re|rest|pt|pb|tarefas|cafe|fimCafe)$/], [/^O Pacto/, 'npcs/pacto'], [/^Velocidade/, 'npcs/dialogos'], [/^Câmera/, 'camera/cameras'], [/^(Invocar|Invasores|Testar)/, 'npcs/eventos'], [/^Estado da vila/, 'mundo/vila'], [/./, 'npcs/campanha']],
   jornada: [[/^Testar diálogos/, 'npcs/dialogos'], [/^Missões/, 'npcs/missoes'], [/^Reconstrução/, 'mundo/construcoes'], [/^Tempo/, 'mundo/clima'], [/./, 'npcs/moradores']],
   economia: [[/^(Loja|Item|Multiplicadores|Afinidade|Serviços)/, 'itens/lojas'], [/^(Encomendas|Modelo)/, 'itens/encomendas'], [/^Recompensas/, 'itens/recompensas'], [/./, 'itens/dinheiro']],
   agricultura: [[/./, 'itens/agricultura']], pesca: [[/./, 'itens/pesca']], culinaria: [[/./, 'itens/culinaria']], consumiveis: [[/./, 'itens/consumiveis']], icones: [[/./, 'itens/icones']],
@@ -24683,7 +24969,7 @@ renderer.setAnimationLoop(t => { const raw = (t - prev) / 1000; prev = t; if (ra
     else if (!i.origem) i.origem = i.id === 'armadura_2' ? 'Só em aventuras antigas. Ainda não pode ser obtida em uma aventura nova' : 'Ainda não pode ser obtida na aventura';
     else if (V.length && !/venda/i.test(i.origem)) i.origem = i.origem.trim() + `. À venda com ${nomes(V)}`;
     if (/^(recursos_naturais|materiais_processados|materiais_criaturas)$/.test(i.categoria)) { const U = [...i.utilizacoes], mais = t => { if (!U.includes(t)) U.push(t); }; if (usaFerreiro.has(i.id) && !U.some(t => /Aprimorar/.test(t))) mais('Aprimorar armas no Bram'); if (obras.has(i.id)) mais('Reconstruir a vila'); if (pede[i.id]) mais(`Encomendas de ${nomes(pede[i.id])}`.replace('de Mãe', 'da Mãe')); if (gosta[i.id]) mais(`Presente preferido de ${nomes(gosta[i.id])}`); if (i.receitasRelacionadas.length && !U.some(t => /Fabrica|Forjar|Cozinhar|Pães/.test(t))) U.splice(0, 0, 'Fabricação'); if (!U.length) mais('Vender'); i.utilizacoes = U; } } }
-window.DEBUG = { VoltaAmora, FalasAmora, Sitio, Basalsito, CorpoBasalsito, RostoBasalsito, CONFIG_BASALSITO, DevBasalsito, ESTADOS_BASALSITO, EXPRESSOES_BASALSITO, criaMonstro, NinhoMontaria, DevNinhoMontaria, CreatureVariationSystem, DevVariedade, applyMountVariation, SPECIES_COLOR_OVERRIDES, Caracol, PosesCaracol, SnailSlimeTrailSystem, HabCaracol, DevCaracol, CONFIG_CARACOL, ESTADOS_CARACOL, Escavador, CorpoEscavador, RostoEscavador, TunelEscavador, CONFIG_ESCAVADOR, DevEscavador, ESTADOS_ESCAVADOR, CONFIG_ARANHA, PosesAranha, OlhosAranha, TeiasCristal, Preso, TiroTeia, Aranha, OvoAranha, HabAranha, DevAranha, PATAS_ARANHA, ESTADOS_ARANHA, LabVFX, VFXR, VFX_RECIPES, playVFXRecipe, FORMAS_VFX, StylizedVFX, AtlasVFX, PALETA_VFX, DevVFX, spawnShot, shots, renderer_: renderer, OcultarPet, Marcas, FOLGA_MARCA, EscalaBase, Rato, CorpoRato, OlhosRato, LascasRato, TocaRato, CONFIG_RATO, DevRato, Morcego, CorpoMorcego, RostoMorcego, AneisSonicos, Poleiros, CONFIG_MORCEGO, DevMorcego, Gamba, CorpoGamba, RostoGamba, CaudaGamba, CuspeVeneno, CONFIG_GAMBA, DevGamba, SelaProcedural, SELAS, SELA_CORES, SELA_AJUSTE, MoldeSela, createProceduralSaddle, DevSela, FABRICA_VISUAL, Tamanhos, SIZE_TIER, DevLobo, OlhosLobo, ClipesLobo, GestosLobo, CONFIG_LOBO, MarcaLobo, CLIPES_LOBO, Slime, Slimes, CorpoSlime, RostoSlime, MalhaSlime, GelSlime, GotasSlime, FichaSlime, DevSlime, CONFIG_SLIMES, SLIME_VARIANTS, SLIME_TAMANHOS, Primata, CorpoPrimata, RostoPrimata, Sementes, DevPrimata, CONFIG_PRIMATA, OlhosBesouro, CONFIG_OLHOS_BESOURO, DevBesouro, ClipesBesouro, GestosBesouro, CONFIG_BESOURO, BESOURO_RESERVA, DEFAULT_VISUAL_CONFIG, VISUAL_PRESET_VERSION, PresetVisual, DevLebre, Afago, CONFIG_LEBRE, ClipesLebre, GestosLebre, RostoLebre, EXPRESSOES_LEBRE, CLIPES_LEBRE, LEBRE_RESERVA, AtaquePet, ATAQUES_PET, DevPets, Protagonista, DevHeroi, CONFIG_PROTAGONISTA, ESTADOS_HEROI, OFFSETS_ARMA_HEROI, PLAYER_MODEL_URL, MANUAL, CATS_MANUAL, MECANICAS_ILUSTRADAS, DESENHO_TUTORIAL, Tutorial, TUTORIAIS, TUT, CONFIG_TUTORIAL, ILUSTRA_TUTORIAL, DevTutorial, Tracos, CONFIG_TRACOS, Corpos, MASSA_CORPO, CAPSULA_CORPO, CONFIG_CORPOS, Arsenal, canUseArsenalSandbox, podeEquipar, kitSalvo, DevSalas, Casas, SALAS, Interiores, enterInterior, exitInterior, Morada, MORADA, Provacoes, PROVACOES, DevMorada, Copa, AMOREIRA, KIT_VILA, MARCOS, BLOCKOUT_VILA: BLOCKOUT, Pintura, CONFIG_PINTURA, Estilo, CONFIG_ESTILO, Dof, CONFIG_DOF, Mov, CONFIG_MOV, Flut, Restauro, Lente, Vinculo, Favs, Pesquisa, Viagem, Sigilo, FONTES_DESTINO, SelecaoDev, EDITOR_MONTARIA, ANEXO_DEV, CATEGORIAS_DEV, DESTINO_DEV, RegistroDev, Acessorios, DevAcessorios, CONFIG_ACESSORIOS, SOCKETS_ACESSORIO, PreviaMenu, COLUNA_BAG, RostoCoruja, AnimoCoruja, OrelhasCoruja, MarcaGarra, EXPRESSOES_CORUJA, PassadaCoruja, DevCoruja, SelaModular, RostoCavalo, CrinaCavalo, AnimoCavalo, OrelhasCavalo, CaudaCavalo, EXPRESSOES_CAVALO, Barulho, PassadaCavalo, ChaoMontaria, DevCavalo, GestosBisao, MountSeat, PosturaCavaleiro, MODELO_3D, AjusteVisual, FABRICA_VISUAL, ClipesMontaria, Decalque, RostoMontaria, EXPRESSOES_MONTARIA, DevBisao, CorpoMontaria, ModelosMontaria, Cavaleiro, VISUAL_MONTARIA, ANIMACOES_MONTARIA, DevVisualMontaria, Potro, CONFIG_POTRO, ETAPAS_POTRO, FIM_POTRO, DevPotro, Doma, CONFIG_DOMA, DOMA_ESPECIE, Raras, RARAS, DevDoma, IAMontaria, CONFIG_IA_MONTARIA, ORDENS_MONTARIA, Radial, DevIAMontaria, Atropelo, CONFIG_ATROPELO, DevHabMontaria, Evolucao, CONFIG_EVOLUCAO, RAMOS_MONTARIA, ARVORES_MONTARIA, DESAFIOS_MONTARIA, DevEvolucao, CONFIG_MONTARIAS_: CONFIG_MONTARIAS, Gates_: Gates, FOG_GATES_: FOG_GATES, Horta_: Horta, Montado, CONFIG_MONTADO, ACOES_MONTARIA, DevMontado, resolveCast_: resolveCast, Input_: Input, anim_: anim, EquipMontaria, EQUIPAMENTOS_MONTARIA, SLOTS_MONTARIA, DevEquipMontaria, Craft_: Craft, RECEITAS_: RECEITAS, ITEMS_: ITEMS, CONFIG_ITEMS_: CONFIG_ITEMS, Loja_: Loja, SECRET_: SECRET, SaudeMontaria, CONFIG_SAUDE_MONTARIA, DevSaude, spawnShot_: spawnShot, hurtPlayer_: hurtPlayer, Consumo_: Consumo, Receitas_: Receitas, CAM_: CAM, Amora_: Amora, RIGHT_: RIGHT, FWD_: FWD, paralyze_: paralyze, Cavalgada, FisicaMontaria, CONFIG_CAVALGADA, DevCavalgada, CONFIG_MONTARIAS, colliders, Estabulo, ESTABULO, CONFIG_ESTABULO, PECAS_ESTABULO, DevEstabulo, Conversa_: Conversa, Montarias, ESPECIES_MONTARIA, ESTADOS_MONTARIA, DevMontarias, Transferencia, DevArquivos, MenuP, Previa, Pausa, DevMenu, Retrato, Ajustes, PARTIDA, Heroi, Lugar, Aventuras, DevPersonagens, Cofre, CofreSave, Salvador, Resgate, DevSalvar, CONFIG_SALVAR, CONFIG_COFRE, MIGRACOES, VERSAO_SAVE, LS, get ABERTURA() { return ABERTURA; }, GolpeInicial, GOLPES_B, GESTOS_B, DevGolpes, resolveAim, shots, Interface, DevInterface, ETAPAS_HUD, Input, LayoutHud, tryCast, Ferrux, CONFIG_FERRUX, Registros, Porta, DevFerrux, colunaEntre, MINA_CRIAS, Teias, Perigos, Carrinho, PASSAGENS, BAU_MINA, TEIAS_MINA, TETO_FRACO, CONFIG_PERIGOS, DevPerigos, GOLPES, collide, Mina, MINA, MP, GALERIAS, TUNEIS, CONFIG_MINA, MINA_BOCA, MINA_FORA, PORTA_ATALHO, NICHO, miX, miZ, DevMina, Veg, DevMapa, DevSaida, KIT_TOBIAS, RODA_DESPEDIDA, FORA_DO_PORTAO, Tools, Tobias, ETAPAS_TOBIAS, CONFIG_TOBIAS, CASA_TOBIAS, HortaTobias, RUMORES, Rumores, DevTobias, IDENTIDADE_ARMAS, Identidade, Portao, DevPortao, Vivencia, CONFIG_PORTAO, CONFIG_XP_VILA, ESSENCIAIS, FABRICOS, XP_MISSOES, FALAS_CAPITULO, FALAS, Planta, Orienta, DICAS_JOGO, CONFIG_ORIENTA, Sugestoes, SUGESTOES, DevOrienta, TRILHA_VILA, TRILHA_JORNADA, Ensaio, STALLS, Craft, Avisos, CONFIG_AVISOS, DevAvisos, AtalhosArma, CONFIG_TOQUE, caminhoLivre, PASSAGEM, DiagCombate, DevEquip, Comparador, VERSAO_ORIGINAL, CONJUNTOS_CRIATURA, EXIGENCIAS, DevDescoberta, abalar, Passivas, CONFIG_PASSIVAS, EFEITOS_PASSIVA, LIMITES_PASSIVAS, GATILHOS, EQUIP_CRIATURAS, EquipCriaturas, DevPassivas, freio, VESTES, SlimeArmor, Disparo, CONFIG_DISPARO, DevDisparo, CORRIDA_MAOS, DevCorrida, CONFIG_SPRINT_KATANA, CONFIG_BRACOS, DevBracos, Folga, CONFIG_FOLGA, LayoutHud, HUD_LIMITES, USOS, CURATIVO, CONFIG_CURA, Consumo, Slots, CONFIG_CONSUMO, CONFIG_SLOTS, GRUPO_ITEM, Estamina, CONFIG_ESTAMINA, CONFIG_ESTAMINA_MONTARIA, ReservaEstamina, POSE_FOLEGO, Icones, PainelIcones, ICONES_ARTE, CONFIG_ICONES, Modificadores, CONSUMIVEIS, EFEITOS, AuditoriaItens, COMIDAS_: COMIDAS, Foice, DevFoice, posarHeroi, reachTo, Katana, DevKatana, AjustesVisuais, Vitrine, Miniaturas, Evolucoes, DevVisual, Telegraph, Energia, Rastros, CONFIG_ENERGIA, IDENTIDADES, CURVA_KATANA, Ascensao, Tiers, TIER_ORIGEM, CONFIG_TIERS, PERFIS_ASCENSAO, MODELOS_ASCENSAO, SUPORTES_3D, oficina, forge, equipModels, Corda, Revanche, Ferreiro, Diagnostico, CONFIG_FERREIRO, RECEITAS_APRIMORO, DevFerreiro, Maestria, addWeaponMasteryXP, CONFIG_MAESTRIA, ATRIBUTOS_MAESTRIA, ESPECIALIDADES, EXTRAS_MAESTRIA, TelaMaestria, DevMaestria, ID_ESQUIVA, canUseSkill, lockText, tryCast, skillId, Porte, AjustesPorte, EditorPorte, Inspecao, Env, Conversa, posarHeroi, CATEGORIAS_ARMA, PONTOS_FIXACAO, PORTE_ARMAS, PORTE_ARMADURAS, SUPORTES_3D, THREE, Bestiario, RELACOES_FUTURAS, DevCriaturas, GRUPOS_BESTIARIO, Obter, Encomendas, ENCOMENDAS, Loja, COMERCIANTES, Relatorio, Respawn, Colmeias, Ecossistema, CONFIG_RESPAWN, PONTOS, ACAO_CRIATURA, Reward, CRIATURAS, Monstro, Monstros, Veneno, CONFIG_VENENO, Charcos, GOLPES, premioDe, NOVAS, hurtDummy, dealDamage, hurtPlayer, DROPS, BUMBLEBEAR_EM, POIS_ENT: Entidades.pois, Bombarus, BombarusRosto, CONFIG_BOMBARUS, BOMBARUS_OSSOS, BOMBARUS_MEL, setBombarusExpression, Vespar, VesparRosto, CONFIG_VESPAR, VESPAR_OSSOS, setVesparExpression, Tune, Ordem, Soldados, CONFIG_SOLDADOS, DevOrdem, playerPet, Posse, Input, FICHA_ESSENCIA, Noite, Pocas, Vagalumes, SOL, WU, sun, hemi, Env, Luzes, Glow, LAMPS, Pacto, Elementalista, CONFIG_ELEMENTALISTA, ZefiroDoMonge, Zefiro3D, DevPacto, Pecas, Balao, Templo, TEMPLO, TP, PACTO_EM, MARCOS_PACTO, ROTEIRO, tpX, tpZ, cenaP, field, FIELD, shots, inside, Predios, inZone, colliders, Comida, Cozinha, COMIDAS, CONFIG_COMIDA, RECEITAS_CULINARIA, Pesca, PescaHud, PescaVisual, PontosPesca, Colecao, PEIXES, VARAS, ISCAS, CONFIG_PESCA, Guia, GuiaVisual, COR_GUIA, Horta, HortaVisual, PLANTACOES, CONFIG_HORTA, ESTADOS_CANTEIRO, RECEITAS_HORTA, Encomendas, ENCOMENDAS, Obter, Recompensas, PREMIOS_AC, Relatorio, SERVICOS_PAGOS, CONFIG_FONTES, Economia, Loja, CONFIG_ECONOMIA, COMERCIANTES, PRECOS, MATERIAL_OBRA, CONFIG_WEAPONS, LOOK, MISSOES_VILA, Missoes, OBRAS, Obras, Jornada, Afinidade, Achados, Indicadores, Quadro, DevJornada, Menu, Mini, Found, Gates, Sky, NPCS, NPCs, Rede, Relogio, Fatos, Conversa, LUGARES, ATIVIDADES, FALAS, ESTADOS_NPC, Habitante, Reward, Palco, PALCOS, Ensaio, Invasao, CONFIG_INVASAO, MAOS, Portal, Sombra, golpeDoGuerreiro, pousar, ETAPAS, CENAS_PROLOGO, getSkill, hurtPlayer, Cine, Dialogo, Entidades, Entidade, CONFIG_NPCS, Narrativa, PASSOS, ROTEIRO, Missao, MISSOES, Historia, Grupo, resetNarrativeState, Treino, Posse, Quintal, Medidor, Ajuste, ARMAS_INICIAIS, RECEITA_ARMA, CONFIG_QUINTAL, POIS_QUINTAL, BLOCKOUT, ARQUETIPOS, FICHAS, MATERIAIS, criarArma, Carga, Corda, arma, essencia, tipoArma, resolveAim, zonesOf, kitSalvo, KIT_INICIAL, WEAPON_ANIMATIONS, SKILL_SLOTS, Cena, CENAS, CENA_OBJ, Luzes, Fogo, Fumaca, Queimados, VU, AMB_PADRAO, ESTADOS_VILA, Amora, AMORA, Planta, PREDIOS, Predios, MODELOS_VILA, Bau, VP, caixaSd, colliders, RECEITAS, Receitas, Craft, Stations, CONFIG_ESTACOES, CURATIVO, CAMP, Veg, ITEMS, CONFIG_FONTES, Nodes, Gather, Bag, Tools, Cracks, World, tryCast, LS, Saves, Tune, Dev, Invoked, CREATURES, BOSSES, OPT_DEFAULT, METER, DevView, QUESTS, DevSel, DEV_TABS, SlimeArmor, CONFIG_SLIME, Gecko3D, GeckoFaceAnimator, GeckoTailEyesAnimator, GECKO_FACE_OFFSET, GECKO_MOUTH_OFFSET, GECKO_TAIL_EYES_OFFSET, CONFIG_GECKO_3D, Mare3D, MareFaceAnimator, MARE_FACE, MARE_FACE_OFFSET, CONFIG_MARE_3D, Basalto3D, BasaltoEyesAnimator, BASALTO_EYES, BASALTO_EYES_OFFSET, CONFIG_BASALTO_3D, Mascot, Zefiro3D, ZefiroEyeAnimator, ZEFIRO_EYE, ZEFIRO_EYE_OFFSET, CONFIG_ZEFIRO_3D, VOLTRIZ_MOUTH_BOX, CONFIG_MOUTH, MOUTH_STATES, Voltrix3D, VoltrizEyesAnimator, voltrizEyesOffset, VOLTRIZ_EYES, CONFIG_VOLTRIX_3D, VOLTRIX_BONES, Stepped, STEPPED_ANIM_FPS, GlbArmor, CONFIG_GLB, Face, FACE_FRAMES, towerfield, skeletons, CONFIG_TOWER, CONFIG_ARMOR, armorDef, hurtPlayer, equipIronArmor, IronKit, IRON_TONES, LOOK, Rigs, Sound, SLASH, TRAIL, BELTS, FOG_GATES, Gates, Quests, STALLS, reachTo, WORLD_STATE, WEATHER, Weather, Env, sun, hemi, ZONES, SPAWN_ZONES, POIS, POOLS, MAP, FIELD, field, walkSd, SLIT, NECK, GATE, SECRET, Veg, Found, Wisps, LAMPS, SEASONS, World, Sky, Mini, WU, Ambient, ARENA, Props, Glow, MOBS, Mugo, mugos, Sap, CONFIG_MUGO, MUGO_RIG_CONFIG, canUseSkill, skillId, baseId, Elem, ElTex, VFX3D, FxMat, FX, slashFx, ringFx, skyBolt, shockwave, burst, Prog, STATS, Menu, SKILLS, getSkill, CONFIG_RUNES, CONFIG_ITEMS, CONFIG_STATS, StormFx, trainers, Fight, Reward, voltriz, pups, clouds, CONFIG_VOLTRIZ, paralyze, StormCloud, Zone, FOREST, fitIn, inside, camPos, voltrix, Roster, CONFIG_VOLTRIX, zap, anim, WEAPON_ANIMATIONS, JOINT_LIMITS, LOOK, Cust, ART, Rigs, rig, HU, buildHero, CONFIG_SOCKETS, Armory, WEAPON_MODELS, Ribbon, equipModels, P, dummies, opt, Input, equip, tryCast, step, Hud, shots, fields, teles, temps, CONFIG_WEAPONS, CONFIG_ELEMENTS, RULES, renderer, scene, camera, colliders };
+window.DEBUG = { UltimaNoite, VoltaAmora, FalasAmora, Sitio, Basalsito, CorpoBasalsito, RostoBasalsito, CONFIG_BASALSITO, DevBasalsito, ESTADOS_BASALSITO, EXPRESSOES_BASALSITO, criaMonstro, NinhoMontaria, DevNinhoMontaria, CreatureVariationSystem, DevVariedade, applyMountVariation, SPECIES_COLOR_OVERRIDES, Caracol, PosesCaracol, SnailSlimeTrailSystem, HabCaracol, DevCaracol, CONFIG_CARACOL, ESTADOS_CARACOL, Escavador, CorpoEscavador, RostoEscavador, TunelEscavador, CONFIG_ESCAVADOR, DevEscavador, ESTADOS_ESCAVADOR, CONFIG_ARANHA, PosesAranha, OlhosAranha, TeiasCristal, Preso, TiroTeia, Aranha, OvoAranha, HabAranha, DevAranha, PATAS_ARANHA, ESTADOS_ARANHA, LabVFX, VFXR, VFX_RECIPES, playVFXRecipe, FORMAS_VFX, StylizedVFX, AtlasVFX, PALETA_VFX, DevVFX, spawnShot, shots, renderer_: renderer, OcultarPet, Marcas, FOLGA_MARCA, EscalaBase, Rato, CorpoRato, OlhosRato, LascasRato, TocaRato, CONFIG_RATO, DevRato, Morcego, CorpoMorcego, RostoMorcego, AneisSonicos, Poleiros, CONFIG_MORCEGO, DevMorcego, Gamba, CorpoGamba, RostoGamba, CaudaGamba, CuspeVeneno, CONFIG_GAMBA, DevGamba, SelaProcedural, SELAS, SELA_CORES, SELA_AJUSTE, MoldeSela, createProceduralSaddle, DevSela, FABRICA_VISUAL, Tamanhos, SIZE_TIER, DevLobo, OlhosLobo, ClipesLobo, GestosLobo, CONFIG_LOBO, MarcaLobo, CLIPES_LOBO, Slime, Slimes, CorpoSlime, RostoSlime, MalhaSlime, GelSlime, GotasSlime, FichaSlime, DevSlime, CONFIG_SLIMES, SLIME_VARIANTS, SLIME_TAMANHOS, Primata, CorpoPrimata, RostoPrimata, Sementes, DevPrimata, CONFIG_PRIMATA, OlhosBesouro, CONFIG_OLHOS_BESOURO, DevBesouro, ClipesBesouro, GestosBesouro, CONFIG_BESOURO, BESOURO_RESERVA, DEFAULT_VISUAL_CONFIG, VISUAL_PRESET_VERSION, PresetVisual, DevLebre, Afago, CONFIG_LEBRE, ClipesLebre, GestosLebre, RostoLebre, EXPRESSOES_LEBRE, CLIPES_LEBRE, LEBRE_RESERVA, AtaquePet, ATAQUES_PET, DevPets, Protagonista, DevHeroi, CONFIG_PROTAGONISTA, ESTADOS_HEROI, OFFSETS_ARMA_HEROI, PLAYER_MODEL_URL, MANUAL, CATS_MANUAL, MECANICAS_ILUSTRADAS, DESENHO_TUTORIAL, Tutorial, TUTORIAIS, TUT, CONFIG_TUTORIAL, ILUSTRA_TUTORIAL, DevTutorial, Tracos, CONFIG_TRACOS, Corpos, MASSA_CORPO, CAPSULA_CORPO, CONFIG_CORPOS, Arsenal, canUseArsenalSandbox, podeEquipar, kitSalvo, DevSalas, Casas, SALAS, Interiores, enterInterior, exitInterior, Morada, MORADA, Provacoes, PROVACOES, DevMorada, Copa, AMOREIRA, KIT_VILA, MARCOS, BLOCKOUT_VILA: BLOCKOUT, Pintura, CONFIG_PINTURA, Estilo, CONFIG_ESTILO, Dof, CONFIG_DOF, Mov, CONFIG_MOV, Flut, Restauro, Lente, Vinculo, Favs, Pesquisa, Viagem, Sigilo, FONTES_DESTINO, SelecaoDev, EDITOR_MONTARIA, ANEXO_DEV, CATEGORIAS_DEV, DESTINO_DEV, RegistroDev, Acessorios, DevAcessorios, CONFIG_ACESSORIOS, SOCKETS_ACESSORIO, PreviaMenu, COLUNA_BAG, RostoCoruja, AnimoCoruja, OrelhasCoruja, MarcaGarra, EXPRESSOES_CORUJA, PassadaCoruja, DevCoruja, SelaModular, RostoCavalo, CrinaCavalo, AnimoCavalo, OrelhasCavalo, CaudaCavalo, EXPRESSOES_CAVALO, Barulho, PassadaCavalo, ChaoMontaria, DevCavalo, GestosBisao, MountSeat, PosturaCavaleiro, MODELO_3D, AjusteVisual, FABRICA_VISUAL, ClipesMontaria, Decalque, RostoMontaria, EXPRESSOES_MONTARIA, DevBisao, CorpoMontaria, ModelosMontaria, Cavaleiro, VISUAL_MONTARIA, ANIMACOES_MONTARIA, DevVisualMontaria, Potro, CONFIG_POTRO, ETAPAS_POTRO, FIM_POTRO, DevPotro, Doma, CONFIG_DOMA, DOMA_ESPECIE, Raras, RARAS, DevDoma, IAMontaria, CONFIG_IA_MONTARIA, ORDENS_MONTARIA, Radial, DevIAMontaria, Atropelo, CONFIG_ATROPELO, DevHabMontaria, Evolucao, CONFIG_EVOLUCAO, RAMOS_MONTARIA, ARVORES_MONTARIA, DESAFIOS_MONTARIA, DevEvolucao, CONFIG_MONTARIAS_: CONFIG_MONTARIAS, Gates_: Gates, FOG_GATES_: FOG_GATES, Horta_: Horta, Montado, CONFIG_MONTADO, ACOES_MONTARIA, DevMontado, resolveCast_: resolveCast, Input_: Input, anim_: anim, EquipMontaria, EQUIPAMENTOS_MONTARIA, SLOTS_MONTARIA, DevEquipMontaria, Craft_: Craft, RECEITAS_: RECEITAS, ITEMS_: ITEMS, CONFIG_ITEMS_: CONFIG_ITEMS, Loja_: Loja, SECRET_: SECRET, SaudeMontaria, CONFIG_SAUDE_MONTARIA, DevSaude, spawnShot_: spawnShot, hurtPlayer_: hurtPlayer, Consumo_: Consumo, Receitas_: Receitas, CAM_: CAM, Amora_: Amora, RIGHT_: RIGHT, FWD_: FWD, paralyze_: paralyze, Cavalgada, FisicaMontaria, CONFIG_CAVALGADA, DevCavalgada, CONFIG_MONTARIAS, colliders, Estabulo, ESTABULO, CONFIG_ESTABULO, PECAS_ESTABULO, DevEstabulo, Conversa_: Conversa, Montarias, ESPECIES_MONTARIA, ESTADOS_MONTARIA, DevMontarias, Transferencia, DevArquivos, MenuP, Previa, Pausa, DevMenu, Retrato, Ajustes, PARTIDA, Heroi, Lugar, Aventuras, DevPersonagens, Cofre, CofreSave, Salvador, Resgate, DevSalvar, CONFIG_SALVAR, CONFIG_COFRE, MIGRACOES, VERSAO_SAVE, LS, get ABERTURA() { return ABERTURA; }, GolpeInicial, GOLPES_B, GESTOS_B, DevGolpes, resolveAim, shots, Interface, DevInterface, ETAPAS_HUD, Input, LayoutHud, tryCast, Ferrux, CONFIG_FERRUX, Registros, Porta, DevFerrux, colunaEntre, MINA_CRIAS, Teias, Perigos, Carrinho, PASSAGENS, BAU_MINA, TEIAS_MINA, TETO_FRACO, CONFIG_PERIGOS, DevPerigos, GOLPES, collide, Mina, MINA, MP, GALERIAS, TUNEIS, CONFIG_MINA, MINA_BOCA, MINA_FORA, PORTA_ATALHO, NICHO, miX, miZ, DevMina, Veg, DevMapa, DevSaida, KIT_TOBIAS, RODA_DESPEDIDA, FORA_DO_PORTAO, Tools, Tobias, ETAPAS_TOBIAS, CONFIG_TOBIAS, CASA_TOBIAS, HortaTobias, RUMORES, Rumores, DevTobias, IDENTIDADE_ARMAS, Identidade, Portao, DevPortao, Vivencia, CONFIG_PORTAO, CONFIG_XP_VILA, ESSENCIAIS, FABRICOS, XP_MISSOES, FALAS_CAPITULO, FALAS, Planta, Orienta, DICAS_JOGO, CONFIG_ORIENTA, Sugestoes, SUGESTOES, DevOrienta, TRILHA_VILA, TRILHA_JORNADA, Ensaio, STALLS, Craft, Avisos, CONFIG_AVISOS, DevAvisos, AtalhosArma, CONFIG_TOQUE, caminhoLivre, PASSAGEM, DiagCombate, DevEquip, Comparador, VERSAO_ORIGINAL, CONJUNTOS_CRIATURA, EXIGENCIAS, DevDescoberta, abalar, Passivas, CONFIG_PASSIVAS, EFEITOS_PASSIVA, LIMITES_PASSIVAS, GATILHOS, EQUIP_CRIATURAS, EquipCriaturas, DevPassivas, freio, VESTES, SlimeArmor, Disparo, CONFIG_DISPARO, DevDisparo, CORRIDA_MAOS, DevCorrida, CONFIG_SPRINT_KATANA, CONFIG_BRACOS, DevBracos, Folga, CONFIG_FOLGA, LayoutHud, HUD_LIMITES, USOS, CURATIVO, CONFIG_CURA, Consumo, Slots, CONFIG_CONSUMO, CONFIG_SLOTS, GRUPO_ITEM, Estamina, CONFIG_ESTAMINA, CONFIG_ESTAMINA_MONTARIA, ReservaEstamina, POSE_FOLEGO, Icones, PainelIcones, ICONES_ARTE, CONFIG_ICONES, Modificadores, CONSUMIVEIS, EFEITOS, AuditoriaItens, COMIDAS_: COMIDAS, Foice, DevFoice, posarHeroi, reachTo, Katana, DevKatana, AjustesVisuais, Vitrine, Miniaturas, Evolucoes, DevVisual, Telegraph, Energia, Rastros, CONFIG_ENERGIA, IDENTIDADES, CURVA_KATANA, Ascensao, Tiers, TIER_ORIGEM, CONFIG_TIERS, PERFIS_ASCENSAO, MODELOS_ASCENSAO, SUPORTES_3D, oficina, forge, equipModels, Corda, Revanche, Ferreiro, Diagnostico, CONFIG_FERREIRO, RECEITAS_APRIMORO, DevFerreiro, Maestria, addWeaponMasteryXP, CONFIG_MAESTRIA, ATRIBUTOS_MAESTRIA, ESPECIALIDADES, EXTRAS_MAESTRIA, TelaMaestria, DevMaestria, ID_ESQUIVA, canUseSkill, lockText, tryCast, skillId, Porte, AjustesPorte, EditorPorte, Inspecao, Env, Conversa, posarHeroi, CATEGORIAS_ARMA, PONTOS_FIXACAO, PORTE_ARMAS, PORTE_ARMADURAS, SUPORTES_3D, THREE, Bestiario, RELACOES_FUTURAS, DevCriaturas, GRUPOS_BESTIARIO, Obter, Encomendas, ENCOMENDAS, Loja, COMERCIANTES, Relatorio, Respawn, Colmeias, Ecossistema, CONFIG_RESPAWN, PONTOS, ACAO_CRIATURA, Reward, CRIATURAS, Monstro, Monstros, Veneno, CONFIG_VENENO, Charcos, GOLPES, premioDe, NOVAS, hurtDummy, dealDamage, hurtPlayer, DROPS, BUMBLEBEAR_EM, POIS_ENT: Entidades.pois, Bombarus, BombarusRosto, CONFIG_BOMBARUS, BOMBARUS_OSSOS, BOMBARUS_MEL, setBombarusExpression, Vespar, VesparRosto, CONFIG_VESPAR, VESPAR_OSSOS, setVesparExpression, Tune, Ordem, Soldados, CONFIG_SOLDADOS, DevOrdem, playerPet, Posse, Input, FICHA_ESSENCIA, Noite, Pocas, Vagalumes, SOL, WU, sun, hemi, Env, Luzes, Glow, LAMPS, Pacto, Elementalista, CONFIG_ELEMENTALISTA, ZefiroDoMonge, Zefiro3D, DevPacto, Pecas, Balao, Templo, TEMPLO, TP, PACTO_EM, MARCOS_PACTO, ROTEIRO, tpX, tpZ, cenaP, field, FIELD, shots, inside, Predios, inZone, colliders, Comida, Cozinha, COMIDAS, CONFIG_COMIDA, RECEITAS_CULINARIA, Pesca, PescaHud, PescaVisual, PontosPesca, Colecao, PEIXES, VARAS, ISCAS, CONFIG_PESCA, Guia, GuiaVisual, COR_GUIA, Horta, HortaVisual, PLANTACOES, CONFIG_HORTA, ESTADOS_CANTEIRO, RECEITAS_HORTA, Encomendas, ENCOMENDAS, Obter, Recompensas, PREMIOS_AC, Relatorio, SERVICOS_PAGOS, CONFIG_FONTES, Economia, Loja, CONFIG_ECONOMIA, COMERCIANTES, PRECOS, MATERIAL_OBRA, CONFIG_WEAPONS, LOOK, MISSOES_VILA, Missoes, OBRAS, Obras, Jornada, Afinidade, Achados, Indicadores, Quadro, DevJornada, Menu, Mini, Found, Gates, Sky, NPCS, NPCs, Rede, Relogio, Fatos, Conversa, LUGARES, ATIVIDADES, FALAS, ESTADOS_NPC, Habitante, Reward, Palco, PALCOS, Ensaio, Invasao, CONFIG_INVASAO, MAOS, Portal, Sombra, golpeDoGuerreiro, pousar, ETAPAS, CENAS_PROLOGO, getSkill, hurtPlayer, Cine, Dialogo, Entidades, Entidade, CONFIG_NPCS, Narrativa, PASSOS, ROTEIRO, Missao, MISSOES, Historia, Grupo, resetNarrativeState, Treino, Posse, Quintal, Medidor, Ajuste, ARMAS_INICIAIS, RECEITA_ARMA, CONFIG_QUINTAL, POIS_QUINTAL, BLOCKOUT, ARQUETIPOS, FICHAS, MATERIAIS, criarArma, Carga, Corda, arma, essencia, tipoArma, resolveAim, zonesOf, kitSalvo, KIT_INICIAL, WEAPON_ANIMATIONS, SKILL_SLOTS, Cena, CENAS, CENA_OBJ, Luzes, Fogo, Fumaca, Queimados, VU, AMB_PADRAO, ESTADOS_VILA, Amora, AMORA, Planta, PREDIOS, Predios, MODELOS_VILA, Bau, VP, caixaSd, colliders, RECEITAS, Receitas, Craft, Stations, CONFIG_ESTACOES, CURATIVO, CAMP, Veg, ITEMS, CONFIG_FONTES, Nodes, Gather, Bag, Tools, Cracks, World, tryCast, LS, Saves, Tune, Dev, Invoked, CREATURES, BOSSES, OPT_DEFAULT, METER, DevView, QUESTS, DevSel, DEV_TABS, SlimeArmor, CONFIG_SLIME, Gecko3D, GeckoFaceAnimator, GeckoTailEyesAnimator, GECKO_FACE_OFFSET, GECKO_MOUTH_OFFSET, GECKO_TAIL_EYES_OFFSET, CONFIG_GECKO_3D, Mare3D, MareFaceAnimator, MARE_FACE, MARE_FACE_OFFSET, CONFIG_MARE_3D, Basalto3D, BasaltoEyesAnimator, BASALTO_EYES, BASALTO_EYES_OFFSET, CONFIG_BASALTO_3D, Mascot, Zefiro3D, ZefiroEyeAnimator, ZEFIRO_EYE, ZEFIRO_EYE_OFFSET, CONFIG_ZEFIRO_3D, VOLTRIZ_MOUTH_BOX, CONFIG_MOUTH, MOUTH_STATES, Voltrix3D, VoltrizEyesAnimator, voltrizEyesOffset, VOLTRIZ_EYES, CONFIG_VOLTRIX_3D, VOLTRIX_BONES, Stepped, STEPPED_ANIM_FPS, GlbArmor, CONFIG_GLB, Face, FACE_FRAMES, towerfield, skeletons, CONFIG_TOWER, CONFIG_ARMOR, armorDef, hurtPlayer, equipIronArmor, IronKit, IRON_TONES, LOOK, Rigs, Sound, SLASH, TRAIL, BELTS, FOG_GATES, Gates, Quests, STALLS, reachTo, WORLD_STATE, WEATHER, Weather, Env, sun, hemi, ZONES, SPAWN_ZONES, POIS, POOLS, MAP, FIELD, field, walkSd, SLIT, NECK, GATE, SECRET, Veg, Found, Wisps, LAMPS, SEASONS, World, Sky, Mini, WU, Ambient, ARENA, Props, Glow, MOBS, Mugo, mugos, Sap, CONFIG_MUGO, MUGO_RIG_CONFIG, canUseSkill, skillId, baseId, Elem, ElTex, VFX3D, FxMat, FX, slashFx, ringFx, skyBolt, shockwave, burst, Prog, STATS, Menu, SKILLS, getSkill, CONFIG_RUNES, CONFIG_ITEMS, CONFIG_STATS, StormFx, trainers, Fight, Reward, voltriz, pups, clouds, CONFIG_VOLTRIZ, paralyze, StormCloud, Zone, FOREST, fitIn, inside, camPos, voltrix, Roster, CONFIG_VOLTRIX, zap, anim, WEAPON_ANIMATIONS, JOINT_LIMITS, LOOK, Cust, ART, Rigs, rig, HU, buildHero, CONFIG_SOCKETS, Armory, WEAPON_MODELS, Ribbon, equipModels, P, dummies, opt, Input, equip, tryCast, step, Hud, shots, fields, teles, temps, CONFIG_WEAPONS, CONFIG_ELEMENTS, RULES, renderer, scene, camera, colliders };
 </script>
 </body>
 </html>
