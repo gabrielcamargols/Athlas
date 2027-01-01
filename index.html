@@ -760,7 +760,7 @@ body:has(#menu:not([hidden])) #guia,body:has(#bigmap:not([hidden])) #guia,.cena 
 .cmf{padding:8px 10px;border-radius:9px;background:var(--panel2)}.cmf small{display:block;color:var(--dim)}.cmf>b{color:#8df0a0;font-size:16px}.cmf dl{margin:6px 0 0!important}
 .esci{display:grid;gap:5px}.esci small{color:var(--dim)}.esci .rs button{position:relative;padding:0 9px 0 5px;box-shadow:inset 0 -3px 0 var(--r,transparent)}.esci .rs button:first-child{padding:0 11px}.esci .rs button[aria-pressed=true]{background:var(--ink);color:var(--panel)}.esci em{font:800 15px/1 "Alegreya Sans",sans-serif}.esci .tr{opacity:.65}.esci .cad{width:15px;height:15px}.esci .avi{margin:0}
 .cme{color:#8df0a0;white-space:nowrap}
-#boss.ferro b{color:#ffd9b0;text-shadow:0 0 2px #17120e,0 0 4px #17120e,0 1px 6px #17120e}#boss.ferro .bar{box-shadow:0 0 0 2px #7a4426}#boss.ferro .bar i{background:#f0dcc4}#boss.ferro .bar i+i{background:#d0703a}#boss.ferro.rage .bar i+i{background:#e8452e}#boss.pacto b{color:#e3c6ff}#boss.pacto .bar{box-shadow:0 0 0 2px #8440c4}#boss.pacto .bar i{background:#e3c6ff}#boss.pacto .bar i+i{background:#9a55e0}#boss.pacto .bar u{left:40%}#zGo:disabled{opacity:.45}
+#boss.ferro b{color:#ffd9b0;text-shadow:0 0 2px #17120e,0 0 4px #17120e,0 1px 6px #17120e}#boss.ferro .bar{box-shadow:0 0 0 2px #7a4426}#boss.ferro .bar i{background:#f0dcc4}#boss.ferro .bar i+i{background:#d0703a}#boss.ferro.rage .bar i+i{background:#e8452e}#boss.pacto b{color:#e3c6ff}#boss.pacto .bar{box-shadow:0 0 0 2px #8440c4}#boss.pacto .bar i{background:#e3c6ff}#boss.pacto .bar i+i{background:#9a55e0}#boss.pacto .bar u{left:40%}#boss.golem b{color:#ffd978;text-shadow:0 0 3px #17120e,0 0 8px #7b2cbf}#boss.golem .bar{box-shadow:0 0 0 2px #b54cff}#boss.golem .bar i{background:#ffd978}#boss.golem .bar i+i{background:#9b3eff}#boss.golem.rage .bar i+i{background:#e83bff}#zGo:disabled{opacity:.45}
 /* luz: vinheta da noite e relógio */
 #vinheta{position:fixed;inset:0;pointer-events:none;opacity:0;background:radial-gradient(ellipse at 50% 48%,#050a1a00 42%,#050a1a8c 78%,#04081690 88%,#030613e0 118%)}
 #horaB{display:flex;align-items:center;justify-content:center;gap:5px;min-height:34px;padding:2px 7px;border-radius:9px;background:#17120ec9;color:#f6ecd9;white-space:nowrap;--c:#ffd95a}#horaB i{display:contents}#horaB svg{width:20px;height:20px;flex:none;color:var(--c)}#horaB b{font:800 16px/1 "Alegreya Sans",sans-serif;font-variant-numeric:tabular-nums}#horaB span{font:700 13.5px/1 "Alegreya Sans",sans-serif;color:var(--c)}#horaB span::before{content:"· "}
@@ -1746,6 +1746,14 @@ FICHAS.espada_towerfield = { tipo: 'espada', fabricada: true, presente: true,
     descricao: 'A guarda de pedra tem as ameias da torre. A runa dourada voltou a brilhar.' };
 GOLPES_B.espada_towerfield = GOLPES_B.espada_madeira;
 TEXTO_GOLPES.espada_towerfield = TEXTO_GOLPES.espada_madeira;
+FICHAS.manopla_golem = { tipo: 'manopla', fabricada: true, presente: true, passiva: 'cristalizacao',
+  origem: 'Baú selado do Golem de Basalto, na Ravina do Basalto',
+  name: 'Manoplas do Golem de Basalto', short: 'Manoplas Golem', poseName: 'Punhos', moveMul: .88,
+  material: 'basalto', raridade: 'lendario', atributos: { dano: 1.45, postura: 1.55 },
+  estamina: { sprint: -.25, regen: -.12 },
+  descricao: 'Manoplas douradas colossais do Guardião da Ravina. Pesadas e exaustivas, mas de dano brutal; a cada 10 acertos cristalizam o inimigo no lugar.' };
+GOLPES_B.manopla_golem = GOLPES_B.manopla_basalto;
+TEXTO_GOLPES.manopla_golem = TEXTO_GOLPES.manopla_basalto;
 const CONFIG_WEAPONS = Object.fromEntries(Object.entries(FICHAS).map(([id, f]) => [id, criarArma(id, Identidade.ficha(id, f))]));
 /** Mãos vazias: mesma forma de uma arma, sem golpes. P.weapon === null aponta para cá. */
 const SEM_ARMA = { id: 'desarmado', tipo: 'desarmado', name: 'Desarmado', short: 'Desarmado', poseName: 'Mãos livres', som: 'manopla', icone: 'desarmado', maos: 0, moveMul: 1, vazio: true };
@@ -1804,7 +1812,11 @@ const CONFIG_ARMOR = { 1: { name: 'Armadura de Ferro Lisa', def: .4, css: '#c6cd
   6: { name: 'Armadura do Basalsito', def: .45, tier: 3, fabricada: true, passiva: 'carapaca', bonus: { mspd: -.1 }, raridade: 'epico', css: '#b0826a', origem: 'Fabricação, com carapaças do Basalsito', icon: 'M12 3c5 0 7 3 7 8s-3 10-7 10-7-5-7-10 2-8 7-8zM12 6v15M5 11h14M8 4L5 1M16 4l3-3', notas: ['Velocidade de movimento 10% menor'], text: 'Placas de pedra com brasa por dentro. +45% de defesa, a maior de todas, mas você anda mais devagar.' },
   7: { name: 'Armadura da Mata', def: .15, tier: 2, fabricada: true, passiva: 'agilidade_selvagem', raridade: 'raro', css: '#86cf4e', origem: 'Fabricação, com materiais do Primata-Moita', icon: 'M12 3C6 6 4 11 6 19c8 0 12-5 12-13-2-1-4-2-6-3zM6 19L15 8', text: 'Fibra trançada e um manto de folhas. +15% de defesa e fôlego de sobra para correr.' } };
 /** Parte do dano que a armadura tira, sempre abaixo do teto geral. */
-const armorDef = () => min(CONFIG_ARMOR[LOOK.armor]?.def || 0, LIMITES_PASSIVAS.defesa);
+const MascaraGolem = { tem: false, equipada: false, DEF: .15, MINERIO: .5, g: null, chave: '', geo: null,
+  ganhar() { if (!this.tem) { this.tem = true; Bag.mark('mascara_golem'); GolemBasalto.store(); Hud.refresh(); Salvador.pedir('recompensa'); } },
+  alternar() { if (!this.tem) return; this.equipada = !this.equipada; this.chave = ''; GolemBasalto.store(); Hud.refresh(); },
+  bonusMinerio(n) { return this.equipada ? max(n + 1, Math.round(n * (1 + this.MINERIO))) : n; } };
+const armorDef = () => min((CONFIG_ARMOR[LOOK.armor]?.def || 0) + (MascaraGolem.equipada ? MascaraGolem.DEF : 0), LIMITES_PASSIVAS.defesa);
 const elemMul = () => STATS.elem * (P.elixir > 0 ? ELIXIR.mul : 1);
 // cada skill sabe o seu tipo (as) e a sua essência (ess), então funciona em qualquer botão
 // weaponReq / elementReq = o que precisa estar equipado para a skill existir (ver canUseSkill, seção 7)
@@ -1836,7 +1848,7 @@ const Transferencia = { FORMATO: 2, LIMITE: 2e6, ponte: null,
   /** Chaves que só servem à Central: nunca saem no arquivo nem entram por ele. */
   DEV: new Set(['athlas-ajustes', 'athlas-lab-opt', 'athlas-lab-hud', 'athlas-visual', 'athlas-porte', 'brumas-arena']),
   /** O que cada chave conhecida precisa ser por dentro. */
-  TIPOS: { 'brumas-prog': 'objeto', 'brumas-look': 'objeto', 'brumas-kit': 'lista', 'athlas-economia': 'objeto', 'athlas-jornada': 'objeto', 'athlas-treino': 'objeto', 'athlas-maestria': 'objeto', 'athlas-historia': 'objeto', 'athlas-vila': 'objeto', 'athlas-portao': 'objeto', 'athlas-pacto': 'objeto', 'athlas-ordem': 'objeto', 'athlas-receitas': 'objeto', 'athlas-itens': 'objeto', 'athlas-slots': 'objeto', 'athlas-found': 'lista', 'athlas-nevoas': 'lista', 'athlas-missoes': 'objeto', 'athlas-npcs': 'objeto', 'athlas-horta': 'objeto', 'athlas-pesca': 'objeto', 'athlas-mina': 'objeto', 'athlas-bestiario': 'objeto', 'athlas-heroi': 'objeto', 'athlas-lugar': 'objeto', 'athlas-golpes': 'objeto', 'athlas-recursos': 'objeto', 'athlas-respawn': 'objeto', 'athlas-encomendas': 'objeto', 'athlas-montarias': 'objeto', 'athlas-ovos': 'objeto', 'athlas-estabulo': 'objeto', 'athlas-raras': 'objeto', 'athlas-potro': 'objeto', 'athlas-visual': 'objeto' },
+  TIPOS: { 'brumas-prog': 'objeto', 'brumas-look': 'objeto', 'brumas-kit': 'lista', 'athlas-economia': 'objeto', 'athlas-jornada': 'objeto', 'athlas-treino': 'objeto', 'athlas-maestria': 'objeto', 'athlas-historia': 'objeto', 'athlas-vila': 'objeto', 'athlas-portao': 'objeto', 'athlas-pacto': 'objeto', 'athlas-ordem': 'objeto', 'athlas-receitas': 'objeto', 'athlas-itens': 'objeto', 'athlas-slots': 'objeto', 'athlas-found': 'lista', 'athlas-nevoas': 'lista', 'athlas-missoes': 'objeto', 'athlas-npcs': 'objeto', 'athlas-horta': 'objeto', 'athlas-pesca': 'objeto', 'athlas-mina': 'objeto', 'athlas-bestiario': 'objeto', 'athlas-heroi': 'objeto', 'athlas-lugar': 'objeto', 'athlas-golpes': 'objeto', 'athlas-recursos': 'objeto', 'athlas-respawn': 'objeto', 'athlas-encomendas': 'objeto', 'athlas-montarias': 'objeto', 'athlas-ovos': 'objeto', 'athlas-estabulo': 'objeto', 'athlas-raras': 'objeto', 'athlas-potro': 'objeto', 'athlas-visual': 'objeto', 'athlas-golem': 'objeto' },
   limpa(d) { const o = {}; for (const k in d) if (!DEVICE_KEYS.has(k) && !this.DEV.has(k)) o[k] = d[k]; return o; },
   corpo: q => JSON.stringify([q.id, q.exportado, q.dadosV, q.personagem, q.dados]),
   /* ---- sair ---- */
@@ -2539,7 +2551,7 @@ const glade = (x, z, c) => { const dx = x - c.x, dz = z - c.z, d = hypot(dx, dz)
 /** Fenda da Guilda: entra pelo oeste, no meio do espinheiro, e faz uma curva antes da paliçada. */
 const SLIT = (() => { const g = MAP.guilda, p = (a, r) => [g.x + cos(a) * r, g.z + sin(a) * r]; return [p(2.62, 13), p(2.62, 18.5), p(2.95, 23), p(2.8, 31)]; })(), slitSd = pathSd(SLIT, 1.45), slitCore = pathSd(SLIT, 0);
 /** Cânion da Ravina: garganta sinuosa vinda do sul, arena do Golem e câmara dos baús. */
-const NECK = [[MAP.ravina.x - 2, MAP.ravina.z + 12], [MAP.ravina.x - 12, MAP.ravina.z + 25], [MAP.ravina.x - 25, MAP.ravina.z + 43]], neckSd = pathSd(NECK, 3.6), CAVE = [MAP.ravina.x + 8, MAP.ravina.z - 26], CHESTS = [[CAVE[0] - 3.4, CAVE[1] - 4.6], [CAVE[0] + 3.4, CAVE[1] - 4.2]], hallSd = pathSd([[MAP.ravina.x, MAP.ravina.z], CAVE], 6);
+const NECK = [[MAP.ravina.x - 2, MAP.ravina.z + 12], [MAP.ravina.x - 12, MAP.ravina.z + 25], [MAP.ravina.x - 25, MAP.ravina.z + 43]], neckSd = pathSd(NECK, 3.6), CAVE = [MAP.ravina.x + 8, MAP.ravina.z - 26], CHESTS = [[CAVE[0] - 3.6, CAVE[1] - 4.4], [CAVE[0], CAVE[1] - 5.2], [CAVE[0] + 3.6, CAVE[1] - 4.2]], hallSd = pathSd([[MAP.ravina.x, MAP.ravina.z], CAVE], 6);
 const canyonSd = (x, z) => max(15 - hypot(x - MAP.ravina.x, z - MAP.ravina.z), 9.5 - hypot(x - CAVE[0], z - CAVE[1]), hallSd(x, z), neckSd(x, z)) + (vnoise(x * .3, z * .3) - .5) * 1.6;
 const massSd = (x, z) => boxSd(x, z, MAP.ravina.x + 2, MAP.ravina.z - 13, 46, 47, 38) + (vnoise(x * .06, z * .06) - .5) * 12;
 const passSd = pathSd([[214, SECRET.z - 3], [225, SECRET.z + 1.5], [SECRET.x - 2, SECRET.z]], 1.5), secretSd = (x, z) => max(passSd(x, z), SECRET.r - hypot(x - SECRET.x, z - SECRET.z));
@@ -4197,7 +4209,27 @@ Object.assign(WEAPON_MODELS, {
     for (const m of [1, -1]) { for (let i = 1; i < P.length; i++) b.put(rodTo([P[i - 1][0] * m, P[i - 1][1], 0], [P[i][0] * m, P[i][1], 0], (P[i - 1][2] + P[i][2]) / 2, 6), i % 2 ? GALHO : CASCA, { flat: 1 }); let q = [.1 * m, .035, .03]; for (const [x, y, w] of [[.24, -.045, .036], [.36, -.005, -.036], [.5, .055, .032], [.62, .115, -.024]]) { const n = [x * m, y - .008, w]; b.put(rodTo(q, n, .0125, 5), VIVO, { flat: 1, ink: false }); q = n; }
       for (const [x, y, a, l, c, w] of [[.23, -.05, 2.7, .12, FOLHA, .02], [.29, -.055, 3.5, .1, VIVO, -.02], [.5, .0, 2.5, .13, FOLHA, 0], [.56, .02, 3.3, .1, FUNDO, .02], [.72, .21, -.9, .12, VIVO, 0], [.7, .22, .1, .1, FOLHA, .015]]) folha(x * m, y, a * m, l, c, w); b.put(new THREE.ConeGeometry(.013, .06, 5).rotateZ(PI - .5 * m).translate(.41 * m, -.045, 0), 0xf4ead0, { flat: 1 }); }
     b.put(new THREE.CylinderGeometry(.05, .05, .2, 8).rotateZ(PI / 2), FUNDO, { flat: 1 }); for (let i = 0; i < 5; i++) b.put(new THREE.TorusGeometry(.051, .011, 5, 10).rotateY(PI / 2).rotateZ(.35).translate(-.08 + i * .04, 0, 0), i % 2 ? VIVO : FOLHA, { ink: false });
-    b.tip = [[-.45, .02], [.45, .02]]; return b; } });
+    b.tip = [[-.45, .02], [.45, .02]]; return b; },
+  /** Manoplas douradas gigantes do Golem de Basalto: punho de basalto escuro, braçadeira rúnica dourada pesada e cristais roxos acesos. */
+  manopla_golem(s) { const b = bench(0, 0, 1), z = v => v * s, K = 1.48, PEDRA = 0x353140, PEDRA2 = 0x4b4658, OURO = 0xe2b144, OURO_CL = 0xffdc78, OURO_ES = 0x9e711d, CRIS = 0x9e42ff, CRIS_CL = 0xd699ff;
+    const rocha = (x, y, w, a, h, c, cor, g = 0, o) => b.put(new THREE.DodecahedronGeometry(1, 0).rotateY(g).scale(a * K, h * K, c * K).translate(x * K, y * K, z(w * K)), cor, { flat: 1, ...o });
+    const caixa = (x, y, w, a, h, c, cor, o) => b.put(new THREE.BoxGeometry(a * K, h * K, c * K).translate(x * K, y * K, z(w * K)), cor, { flat: 1, ...o });
+    const gema = (x, y, w, a, h, c, cor = CRIS) => b.put(new THREE.OctahedronGeometry(1, 0).scale(a * K, h * K, c * K).translate(x * K, y * K, z(w * K)), cor, { flat: 1, glow: 1.25 });
+    rocha(0, -.085, 0, .148, .142, .128, PEDRA, .25); rocha(0, -.06, .04, .12, .105, .09, PEDRA2, .6);
+    for (const [x, y] of [[-.095, -.19], [-.032, -.208], [.032, -.208], [.095, -.19]]) {
+      rocha(x, y, .01, .046, .054, .064, PEDRA, x * 8);
+      caixa(x, y + .018, .058, .058, .054, .036, OURO);
+      gema(x, y + .018, .082, .017, .026, .014, CRIS);
+    }
+    rocha(.135, -.075, -.025, .048, .068, .052, PEDRA, .4); caixa(.145, -.07, .025, .046, .055, .038, OURO); gema(.155, -.07, .05, .014, .022, .012, CRIS);
+    caixa(0, -.065, .095, .23, .165, .058, OURO); caixa(0, -.065, .122, .17, .12, .026, OURO_CL);
+    gema(0, -.065, .146, .052, .082, .032, CRIS); gema(0, -.055, .162, .026, .044, .018, CRIS_CL);
+    b.put(new THREE.CylinderGeometry(.152 * K, .122 * K, .24 * K, 8).translate(0, .14 * K, 0), OURO, { flat: 1 });
+    b.put(new THREE.CylinderGeometry(.138 * K, .112 * K, .14 * K, 8).translate(0, .14 * K, 0), OURO_ES, { flat: 1, ink: false });
+    b.put(new THREE.TorusGeometry(.125 * K, .024 * K, 5, 8).rotateX(PI / 2).translate(0, .035 * K, 0), OURO_CL, { flat: 1 });
+    b.put(new THREE.TorusGeometry(.152 * K, .024 * K, 5, 8).rotateX(PI / 2).translate(0, .25 * K, 0), OURO_CL, { flat: 1 });
+    caixa(0, .14, .125, .16, .12, .042, OURO); caixa(-.045, .14, .148, .04, .085, .016, OURO_ES, { ink: false }); caixa(.045, .14, .148, .04, .085, .016, OURO_ES, { ink: false });
+    b.tip = [[0, .04], [0, -.36]]; return b; } });
 /* ---- Adagas do Velho Caçador → src/models/velhoCacador.js ----
    Base provisória na medida das outras adagas: lâmina com dentes no fio, pontos de ferrugem, guarda torta, couro remendado com corda e pomo de osso. */
 Object.assign(WEAPON_MODELS, {
@@ -4269,7 +4301,7 @@ const CONFIG_TIERS = { nomes: ['', 'Inicial', 'Reforçada', 'Superior', 'Elite',
   /** Metas experimentais entre tiers: [tier, nível, relação, tier, nível]. '≈' aceita a folga abaixo, em %. */
   metas: [[1, 30, '>', 2, 1], [1, 30, '≈', 2, 5], [2, 10, '>', 1, 30], [3, 1, '>', 1, 30]], folga: 8 };
 /** id da arma → tier. Arma sem linha aqui é T1. */
-const TIER_ORIGEM = Object.freeze({ espada_towerfield: 2, espada_madeira: 1, adagas_madeira: 1, arco_madeira: 1, manopla_madeira: 1, lanca: 1, besta: 1, pistola: 1, katana: 1, foice_combate: 1, espada: 2, adagas: 2, manopla: 2, manopla_slime: 2, adagas_lupinas: 2, arco_silvestre: 2, adagas_velho_cacador: 1, presas: 3, manopla_basalto: 3 });
+const TIER_ORIGEM = Object.freeze({ espada_towerfield: 2, manopla_golem: 3, espada_madeira: 1, adagas_madeira: 1, arco_madeira: 1, manopla_madeira: 1, lanca: 1, besta: 1, pistola: 1, katana: 1, foice_combate: 1, espada: 2, adagas: 2, manopla: 2, manopla_slime: 2, adagas_lupinas: 2, arco_silvestre: 2, adagas_velho_cacador: 1, presas: 3, manopla_basalto: 3 });
 
 /* ---- materiais do desenho → src/weapons/ascensao/pecas.js ---- */
 /** b = base, l = luz, d = sombra. São cores de vértice: a luz em degraus e o contorno vêm do mesmo material toon das outras armas. */
@@ -5524,7 +5556,7 @@ const mixPose = (a, b, t) => { const o = {}; for (const k in POSE_ZERO) o[k] = m
   A.espada_madeira = novo(E, { basic: [...E.attacks.basic, reto], mobility: [{ strikeTime: .07, recovery: .3, windup: { torso: -.1, twist: -.6, armR: 1.5, forearmR: 1.3, weaponSocket: .8 }, strike: { torso: -.6, head: .42, twist: .7, armR: .8, forearmR: .06, weaponSocket: .5, thighL: 1.05, shinL: -.95, thighR: -.66, shinR: -.25 } }] });
   // adagas: direita, esquerda, direita, esquerda e as duas juntas
   A.adagas_madeira = novo(G, { basic: [...G.attacks.basic, ...G.attacks.basic, { ...G.attacks.secondary[0], recovery: .26 }], mobility: [{ strikeTime: .04, recovery: .2, windup: { torso: -.6, head: .45 }, strike: { torso: -1, head: .7, armR: -.7, forearmR: .12, weaponSocket: -.5, armL: -.5, forearmL: .12, weaponSocketL: -.5, thighL: 1.5, shinL: -1.8, thighR: -.7, shinR: -.5 } }] });
-  A.manopla_madeira = A.manopla_slime = A.manopla_basalto = A.manopla; A.adagas_lupinas = A.adagas;
+  A.manopla_madeira = A.manopla_slime = A.manopla_basalto = A.manopla_golem = A.manopla; A.adagas_lupinas = A.adagas;
   // armas com identidade própria: as poses da base e só o que muda por cima
   for (const [id, I] of Object.entries(IDENTIDADE_ARMAS)) if (I.animacoes) A[id] = novo(A[I.animacoes.base], I.animacoes.golpes(G, A));
   // arco na mão esquerda, corda na direita. mira = [corda no começo, corda no máximo]
@@ -5543,7 +5575,7 @@ const GESTOS_B = {}; { const A = WEAPON_ANIMATIONS, B = A.manopla.attacks.basic,
   GESTOS_B.espada_towerfield = GESTOS_B.espada_madeira = [{ strikeTime: .09, recovery: .5, hold: .08, ease: 'out', windup: { torso: .34, head: -.2, twist: -.35, armR: 2.6, forearmR: 1.45, weaponSocket: .95, hold: 1, grip: -.14, thighL: .95, shinL: -1.3, thighR: .1, shinR: -.95, footR: -.4 }, strike: { torso: -.8, head: .54, twist: .2, armR: 1.22, forearmR: .04, weaponSocket: .62, hold: 1, grip: -.14, thighL: 1.38, shinL: -1.5, thighR: -.7, shinR: -.5, footR: -.7 } }];
   const soco = (de, para, r = .2) => ({ strikeTime: .05, recovery: r, ease: 'out', windup: { ...de, ...pe, torso: -.34 }, strike: { ...para, ...pe, torso: -.46, head: .34 } });
   GESTOS_B.manopla_madeira = GESTOS_B.manopla_slime = [soco(E, D), soco(D, E)];
-  GESTOS_B.manopla_basalto = [{ strikeTime: .08, recovery: .52, hold: .1, ease: 'out', windup: { torso: .28, head: -.16, armR: 2.5, forearmR: 1.2, yawR: .3, armL: 2.5, forearmL: 1.2, yawL: .3, thighL: .6, shinL: -.9, thighR: .1, shinR: -.8 }, strike: { torso: -1.12, head: .74, armR: 1.1, forearmR: .06, yawR: .26, armL: 1.1, forearmL: .06, yawL: .26, thighL: 1.45, shinL: -1.7, thighR: -.62, shinR: -.9, footR: -.6 } }];
+  GESTOS_B.manopla_golem = GESTOS_B.manopla_basalto = [{ strikeTime: .08, recovery: .52, hold: .1, ease: 'out', windup: { torso: .28, head: -.16, armR: 2.5, forearmR: 1.2, yawR: .3, armL: 2.5, forearmL: 1.2, yawL: .3, thighL: .6, shinL: -.9, thighR: .1, shinR: -.8 }, strike: { torso: -1.12, head: .74, armR: 1.1, forearmR: .06, yawR: .26, armL: 1.1, forearmL: .06, yawL: .26, thighL: 1.45, shinL: -1.7, thighR: -.62, shinR: -.9, footR: -.6 } }];
   const P0 = { thighL: 1.45, shinL: -1.5, thighR: -.7, shinR: -.42 }, DIR = { torso: -.62, head: .5, twist: 1.1, hip: .3, armR: 1.78, forearmR: .06, weaponSocket: -.02, armL: -.55, forearmL: 1.7, weaponSocketL: -1.1, ...P0 }, ESQ = { torso: -.58, head: .46, twist: -1.1, hip: -.3, armL: 2.38, forearmL: .06, weaponSocketL: -.02, armR: -.55, forearmR: 1.7, weaponSocket: -1.1, ...P0 }, fura = (a, b) => ({ strikeTime: .045, recovery: .2, ease: 'out', windup: a, strike: b });
   GESTOS_B.adagas_madeira = [fura(ESQ, DIR), fura(DIR, ESQ)];
   const G = A.adagas.attacks.basic; GESTOS_B.adagas_lupinas = [{ ...G[0], windup: G[1].strike, recovery: .2 }, { ...G[1], windup: G[0].strike, recovery: .2 }];
@@ -5798,7 +5830,7 @@ const CONFIG_SOCKETS = {
   adagas_madeira: { x: 0, y: 0, scale: 1, rot: 0 },
   arco_madeira: { x: 0, y: 0, scale: 1, rot: 0 },
   manopla_madeira: { x: 0, y: 0, scale: 1, rot: 0 },
-  manopla_slime: { x: 0, y: 0, scale: 1, rot: 0 }, adagas_lupinas: { x: 0, y: 0, scale: 1, rot: 0 }, adagas_velho_cacador: { x: 0, y: 0, scale: 1, rot: 0 }, manopla_basalto: { x: 0, y: 0, scale: 1, rot: 0 }, arco_silvestre: { x: 0, y: 0, scale: 1, rot: 0 },
+  manopla_slime: { x: 0, y: 0, scale: 1, rot: 0 }, adagas_lupinas: { x: 0, y: 0, scale: 1, rot: 0 }, adagas_velho_cacador: { x: 0, y: 0, scale: 1, rot: 0 }, manopla_basalto: { x: 0, y: 0, scale: 1, rot: 0 }, manopla_golem: { x: 0, y: 0, scale: 1.18, rot: 0 }, arco_silvestre: { x: 0, y: 0, scale: 1, rot: 0 },
 };
 const SOCKET_DEFAULTS = JSON.parse(JSON.stringify(CONFIG_SOCKETS)), TUNE = { x: [-.4, .4, .01], y: [-.4, .4, .01], scale: [.5, 1.8, .02], rot: [-180, 180, 2] };
 try { const t = JSON.parse(LS.getItem('athlas-encaixe3d')) || {}; for (const w in t) if (CONFIG_SOCKETS[w]) for (const k in TUNE) if (isFinite(t[w][k])) CONFIG_SOCKETS[w][k] = +t[w][k]; } catch {}
@@ -7763,6 +7795,7 @@ function dealDamage(e, src, from, ctx, dona = ctx ? ctx.arma : P.weapon) {   // 
   const pv = e.broken <= 0 ? po : 0; if (pv) abalar(e, po);
   { const el = mt ? '' : ctx?.def?.ess || (arma().efeito === 'raio' && ctx ? '' : P.essence || 'neutro'); if (el) Elem.hit(el, at.x, (e.y || 0) + (e.boss ? 1.8 : 1.2), at.z, d > 60 || e.boss, e.r); else if (P.essence === 'pira' && !mt) Elem.hit('pira', at.x, (e.y || 0) + (e.boss ? 1.8 : 1.2), at.z, d > 60 || e.boss, e.r); if (!el) VFX3D.impact(at.x, (e.y || 0) + (e.boss ? 1.8 : 1.2), at.z, ctx?.color || 0xffe9b0, (e.boss ? 1.4 : 1) * (d > 60 ? 1.35 : 1)); } Energia.impacto(at.x, (e.y || 0) + (e.boss ? 1.8 : 1.2), at.z, ctx, d > 60); if (DiagCombate.on) { const mul = q => Maestria.danoMul(ctx.def, ctx.forca, ctx.golpe > 0, e.hp / (e.maxHp || RULES.dummyHp) < CONFIG_MAESTRIA.execucao, M, q); DiagCombate.deu(d, px ? 1 - mul(0) / mul(px) : 0, elem || mt ? 0 : Passivas.fixo('atk') / STATS.atk); } hurtDummy(e, d, dona); Medidor.acerto(e, pv); if (e.vila && ctx?.slot === 'basic') Mestres.acerto(e,ctx);
   if (ctx && ctx.def?.kind !== 'projectile' && ctx.slot !== 'elemental' && ctx.slot !== 'ultimate') { const h = ctx.def.hitstop ?? WEAPON_ANIMATIONS[arma().id].hitstop; P.hitstop = h; e.freeze = h; }
+  if (dona === 'manopla_golem' && !mt && !elem && !Passivas.desligada) Cristalizacao.hit(e);
   if (ctx && !ctx.counted) { ctx.counted = true; onPlayerHit(e, ctx.slot); }
 }
 /** Gatilhos de passiva por acerto. */
@@ -8640,7 +8673,7 @@ class Towerfield {
 }
 const WHITE1 = new THREE.Color(1, 1, 1), RED1 = new THREE.Color(0xff2a3a), towerfield = new Towerfield();
 /** A barra grande do topo serve aos dois chefes; quem estiver lutando aparece nela. */
-function bossHud() { const T = towerfield.on, L = Pacto.luta, X = Ferrux.luta, b = $('boss'); b.classList.toggle('pacto', L); $('zGo').disabled = L; document.body.classList.toggle('boss', T || L || X || (Fight.state === 'fight' && Fight.aggro)); b.classList.toggle('torre', T); b.classList.toggle('ferro', X); b.setAttribute('aria-label', T ? 'Vida de Sir Towerfield' : L ? 'Vida do Elementalista Embriagado' : X ? 'Vida de Ferrúx' : 'Vida da Voltriz'); }
+function bossHud() { const T = towerfield.on, L = Pacto.luta, X = Ferrux.luta, G = GolemBasalto.luta, b = $('boss'); b.classList.toggle('pacto', L); $('zGo').disabled = L; document.body.classList.toggle('boss', T || L || X || G || (Fight.state === 'fight' && Fight.aggro)); b.classList.toggle('torre', T); b.classList.toggle('ferro', X); b.classList.toggle('golem', G); b.setAttribute('aria-label', T ? 'Vida de Sir Towerfield' : L ? 'Vida do Elementalista Embriagado' : X ? 'Vida de Ferrúx' : G ? 'Vida do Golem de Basalto' : 'Vida da Voltriz'); }
 
 /* ═════════════════════════ 7D. PRESAS DA TEMPESTADE: VFX ══════════════
    → src/fx/StormFangs.js. Só visual. Usa o VFX3D; os arcos das lâminas são recalculados a partir dos sockets a cada quadro. */
@@ -8770,6 +8803,8 @@ const ICONS_ITEM = {
   armadura_4: '#8a5531 M14 12h20l7 10-4 2v13l-13 8-13-8V24l-4-2z|=#d9b67c M21 22l6 5M27 22l-6 5M21 30l6 5M27 30l-6 5|#7d8496 M5 14L9 5l6 4 9-3 9 3 6-4 4 9-5 9-6-4-4 6-4-5-4 5-4-6-6 4z|-#b9c0d0 M12 12l6-2 6 2 6-2 6 2-5 4-3-2-4 5-4-5-3 2z',
   armadura_5: '#54308f M2 8l12 5 6-4h8l6 4 12-5-3 12 2 9-9-2v11l-12 7-12-7V27l-9 2 2-9z|#6a3fb0 M14 14l6-3h8l6 3v10l-10 5-10-5z|-#a377ea M16 16l5-3v11l-5-3zM15 30l4 2v4l-4-2zM29 32l4-2v4l-4 2z|#ffe23a M24 13l5 8-5 9-5-9z|-#fff7b8 M24 17l2 4-2 5z',
   arma_manopla_basalto: '#6d5648 M9 24l5-11 10-3 10 3 5 10-2 11-8 5H19l-8-5z|#43352f M15 39h18v7H15z|-#947867 M14 15l8-3 2 8-9 4z|=#f08a34 M16 28l5-4 5 3 5-5|#d8cbb6 M12 14L9 2l9 9zM30 11l9-9-3 13z',
+  arma_manopla_golem: '#353140 M7 22l4-11 13-4 13 4 4 11-3 12-7 5H17l-7-5z|#e2b144 M11 33h26v12H11zM9 21h30v12H9z|-#ffdc78 M13 24h22v4H13zM14 36h20v4H14z|#a342ff M24 13l6 9-6 9-6-9z|-#e0a8ff M24 16l3 6-3 5-3-5z|#a342ff M11 14h4v5h-4zM33 14h4v5h-4z',
+  mascara_golem: '#e2b144 M13 15l4-5h14l4 5 2 13-6 11H17l-6-11z|#ffdc78 M4 9l4 9 7 2-3-7zM44 9l-4 9-7 2 3-7z|-#9e711d M17 27h14v4H17z|#1a1220 M14 19l8 3-2 4-7-2zM34 19l-8 3 2 4 7-2z|#b54cff M16 20l5 2-1 2-4-1zM32 20l-5 2 1 2 4-1z|=#2a1e30 M18 33l3-2h6l3 2',
   arma_arco_silvestre: '#8a5a34 M9 4c20 0 34 14 34 34l-5 2C36 23 25 12 8 10z|=#f6ecd9 M9 7l31 32|#4c9a3c M22 9c2-6 7-7 11-6-1 5-5 8-11 6zM38 24c6-1 8 3 8 8-5 0-8-3-8-8z|-#86cf4e M12 5c4 0 8 1 11 3l-2 3c-4-2-8-3-12-3z|#2f6b2c M27 15l6 6-4 4-6-6z',
   armadura_6: '#6d5648 M12 5l7 4h10l7-4 9 8-4 11-3 1v13l-14 8-14-8V25l-3-1L3 13z|-#947867 M15 13l8 2v26l-8-5zM25 15l8-2v23l-8 5z|=#1d1624 M24 12v32M14 27h20|=#f08a34 M17 19l3 4-2 4M31 19l-3 4 2 4|#d8cbb6 M8 9L5 1l8 6zM40 9l3-8-8 6z',
   armadura_7: '#a7a052 M13 12h22l8 9-4 3v14l-15 8-15-8V24l-4-3z|=#7d7a38 M12 28c8 3 16 3 24 0M12 34c8 3 16 3 24 0|#4c9a3c M4 16c1-7 7-11 13-9-1 7-6 11-13 9zM44 16c-1-7-7-11-13-9 1 7 6 11 13 9zM16 14c1-6 4-9 8-10 4 1 7 4 8 10-5 3-11 3-16 0z|-#86cf4e M20 12c1-3 2-5 4-6 2 1 3 3 4 6-3 1-5 1-8 0z|#f5a6c8 M11 9a3 3 0 1 0 .01 0z',
@@ -8873,13 +8908,15 @@ const EQUIP_MONTARIA = [
   ['mt_caneleiras_couro', 'Caneleiras de Couro', 'Caneleiras de Couro', 'membros', 'Faixas de couro para mato fechado.', 'comum', [32, 96], '#b07a45', { couro: 3, corda: 2 }, 'bancada', { mais: { defesa: 3 } }],
   ['mt_caneleiras_ferro', 'Caneleiras de Ferro', 'Caneleiras de Ferro', 'membros', 'Canos de ferro articulados.', 'incomum', [130, 390], '#9aa3b5', { lingote_ferro: 4, couro: 2 }, 'bigorna', { mais: { defesa: 8 }, bonus: { aceleracao: -.05 } }, 2],
   ['mt_coleira_guizos', 'Coleira de Guizos', 'Coleiras de Guizos', 'acessorio', 'O tilintar constante dá ritmo ao passo.', 'incomum', [55, 165], '#ffcf3a', { couro: 1, lingote_ferro: 1, corda: 1 }, 'bancada', { bonus: { estamina: .12 } }],
-  ['mt_alforjes', 'Alforjes de Couro', 'Pares de Alforjes', 'alforjes', 'Duas bolsas fundas, uma de cada lado.', 'incomum', [75, 225], '#a8643a', { couro: 4, tecido: 3, corda: 3 }, 'bancada', { esp: { espacos: 4 } }] ];
+  ['mt_alforjes', 'Alforjes de Couro', 'Pares de Alforjes', 'alforjes', 'Duas bolsas fundas, uma de cada lado.', 'incomum', [75, 225], '#a8643a', { couro: 4, tecido: 3, corda: 3 }, 'bancada', { esp: { espacos: 4 } }],
+  ['mt_golem_basalto', 'Armadura do Guardião de Basalto', 'Armaduras do Guardião de Basalto', 'corpo', 'Placas de basalto escuro, frisos dourados e cristais roxos. Proteção lendária forjada para a montaria.', 'epico', [550, 1650], '#4a4258', {}, 'bigorna', { mais: { defesa: 28 }, bonus: { vida: .15, aceleracao: -.05 } }] ];
 Object.assign(ICONS_ITEM, (() => { const sela = (c, d, x = '') => `=#6b4028 M14 34v8M34 34v8|${d} M4 15c10 9 30 9 40 0 0 14-4 20-13 21H17C8 35 4 28 4 15z|-${c} M9 21c9 6 21 6 30 0-2 4-5 6-9 7H18c-4-1-7-3-9-7z|${c} M19 7h10v10H19z|-#fff0c8 M21 9h6v3h-6z${x}`, placa = (c, l, x = '') => `${c} M6 10c12 5 24 5 36 0l-3 27c-9 6-21 6-30 0z|-${l} M10 15c5 2 9 2 12 2l-1 21c-4 0-7-1-9-3z${x}`, testa = (c, l) => `${c} M12 5h24l4 13-9 25H17L8 18z|-${l} M16 9h7v29h-3L12 18z|=#2b2134 M14 22h6M28 22h6`, cano = (c, l) => `${c} M6 6h15v34H9z|${c} M27 6h15l-3 34H27z|-${l} M10 10h4v26h-2zM31 10h4v26h-3z|=#2b2134 M8 17h13M9 28h12M27 17h14M27 28h13`; return {
   sela: sela('#c8703a', '#8a4524'), sela_viagem: sela('#5b8fc9', '#8a4524', '|#f6ead4 M7 31h9v6H7zM32 31h9v6h-9z'), sela_combate: sela('#8f94a2', '#5d3b26', '|-#cfd6e4 M6 18h4v7H6zM38 18h4v7h-4z'), sela_carga: sela('#a9793f', '#6b4028', '|#d9a45a M3 25h11v12H3zM34 25h11v12H34z'), sela_corrida: sela('#d8504a', '#7a2a26', '|-#ffd98a M12 28h24v2H12z'),
-  mt_couro_leve: placa('#b07a45', '#d09a62'), mt_couro_reforcado: placa('#7d4a2a', '#a0653c', '|-#ffcf3a M13 19h3v3h-3zM32 19h3v3h-3zM14 31h3v3h-3zM31 31h3v3h-3z'), mt_ferro: placa('#8b94a8', '#cfd6e4', '|=#4a4f5c M8 22h32M9 31h30'), mt_testeira_couro: testa('#b07a45', '#d09a62'), mt_testeira_ferro: testa('#8b94a8', '#cfd6e4'), mt_caneleiras_couro: cano('#b07a45', '#d09a62'), mt_caneleiras_ferro: cano('#8b94a8', '#cfd6e4'),
+  mt_couro_leve: placa('#b07a45', '#d09a62'), mt_couro_reforcado: placa('#7d4a2a', '#a0653c', '|-#ffcf3a M13 19h3v3h-3zM32 19h3v3h-3zM14 31h3v3h-3zM31 31h3v3h-3z'), mt_ferro: placa('#8b94a8', '#cfd6e4', '|=#4a4f5c M8 22h32M9 31h30'), mt_golem_basalto: placa('#3a3548', '#e2b144', '|=#ffdc78 M9 20h30M11 32h26|#a342ff M24 13l5 9-5 9-5-9z'), mt_testeira_couro: testa('#b07a45', '#d09a62'), mt_testeira_ferro: testa('#8b94a8', '#cfd6e4'), mt_caneleiras_couro: cano('#b07a45', '#d09a62'), mt_caneleiras_ferro: cano('#8b94a8', '#cfd6e4'),
   mt_coleira_guizos: '=#8a4524 M8 8c0 32 32 32 32 0|#ffcf3a M12 23a6 6 0 1 0 .01 0z|#ffcf3a M24 29a7 7 0 1 0 .01 0z|#ffcf3a M36 23a6 6 0 1 0 .01 0z|-#8a5a10 M22 37h4v2h-4z', mt_alforjes: '=#6b4028 M12 12c0-8 24-8 24 0|#a8643a M3 13h18v26c0 3-2 4-4 4H7c-2 0-4-1-4-4z|#a8643a M27 13h18v26c0 3-2 4-4 4H31c-2 0-4-1-4-4z|-#c98652 M3 13h18v9H3zM27 13h18v9H27z|-#ffcf3a M10 20h4v6h-4zM34 20h4v6h-4z' }; })());
 for (const [id, nome, plural, slot, descricao, raridade, , cor, , est] of EQUIP_MONTARIA) addItem(id, { nome, plural, descricao, categoria: 'equip_montaria', raridade, maxStack: 5, valorComercial: 1, origem: id === 'sela' ? 'Passagem Secreta, Bancada de Trabalho ou à venda com Marta' : est === 'bigorna' ? 'Bigorna' : 'Bancada de Trabalho', utilizacoes: ['Equipar em uma montaria'], visual: { cor }, propriedades: { equipMontaria: slot } });
 
+addItem('mascara_golem', { nome: 'Máscara do Golem de Basalto', plural: 'Máscaras do Golem de Basalto', descricao: 'Máscara dourada com chifres do Guardião da Ravina. Concede +15% de armadura e aumenta em +50% (mín. +1 extra) os minérios obtidos ao minerar.', categoria: 'armaduras', raridade: 'lendario', maxStack: 1, unico: true, valorComercial: 0, origem: 'Baú selado do Golem de Basalto, na Ravina do Basalto', utilizacoes: ['Equipar no rosto: +15% de armadura e +50% de minérios na mineração'], propriedades: { mascara: 'golem', def: .15, minerio: .5 } });
 addItem('kit_montaria', { nome: 'Kit de Primeiros Socorros', plural: 'Kits de Primeiros Socorros', descricao: 'Para montarias. Levanta a que está ferida e recupera uma parte da vida.', categoria: 'consumiveis', raridade: 'incomum', valorComercial: 26, origem: 'Bancada de Trabalho', utilizacoes: ['Socorrer uma montaria'], visual: { cor: '#b5673a' }, propriedades: { montaria: true, usar: () => SaudeMontaria.kit(), bloqueio: () => SaudeMontaria.kitNao() } });
 addItem('ovo_aranha_pedra', { nome: 'Ovo de Aranha de Pedra', plural: 'Ovos de Aranha de Pedra', descricao: 'Rocha escura enrolada em teia de cristal. Bate por dentro, devagar. Choca em 5 dias, só no escuro de uma caverna.', categoria: 'consumiveis', raridade: 'epico', valorComercial: 40, origem: 'Aranha de Pedra, na Câmara Profunda da mina', utilizacoes: ['Chocar dentro de uma caverna'], visual: { cor: '#a24bff' }, propriedades: { montaria: true, rotulo: 'Colocar', usar: () => OvoAranha.por(), bloqueio: () => OvoAranha.nao() } });
 for (const [id, f] of [['kit_montaria', () => `Para montarias. Levanta a que está ferida e recupera ${Math.round(CONFIG_SAUDE_MONTARIA.kit.cura * 100)}% da vida, até o limite de ${Math.round(CONFIG_SAUDE_MONTARIA.kit.teto * 100)}%.`], ['curativo', () => `Recupera ${Math.round(CURATIVO.cura * 100)}% da vida ao longo de ${CURATIVO.tempo} s.`], ['ovo_cozido', () => `Gema macia. Recupera ${Math.round(OVO_COZIDO.cura * 100)}% da vida.`], ['carne_assada', () => `Quente e suculenta. Recupera ${Math.round(ASSADO.cura * 100)}% da vida.`]]) Object.defineProperty(ITEMS[id], 'descricao', { get: f, enumerable: true, configurable: true });
@@ -9134,7 +9171,7 @@ const Bag = { V: 1, novos: new Set(), ordem: [], prot: new Set(),
   proteger(id) { this.prot[this.prot.has(id) ? 'delete' : 'add'](id); this.store(); },
   clear() { this.novos.clear(); this.prot.clear(); this.ordem = []; save('athlas-itens', null); this.dot(); },
   /** Quantidade de qualquer item do banco, venha ele de onde vier. */
-  count(id) { const p = ITEMS[id].propriedades; return p.arma ? +(Posse.arma(p.arma) || (P.weapon === p.arma && !Treino.prova)) : p.armadura ? +Posse.armadura(p.armadura) : p.runa ? +Prog.runes.includes(p.runa) : Prog.items[id] || 0; },
+  count(id) { const p = ITEMS[id].propriedades; return p.arma ? +(Posse.arma(p.arma) || (P.weapon === p.arma && !Treino.prova)) : p.armadura ? +Posse.armadura(p.armadura) : p.mascara ? +MascaraGolem.tem : p.runa ? +Prog.runes.includes(p.runa) : Prog.items[id] || 0; },
   /** Acabou de chegar: vai para o topo da ordem e ganha o ponto de novo. */
   mark(id) { this.novos.add(id); if (this.ordem[0] !== id) this.ordem = [id, ...this.ordem.filter(k => k !== id)]; this.store(); this.dot(); Receitas.check(); },
   seen(id) { if (id ? this.novos.delete(id) : this.novos.size) { if (!id) this.novos.clear(); this.store(); this.dot(); } },
@@ -9469,7 +9506,9 @@ const CONFIG_PASSIVAS = {
   agilidade_selvagem: { id: 'agilidade_selvagem', nome: 'Agilidade Selvagem', origem: 'armadura_7', condicao: 'sai', intensidade: .2, duracao: 0, recargaInterna: 0, maxAcumulos: 1, indicadorVisual: 'sprint', remocao: 'desequipar ou entrar em combate', regen: .15,
     texto: 'Fora de combate, o sprint gasta 20% menos estamina e ela volta 15% mais rápido.' },
   cacador_silvestre: { id: 'cacador_silvestre', nome: 'Caçador Silvestre', origem: 'arma_arco_silvestre', condicao: 'mira', intensidade: .5, duracao: 0, recargaInterna: 0, maxAcumulos: 1, indicadorVisual: 'mira', remocao: 'desequipar ou soltar a corda',
-    texto: 'Com a corda puxada, você perde só metade da velocidade que perderia.' } };
+    texto: 'Com a corda puxada, você perde só metade da velocidade que perderia.' },
+  cristalizacao: { id: 'cristalizacao', nome: 'Cristalização', origem: 'arma_manopla_golem', condicao: 'basico', intensidade: 10, duracao: 3.5, recargaInterna: 0, maxAcumulos: 10, indicadorVisual: 'acumulos', remocao: 'desequipar',
+    texto: 'Cada golpe carrega cristal roxo no alvo. Ao atingir 10 acertos, o inimigo é cristalizado e fica imóvel por 3,5 s.' } };
 
 /** Pingos de gelatina: três verdes, sem deixar poça. */
 const gosma = (x, y, z, f) => { for (const [c, n, s] of [[0x6db01a, 7, 2.3], [0x9be02e, 9, 2], [0xdcff8a, 6, 1.4]]) burst(x, y, z, c, Math.round(n * f), 4.6, 4.6, { size: s, life: .7 }); };
@@ -9497,7 +9536,8 @@ const EFEITOS_PASSIVA = {
   // entra direto na conta da estamina (Estamina.somar), junto com comida, runas e poções
   agilidade_selvagem: { liga: {}, mods: q => Passivas.luta && !Passivas.forte(q.id) ? {} : { estaminaSprint: q.intensidade, estaminaRegen: q.regen } },
   // quanto da lentidão de quem mira some (updatePlayer)
-  cacador_silvestre: { liga: {}, mods: q => ({ preparo: q.intensidade }) } };
+  cacador_silvestre: { liga: {}, mods: q => ({ preparo: q.intensidade }) },
+  cristalizacao: { liga: {} } };
 
 for (const q of Object.values(CONFIG_PASSIVAS)) q.ativa = 1;   // 0 = desligada pela Central
 const Passivas = {
@@ -10070,7 +10110,7 @@ const Bau = { V: 1,
 const trainers = [...dummies];
 /** Quem está na arena agora: bonecos de treino, Voltrix ou os dois. */
 const Roster = { dum: true, vol: true, mug: true, init() { try { const [a, b, c] = LS.lab && JSON.parse(LS.getItem('brumas-arena')) || [true, true, true]; this.dum = a !== false; this.vol = b !== false; this.mug = c !== false; } catch {} this.apply(); },
-  apply() { dummies.length = 0; for (const d of trainers) { const ativo = this.dum && (!d.vila || Segredo.dentro && Segredo.tem(d.alvo ? 'alvo' : 'boneco')); d.g.visible = ativo; d.el.style.display = ativo ? '' : 'none'; if (ativo) { dummies.push(d); d.label(); } else d.cancel(); } for (const m of Object.values(MOBS)) { const on = this[m.on] && Fight.state === 'pups'; for (const v of m.list) { v.show(on && !v.dead); if (on) { dummies.push(v); v.label(); } } } if (Fight.state === 'fight') dummies.push(voltriz); if (towerfield.hostile) dummies.push(towerfield, ...skeletons.filter(k => !k.gone)); if (Pacto.luta) dummies.push(Elementalista); if (Ferrux.luta) dummies.push(Ferrux.u); if (GolpeInicial.alvos.length) for (const u of GolpeInicial.alvos) { dummies.push(u); u.label(); } if (Soldados.on) dummies.push(...Soldados.L); Invoked.join(); Respawn.join(); Slimes.join(); Raras.join(); Potro.join(); for (const s of [...shots]) if (s.foe && !dummies.includes(s.foe)) killShot(s, false); if (LS.lab) save('brumas-arena', JSON.stringify([this.dum, this.vol, this.mug])); },
+  apply() { dummies.length = 0; for (const d of trainers) { const ativo = this.dum && (!d.vila || Segredo.dentro && Segredo.tem(d.alvo ? 'alvo' : 'boneco')); d.g.visible = ativo; d.el.style.display = ativo ? '' : 'none'; if (ativo) { dummies.push(d); d.label(); } else d.cancel(); } for (const m of Object.values(MOBS)) { const on = this[m.on] && Fight.state === 'pups'; for (const v of m.list) { v.show(on && !v.dead); if (on) { dummies.push(v); v.label(); } } } if (Fight.state === 'fight') dummies.push(voltriz); if (towerfield.hostile) dummies.push(towerfield, ...skeletons.filter(k => !k.gone)); if (Pacto.luta) dummies.push(Elementalista); if (Ferrux.luta) dummies.push(Ferrux.u); if (GolemBasalto.luta) dummies.push(GolemBasalto.u); if (GolpeInicial.alvos.length) for (const u of GolpeInicial.alvos) { dummies.push(u); u.label(); } if (Soldados.on) dummies.push(...Soldados.L); Invoked.join(); Respawn.join(); Slimes.join(); Raras.join(); Potro.join(); for (const s of [...shots]) if (s.foe && !dummies.includes(s.foe)) killShot(s, false); if (LS.lab) save('brumas-arena', JSON.stringify([this.dum, this.vol, this.mug])); },
   /** Liga ou desliga um grupo (dum, vol, mug). */
   toggle(k) { this[k] = !this[k]; if (k === 'mug') Fight.resetMugos(); if (k === 'vol' && this.vol) Fight.reset(); this.apply(); },
   /** Troca a Essência dos bonecos de treino, em roda. */
@@ -10345,7 +10385,7 @@ const Porte = { pecas: [], movel: null, acao: null, pedido: null, emMaos: false,
   /** Inimigo que já está atrás do jogador, ou chefe em luta. Olha 5 vezes por segundo. */
   perigo(dt) { if ((this.vt -= dt) > 0) return this.risco; this.vt = .2; const perto = (e, r) => hypot(e.pos.x - P.pos.x, e.pos.z - P.pos.z) < r;
     return this.risco = opt.ai && (this.chefe || dummies.some(e => !e.dead && !e.dorme && perto(e, 12) && this.hostil(e))); },
-  get chefe() { return Fight.state === 'fight' || Pacto.luta || Ferrux.luta || (towerfield.on && towerfield.hostile && hypot(towerfield.pos.x - P.pos.x, towerfield.pos.z - P.pos.z) < 26); },
+  get chefe() { return Fight.state === 'fight' || Pacto.luta || Ferrux.luta || GolemBasalto.luta || (towerfield.on && towerfield.hostile && hypot(towerfield.pos.x - P.pos.x, towerfield.pos.z - P.pos.z) < 26); },
   hostil: e => e.monstro ? !/^(NASCE|CALMO|FOGE|ESCONDE|LONGE|POUSA|CACA|VOLTA|ESPREITA|DORME|PATRULHA)$/.test(e.estado) : e instanceof Voltrix ? e.aggro : e instanceof Mugo ? e.engaged : e instanceof Skeleton || (!!e.soldado && !e.immune),
   /** O que põe ou mantém o herói em combate. Esquiva pura com a arma guardada não conta. */
   causa(dt) { const golpe = c => c && (c.slot !== 'mobility' || this.emMaos || this.fixa || this.ofensiva(c.def)), risco = this.perigo(dt); return !!(golpe(P.cast) || golpe(P.dash?.c) || P.carga || SLOTS.some(k => Input.drag[k] && (k !== 'mobility' || this.emMaos || this.fixa)) || P.hurt < .1 || (risco && !this.quieta)); },
@@ -10645,6 +10685,7 @@ const CONFIG_ESTAMINA = {
   /** Modo automático no toque: até onde o polegar anda e a partir de onde dispara. folga evita ligar e desligar na borda. */
   auto: { andar: .35, sprint: .85, folga: .08 } };
 for (const k of Object.keys(CONFIG_WEAPONS)) { CONFIG_ESTAMINA.porSkill[k] = -1; CONFIG_ESTAMINA.porAcao[k] = { basic: -1, secondary: -1, elemental: -1, ultimate: -1 }; }
+CONFIG_ESTAMINA.porSkill.manopla_golem = 22; CONFIG_ESTAMINA.porAcao.manopla_golem = { basic: 8, secondary: 20, elemental: -1, ultimate: -1 };
 /** Estrutura da futura estamina de montaria. ativa: false = ninguém cria, gasta nem mostra. */
 const CONFIG_ESTAMINA_MONTARIA = { ativa: false, max: 160, inicial: 160, sprint: 10, parado: 20, andando: 14, correndo: 9, atraso: 2, saida: .3 };
 
@@ -11018,7 +11059,7 @@ const Gather = { n: null, T: null, t: 0, need: 0, end: 0, GRACA: .3,
     else { Rato.barulho(n); Sound.playStone(n, 60); burst(x, .9, z, 0xffe9b0, 7, 4.5, 4); VFX3D.debris(x, z, 5, .3, C.cor, 6); VFX3D.flash(x, 1, z, 0xffd9a0, 9, .12); Cracks.show(n, n.hits / this.need); } },
   touch(n, C) { if (C.fx === 'folha') { burst(n.x, .6, n.z, 0x86cf4e, 9, 2.4, 3.5); Sound.playRustle(n); } else if (C.fx === 'agua') { const p = Nodes.ring.position; Elem.splashDrops(p.x, .15, p.z, 9, 2, 3, .08); Sound.playElement('agua', { ...n, size: .5 }); } else if (C.fx === 'barro') { burst(n.x, .3, n.z, 0xc4714a, 8, 2, 3); Sound.playRustle(n); } else { burst(n.x, .2, n.z, 0xe8dcc8, 5, 1.6, 2.4); Sound.playPick(n); } },
   /** Sorteio e entrega: o único lugar que dá materiais de uma fonte. */
-  finish(n, C) { const got = C.rende.filter(q => random() < q[3] * opt.chanceMul).map(([id, a, b]) => [id, Portao.primeira && n.tipo === 'veio_ferro' ? b : a, b]).map(([id, a, b]) => [id, Math.round((a + Math.floor(random() * (max(a, b) - a + 1))) * opt.qtdMul)]).filter(q => q[1] > 0); Nodes.deplete(n); Bag.give(got); Evolucao.conta('coleta'); Tutorial.fez('coletar'); if (this.T && C.ferramenta) Tutorial.fez('ferramenta'); Orienta.dica('coleta'); if (C.fx === 'agua') Horta.encher();
+  finish(n, C) { const minBonus = MascaraGolem.equipada && C.acao === 'Minerar'; const got = C.rende.filter(q => random() < q[3] * opt.chanceMul).map(([id, a, b]) => [id, Portao.primeira && n.tipo === 'veio_ferro' ? b : a, b]).map(([id, a, b]) => { const base = Math.round((a + Math.floor(random() * (max(a, b) - a + 1))) * opt.qtdMul); return [id, minBonus && base > 0 ? MascaraGolem.bonusMinerio(base) : base]; }).filter(q => q[1] > 0); Nodes.deplete(n); Bag.give(got); if (minBonus && got.length) { burst(n.x, 1.1, n.z, 0xb54cff, 8, 2.6, 3.6); floatText(P.pos, 2.7, '+Minério (Máscara)', '#ffd86b', 20); } Evolucao.conta('coleta'); Tutorial.fez('coletar'); if (this.T && C.ferramenta) Tutorial.fez('ferramenta'); Orienta.dica('coleta'); if (C.fx === 'agua') Horta.encher();
     if (C.fx === 'madeira') { this.actor.fall(P.aim); this.actor = null; } else if (C.golpes) { Sound.playElement('terra', { ...n, size: .6 }); VFX3D.debris(n.x, n.z, 12, .6, C.cor, 7); VFX3D.debris(n.x, n.z, 6, .5, 0x8d8a96, 6); burst(n.x, .7, n.z, 0xe0d8d0, 12, 3.5, 4); addShake(.2); }
     this.end = this.t + (this.need ? .3 : .06); Sound.playItem(); },
   cancel(why) { if (!this.n || this.end) return this.stop(); this.stop(); if (why) floatText(P.pos, 2.7, why, '#ffd9b0', 22); },
@@ -11768,7 +11809,7 @@ const Hud = { sk: {},
   mostrar(s) { const b = this.sk[s].b, v = Interface.botao(s); if (b.hidden === !v) return; b.hidden = !v; if (v) { if (now > 3) { b.classList.remove('nasce'); void b.offsetWidth; b.classList.add('nasce'); } return; } b.classList.remove('held', 'nasce'); delete Input.drag[s]; Input.queue = Input.queue.filter(q => q.slot !== s); },
   /** Barra grande do chefe: vida, rastro do dano recente, postura e estados. */
   boss(e, dt) { const u = this.bu ||= (b => ({ b, nm: b.children[0], lag: b.children[1].children[0], hp: b.children[1].children[1], po: b.children[2].firstChild, st: b.children[3], l: 1 }))($('boss')), k = e.hp / e.maxHp, f = e.fx; u.l = k > u.l ? k : damp(u.l, k, 2.5, dt); if (u.e !== e) { u.e = e; u.l = k; u.nm.textContent = e.name || CONFIG_VOLTRIZ.name; } u.hp.style.transform = `scaleX(${k})`; u.lag.style.transform = `scaleX(${u.l})`; u.po.style.transform = `scaleX(${e.poise / e.maxPoise})`; u.b.classList.toggle('rage', !!e.phase);
-    const t = [e.broken > 0 ? 'Postura quebrada' : e.vuln && !e.dead && 'Vulnerável', e.phase && 'Fase 2', f.armor && 'Armadura −', f.veneno && `Envenenada ${e.venN}`, f.shock && 'Eletrocutada', f.burn && 'Queimando', f.bleed && `Sangrando ${e.bleedN}`, f.slow && 'Lenta', f.defDown && 'Defesa −'].filter(Boolean).slice(0, 3).join(' · '); if (u.t !== t) u.st.textContent = u.t = t; },
+    const t = [e.broken > 0 ? 'Postura quebrada' : e.vuln && !e.dead && 'Vulnerável', e.phase && 'Fase 2', f.armor && 'Armadura −', f.veneno && `Envenenada ${e.venN}`, f.shock && 'Eletrocutada', f.burn && 'Queimando', f.bleed && `Sangrando ${e.bleedN}`, f.cristal && 'Cristalizado', f.slow && 'Lenta', f.defDown && 'Defesa −'].filter(Boolean).slice(0, 3).join(' · '); if (u.t !== t) u.st.textContent = u.t = t; },
   /** LV, XP e avisos (imortal, elixir). Só mexe no DOM quando algo muda. */
   level() { const e = P.elixir > 0 ? Math.ceil(P.elixir) : 0, c = P.cura > 0 ? Math.ceil(P.cura) : 0, k = [Prog.lv, Prog.xp, Prog.pts, e, c, opt.god].join(); if (k === this.lk) return; this.lk = k; $('lvT').textContent = 'LV ' + Prog.lv; $('lvX').style.transform = `scaleX(${Prog.xp / Prog.need()})`; $('invN').textContent = Prog.pts || ''; $('cGod').hidden = !opt.god; $('cElx').hidden = !e; $('cCur').hidden = !c; $('cCur').lastElementChild.textContent = c + 's'; $('cElx').lastElementChild.textContent = e + 's'; },
   /** Aviso discreto de itens: [id, quantidade] com ícone, ou texto puro. */
@@ -11800,7 +11841,7 @@ const Hud = { sk: {},
     $('hp').style.transform = `scaleX(${P.hp / STATS.hp})`; $('sh').style.transform = `scaleX(${P.shield / 60})`; $('hpt').textContent = Math.ceil(P.hp) + ' / ' + Math.round(STATS.hp) + (P.shield > 0 ? ` + ${P.shield}` : '');
     const ps = essencia().passive; $('pasb').style.transform = `scaleX(${clamp(ps.every ? P.passive / ps.every : ps.timer ? (P.shield > 0 ? 1 : P.passive / ps.timer) : P.haste / ps.haste, 0, 1)})`;
     for (const e of dummies) { if (e.boss) { if (e !== towerfield || e.on) this.boss(e, dt); continue; } const far = abs(e.pos.x - P.pos.x) + abs(e.pos.z - P.pos.z) > 34; const some = far || e.fora || e.dorme || (e.fixo && !e.bravo) || (e.F?.fauna && e.hp >= e.maxHp && !opt.verEco && !(e.ponto?.regiao === 'amora' && hypot(e.pos.x - P.pos.x, e.pos.z - P.pos.z) < 7)); Tamanhos.placa(e); const manso = !some && e.ponto?.regiao === 'amora' && e.hp >= e.maxHp; if (e.manso !== manso) e.el.classList.toggle('manso', e.manso = manso); e.el.style.opacity = e.dead || some ? 0 : 1; if (some) continue; if (this.place(e.el, e.pos.x, e.barY ?? 3.5, e.pos.z, ' translateY(-46px)', 50)) e.el.style.opacity = 0;  e.ui.hp.style.transform = `scaleX(${e.hp / (e.maxHp || RULES.dummyHp)})`; e.ui.po.style.transform = `scaleX(${e.poise / (e.monstro ? e.maxPoise : RULES.dummyPoise)})`;
-      const f = e.fx, t = [opt.verEco && e.acao && ACAO_CRIATURA[e.acao], e.broken > 0 ? 'Quebrado' : e.vuln && 'Vulnerável', f.stun && 'Atordoado', f.veneno && `Envenenado ${e.venN}`, e.guarda && 'Em defesa', f.burn && 'Queimando', f.shock && 'Eletrocutado', f.bleed && `Sangrando ${e.bleedN}`, f.slow && 'Lento', f.defDown && 'Defesa −'].filter(Boolean).slice(0, 2).join(' · '); if (e.ut !== t) e.ui.st.textContent = e.ut = t; }
+      const f = e.fx, t = [opt.verEco && e.acao && ACAO_CRIATURA[e.acao], e.broken > 0 ? 'Quebrado' : e.vuln && 'Vulnerável', f.stun && 'Atordoado', f.veneno && `Envenenado ${e.venN}`, e.guarda && 'Em defesa', f.burn && 'Queimando', f.shock && 'Eletrocutado', f.bleed && `Sangrando ${e.bleedN}`, f.cristal && 'Cristalizado', f.slow && 'Lento', f.defDown && 'Defesa −'].filter(Boolean).slice(0, 2).join(' · '); if (e.ut !== t) e.ui.st.textContent = e.ut = t; }
     for (const n of nums) if (n.l > 0) { n.l -= dt; if (n.l <= 0) { n.el.style.visibility = 'hidden'; continue; } const k = 1 - n.l / n.d; this.place(n.el, n.p.x, n.p.y + k * 1.3, n.p.z, ` translate(-50%,-50%) scale(${k < .12 ? .6 + k * 5 : 1.2 - min(.2, (k - .12) * 2)})`); n.el.style.opacity = k > .65 ? (1 - k) / .35 : 1; }
     while (dmgLog.length && dmgLog[0][0] < now - 5) dmgLog.shift();
   } };
@@ -12050,7 +12091,7 @@ const Env = { ck: '',
 /** Pontos de interesse: chegar perto mostra o botão; tocar nele (ou F) chama act. */
 const POIS = [ ...POIS_VILA, ...POIS_QUINTAL,
   { id: 'torre', x: MAP.torre.x, z: MAP.torre.z, r: 6.6, on: () => towerfield.ally, label: () => 'Descansar / Salvar Checkpoint', act() { Zone.cp = true; save('athlas-cp', '1'); P.hp = STATS.hp; P.cds = {}; P.ch = maxCharges(); Face.happy(3); VFX3D.flash(P.pos.x, 1.4, P.pos.z, 0xffcf3a, 26, .6); burst(P.pos.x, .4, P.pos.z, 0xffcf3a, 18, 2.4, 5); floatText(P.pos, 2.8, 'Vida cheia', '#8df0c0', 28); towerfield.hot = towerfield.joy = 1; Hud.banner('Checkpoint salvo na Torre', 2.2); Sound.playLevelUp(true); } },
-  ...CHESTS.map(([x, z], i) => ({ id: 'bau' + (i + 1), x, z, r: 2.7, label: () => 'Examinar baú', act() { burst(x, 1, z, 0xffcf3a, 8, 2, 3); Hud.banner('Selado pelo Golem de Basalto', 2.2); Sound.playBlocked(); } })),
+  ...CHESTS.map(([x, z], i) => ({ id: 'bau' + (i + 1), x, z, r: 2.7, on: () => !GolemBasalto.aberto(i), label: () => GolemBasalto.vencido ? `Abrir baú (${GolemBasalto.BAUS[i].rotulo})` : 'Examinar baú', act() { GolemBasalto.abrirBau(i, x, z); } })),
   ...STALLS.map(([x, z], i) => ({ id: 'barraca' + (i + 1), x, z, r: 3.4, on: () => !Quests.has('explorar_vila') && !Quests.seen.includes(i), label: () => 'Examinar barraca', act() { Quests.seen.push(i); burst(x, 1.4, z, 0xffcf3a, 10, 2, 3); Quests.add('explorar_vila'); if (!Quests.has('explorar_vila')) Hud.banner(`A Vila dos Woodanyks: ${Quests.n.explorar_vila} de 3 barracas`, 2.2); } })),
   { id: 'sela', x: SECRET.x + .6, z: SECRET.z, r: 3.2, on: () => !EquipMontaria.pego, label: () => 'Pegar a Sela Simples', act() { if (!EquipMontaria.achar()) return; World.sync(); VFX3D.flash(SECRET.x, 2, SECRET.z, 0xffcf3a, 34, .7); burst(SECRET.x + .6, 1.6, SECRET.z, 0xffcf3a, 26, 4, 6); Hud.items([['sela', 1]]); Hud.banner('Sela Simples encontrada!', 2.6); Sound.playLevelUp(); } } ];
 const World = { poi: null, fire: 0, wetT: 0, seen: false,
@@ -12061,7 +12102,7 @@ const World = { poi: null, fire: 0, wetT: 0, seen: false,
   pool: () => Zone.wet > .3 && POOLS.some(([x, z, r]) => hypot(P.pos.x - x, P.pos.z - z) < r),
   /** Multiplicador de velocidade do terreno. No ar ou no dash a água não segura. */
   drag() { return !P.dash && P.y < .3 && this.pool() ? POOL_SLOW : 1; },
-  update(dt, t) { Veg.update(); if (Tutorial.parcial) { if (Interiores.on) Interiores.update(dt); Found.update(dt); Gates.update(dt); } else { Sky.update(dt); Glow.update(dt, Sky.night, t); Mist.update(t, Mina.dentro || Interiores.on ? 0 : max(Zone.wet, Weather.cur.fog * .8)); Ambient.update(dt, t, Zone.now !== 'arena' && !Mina.dentro && !Interiores.on); Mina.update(dt); Teias.update(dt); Perigos.update(dt); Perigos.teias(dt); Carrinho.update(dt); Ferrux.update(dt); Registros.update(dt); Porta.update(dt); Amora.update(dt); if (Interiores.on) Interiores.update(dt); Pocas.update(dt); Vagalumes.update(); Env.tempo(dt); Treino.update(dt); Found.update(dt); Gates.update(dt); }
+  update(dt, t) { Veg.update(); if (Tutorial.parcial) { if (Interiores.on) Interiores.update(dt); Found.update(dt); Gates.update(dt); } else { Sky.update(dt); Glow.update(dt, Sky.night, t); Mist.update(t, Mina.dentro || Interiores.on ? 0 : max(Zone.wet, Weather.cur.fog * .8)); Ambient.update(dt, t, Zone.now !== 'arena' && !Mina.dentro && !Interiores.on); Mina.update(dt); Teias.update(dt); Perigos.update(dt); Perigos.teias(dt); Carrinho.update(dt); Ferrux.update(dt); GolemBasalto.update(dt); Registros.update(dt); Porta.update(dt); Amora.update(dt); if (Interiores.on) Interiores.update(dt); Pocas.update(dt); Vagalumes.update(); Env.tempo(dt); Treino.update(dt); Found.update(dt); Gates.update(dt); }
     const F = CAMPFIRE, near = hypot(P.pos.x - F.x, P.pos.z - F.z) < 26; if (near && (this.fire -= dt) <= 0) { this.fire = .085 / VFX3D.q; Elem.flame(F.x + (random() - .5) * .45, .25, F.z + (random() - .5) * .45, (.5 + random() * .55) * (1 + Sky.night * .75), (.26 + random() * .14) * (1 + Sky.night * .35), .5, { vy: .7 }); }
     if (P.moving && !P.dash && this.pool() && (this.wetT -= dt) <= 0) { this.wetT = .16; burst(P.pos.x, .1, P.pos.z, 0xa8c46a, 2, 1.6, 2); }
     // o buraco nas copas: largo na mata, menor na arena, e abre a gruta inteira quando se entra nela
@@ -13783,7 +13824,7 @@ const Menu = { get test() { return Prog.test && LS.lab; }, open: false, tab: 0, 
     // escolha da primeira arma
     pexp(k) { this.show(false); Treino.experimentar(k); }, pbancada() { this.esc = false; this.abrir('bancada'); }, pesc(k) { const f = Treino.falta(k); if (f) return this.toast(f); this.certo = k; $('mbody').scrollTop = 0; }, pnao() { this.certo = ''; }, psim(k) { this.show(false); Treino.fabricar(k); }, pvolta() { this.show(false); },
     bsel(v) { this.bs = v; this.bn = 1; }, bqn(d) { this.bn += +d; }, bmov(n) { const [l, id] = this.bs.split(':'), k = Bau.mover(id, +n, l === 'm'); if (k) { Sound.playItem(); this.bn = 1; this.toast(`${CONFIG_ITEMS[id].nome}: ${k} ${l === 'm' ? 'no baú' : 'na mochila'}`); } else { Sound.playBlocked(); this.toast(l === 'm' ? 'O baú não aceita mais deste item' : 'A mochila não aceita mais deste item'); } }, btudo() { const k = Bau.tudo(); this.toast(k ? `${k} itens guardados` : 'Nenhum recurso para guardar'); },
-    armor(v) { Tutorial.fez('equipar'); Cust.set('armor', LOOK.armor === +v ? 0 : +v, false); Sound.playUI(); }, use(id) { Prog.use(id); }, qs(k) { Slots.escolher(+k, this.it); }, fil(k) { this.fil = k; $('mbody').scrollTop = 0; }, ord(k) { this.ord = k; }, it(id) { this.it = id; Bag.seen(id); Tutorial.fez('item', id); }, wp(k) { equip({ weapon: k }); Tutorial.fez('equipar'); }, mw(k) { this.mw = k; this.topoFicha = innerWidth < 720 || innerHeight <= 480; }, mver(k) { this.mw = k; this.fil = 'maestria'; $('mbody').scrollTop = 0; }, cat(k) { this.cat = k; this.rec = ''; $('mbody').scrollTop = 0; }, rec(id) { if (this.tab !== 2 || !$('mbody').querySelector(`.cr .invg [data-v="${id}"]`)) { this.tab = 2; if (this.cat !== 'favoritos' || !Receitas.fav.has(id)) this.cat = RECEITAS[id].categoria; } this.rec = id; this.qn = 1; Receitas.seen(id); Tutorial.fez('receita', id); }, qn(d) { this.qn += +d; }, fab(id) { Craft.start(id, this.qn); }, fabmax(id) { Craft.start(id, Craft.max(RECEITAS[id])); }, cstop() { Craft.stop('Fabricação interrompida'); }, cfav(id) { Receitas.toggleFav(id); }, rast(id) { Receitas.track(id); }, cing(v) { const [r, k] = v.split(':'), m = Cozinha.escolher(r, k); if (m) { Sound.playBlocked(); this.toast(m); } }, slot(i) { this.slot = +i; }, rune(id) { Prog.rune(id, this.slot); }, forge(id) { Prog.forge(id); }, off(i) { this.slot = +i; if (Prog.eq[i]) Prog.rune(Prog.eq[i]); },
+    armor(v) { Tutorial.fez('equipar'); Cust.set('armor', LOOK.armor === +v ? 0 : +v, false); Sound.playUI(); }, mascara() { Tutorial.fez('equipar'); MascaraGolem.alternar(); Sound.playUI(); }, use(id) { Prog.use(id); }, qs(k) { Slots.escolher(+k, this.it); }, fil(k) { this.fil = k; $('mbody').scrollTop = 0; }, ord(k) { this.ord = k; }, it(id) { this.it = id; Bag.seen(id); Tutorial.fez('item', id); }, wp(k) { equip({ weapon: k }); Tutorial.fez('equipar'); }, mw(k) { this.mw = k; this.topoFicha = innerWidth < 720 || innerHeight <= 480; }, mver(k) { this.mw = k; this.fil = 'maestria'; $('mbody').scrollTop = 0; }, cat(k) { this.cat = k; this.rec = ''; $('mbody').scrollTop = 0; }, rec(id) { if (this.tab !== 2 || !$('mbody').querySelector(`.cr .invg [data-v="${id}"]`)) { this.tab = 2; if (this.cat !== 'favoritos' || !Receitas.fav.has(id)) this.cat = RECEITAS[id].categoria; } this.rec = id; this.qn = 1; Receitas.seen(id); Tutorial.fez('receita', id); }, qn(d) { this.qn += +d; }, fab(id) { Craft.start(id, this.qn); }, fabmax(id) { Craft.start(id, Craft.max(RECEITAS[id])); }, cstop() { Craft.stop('Fabricação interrompida'); }, cfav(id) { Receitas.toggleFav(id); }, rast(id) { Receitas.track(id); }, cing(v) { const [r, k] = v.split(':'), m = Cozinha.escolher(r, k); if (m) { Sound.playBlocked(); this.toast(m); } }, slot(i) { this.slot = +i; }, rune(id) { Prog.rune(id, this.slot); }, forge(id) { Prog.forge(id); }, off(i) { this.slot = +i; if (Prog.eq[i]) Prog.rune(Prog.eq[i]); },
     sk(s) { this.sk = s; }, skill(id) { const k = SKILLS[id]; if (!canUseSkill(k.def)) return Sound.playBlocked(), this.toast(lockText(k.def).how + (k.locked && !Reward.on ? '. Derrote a Voltriz para liberar' : '')); if (k.fixed) return this.toast('O ataque básico já fica no botão grande'); Prog.setSkill(this.sk, id); }, def() { Prog.setSkill(this.sk, null); }, ess(e) { equip({ essence: e }); }, olhopet() { OcultarPet.troca(); },
     tp(z) { this.show(false); Zone.teleport(z); }, hora(v) { Env.ACT.hora(v); }, ciclo() { Env.ACT.ciclo(); }, clima(v) { Env.ACT.clima(v); }, quadros(v) { Env.ACT.quadros(v); }, revela() { Mini.reveal = !Mini.reveal; Mini.t = 0; Mini.update(0); }, fog(id) { Gates.dissolve(+id); this.toast(`Névoa ${id} dissipada`); }, fogs() { Gates.reset(); this.toast('Névoas de volta e missões zeradas'); }, torre(v) { if (+v) { Quests.complete('vencer_towerfield'); this.toast('Sir Towerfield agora é aliado'); } else { Quests.n.vencer_towerfield = 0; Quests.store(); Zone.cp = false; save('athlas-cp', null); this.toast('Sir Towerfield voltou a ser hostil'); } towerfield.sync(); }, nevoa() { Mini.reset(); this.toast('Névoa resetada: mapa coberto e lugares por descobrir'); }, estacao(v) { Env.ACT.estacao(v); } },
   world() { const b = (a, v, t, on) => `<button data-a="${a}" data-v="${v}" ${on === undefined ? '' : `aria-pressed="${on}"`}>${t}</button>`;
@@ -13830,7 +13871,7 @@ const Menu = { get test() { return Prog.test && LS.lab; }, open: false, tab: 0, 
         : `${um ? '' : `<div class="qt">${bt('qn', -1, '−', `aria-label="Menos" ${n > 1 ? '' : 'disabled'}`)}<output aria-label="Quantidade">${n}</output>${bt('qn', 1, '+', `aria-label="Mais" ${n < mx ? '' : 'disabled'}`)}</div>`}<div class="fb">${bt('fab', r.id, f || (um || n === 1 ? 'Fabricar' : `Fabricar ${n}`), `class="go" ${f ? 'disabled' : ''}`)}${um ? '' : bt('fabmax', r.id, mx > 1 ? `Máximo (${mx})` : 'Máximo', mx > 0 && !f ? '' : 'disabled')}</div>`}
       <div class="fb">${bt('cfav', r.id, fav ? '★ Favorita' : '☆ Favoritar', `aria-pressed="${fav}"`)}${bt('rast', r.id, ras ? 'Parar de rastrear' : 'Rastrear materiais', `aria-pressed="${ras}"`)}</div></aside>`; },
   /** Está em uso agora? */
-  worn(i) { const p = i.propriedades; return p.arma ? P.weapon === p.arma : p.armadura ? LOOK.armor === p.armadura : p.runa ? Prog.eq.includes(p.runa) : false; },
+  worn(i) { const p = i.propriedades; return p.arma ? P.weapon === p.arma : p.armadura ? LOOK.armor === p.armadura : p.mascara ? MascaraGolem.equipada : p.runa ? Prog.eq.includes(p.runa) : false; },
   icon(d) { return d.vazio ? ICON.vazio : d.icone ? ICON[d.icone] : d.ess ? (d.as === 'ultimate' ? ICON.star : ICON[d.ess]) : d.kind === 'dash' ? ICON.dash : d.kind === 'projectile' ? (d.shot.count ? ICON.fan : ICON.line) : ICON[d.zone.shape]; },
   css: d => d.ess ? CONFIG_ELEMENTS[d.ess].css : d.color ? '#ffe600' : '#f6ecd9',
   /** Cartão de uma skill. Bloqueada continua tocável, só para explicar o motivo. */
@@ -14287,6 +14328,16 @@ CRIATURAS.ferrux = { nome: 'Ferrúx, o Devorador de Ferro', nivel: 9, descricao:
   drops: [queda('minerio_ferro', 6, 9, 1), queda('fragmento_mineral', 3, 5, 1), queda('chifre_resistente', 1, 2, 1), queda('cristal', 1, 2, .6)], visual: { cor: 0x8a5a3c, faixa: 0xc9ced8, altura: 2.5, raio: 1.5, faisca: 0xffb06a }, animacao: { golpe: 'armar' } };
 /** atordoa = s caído depois de bater numa coluna · casco = s de Carapaça e reduz = quanto do dano ela tira · onda = até onde vai a Pancada (m) · raivaEm = vida em que entra na fase 2 · sai = distância do centro que encerra a luta. */
 const CONFIG_FERRUX = { atordoa: 4.5, casco: 5, reduz: .7, pedras: 6, onda: 9, ondaVel: 7, ondaDano: .7, raivaEm: .5, raiva: .8, sai: 27, habilidades: { mineral: 1, escavar: 1, sismo: 1, carapaca: 1, desmorona: 1 } };
+/* ---- GOLEM DE BASALTO (Guardião da Ravina) → src/data/golemBasalto.js ---- */
+CRIATURAS.golem_basalto = { nome: 'Golem de Basalto', nivel: 11, descricao: 'O antigo guardião da Ravina do Basalto. Corpo serpentino de rocha vulcânica, máscara dourada e manoplas colossais carregadas de cristal roxo.', categoria: 'boss', regiao: ['ravina'], elemento: 'basalto', corpo: 'golem_basalto',
+  vida: 2400, dano: 58, defesa: .14, postura: 340, velocidade: 3.1, giro: 3.4, xp: 380, percepcao: 13, perseguicao: 26, distanciaRetorno: 28, comportamento: 'defensivo', tempoRespawn: 900, pesado: 1, tombo: 2.4,
+  ataques: {
+    esmagamento: { nome: 'Esmagamento Sísmico', tipo: 'esmagamento_golem', perto: 0, longe: 6.5, tell: 1.15, rec: 1.45, cd: 6.2, dano: 1.45, peso: 4, empurra: 10, zona: { shape: 'circle', r: 4.4 } },
+    soco:        { nome: 'Soco Cruzado', tipo: 'soco_golem', perto: 0, longe: 4.5, tell: .78, rec: .95, cd: 3.4, dano: 1.1, peso: 5, avanco: 2.4, empurra: 8, zona: { shape: 'cone', r: 4.1, half: 62 } },
+    cristais:    { nome: 'Erupção de Cristais', tipo: 'cristais_golem', perto: 4.2, longe: 18, tell: 1.0, rec: 1.25, cd: 7.5, dano: 1.25, peso: 4, len: 13.5, n: 3, r: 2.1, empurra: 7 },
+    varrida:     { nome: 'Varrida Serpentina', tipo: 'varrida_golem', perto: 0, longe: 5.2, tell: .95, rec: 1.2, cd: 6.8, dano: 1.2, peso: 3, empurra: 12, zona: { shape: 'circle', r: 4.9 } } },
+  drops: [queda('carapaca_basalto', 3, 5, 1), queda('cristal', 3, 6, 1), queda('fragmento_mineral', 4, 7, 1)],
+  visual: { cor: 0x383344, faixa: 0xe2b144, altura: 3.2, raio: 1.45, faisca: 0xb54cff }, animacao: { golpe: 'armar' } };
 /** Hábitos dos monstros em paz. */
 for (const [k, q] of Object.entries({ slime_verde: { terreno: 'umido', rotina: { caminhar: 3, descansar: 3 } }, slime_venenoso: { terreno: 'umido', rotina: { caminhar: 3, descansar: 3 } }, lobo: { rotina: { patrulhar: 6, descansar: 2 }, presas: ['coelho', 'veado'] }, primata_moita: { terreno: 'vegetacao' }, besouro_basalto: { terreno: 'rocha', rotina: { caminhar: 2, descansar: 3 } }, gamba_mimico: { terreno: 'vegetacao', rotina: { caminhar: 3, procurar_alimento: 2, descansar: 2 } } })) Object.assign(CRIATURAS[k], q);
 /** Tempo de volta (s): animais 2 min · Slimes 3 · Lobos 5 · avançadas 8 · elites 15. Múgos (4) e Voltrix (6) ficam em CONFIG_RESPAWN. */
@@ -14372,7 +14423,7 @@ const Charcos = { L: [], livres: [], MAX: 12, tex: null, lento: 0, lentoK: 1,
 let numMonstro = 0;
 class Monstro {
   constructor(tipo, x, z) { const F = CRIATURAS[tipo], V = F.visual; Object.assign(this, { tipo, monstro: true, soft: true, pos: new THREE.Vector3(x, 0, z), vel: { x: 0, z: 0 }, dir: { x: -1, z: 0 }, home: { x, z }, wob: 0, wobV: 0, fx: {}, dead: 0, cds: {}, posto: numMonstro, teles: [], r: V.raio, heavy: !!F.pesado });
-    const e = this.e = new Entidade(`cria_${tipo}_${numMonstro++}`, { nome: F.nome, cor: V.cor, faixa: V.faixa, altura: V.altura, raio: V.raio, forma: V.forma, vel: F.velocidade, modelo: V.modelo || null, retrato: null }); e.solta = false; e.combate = true; e.el.remove(); this.g = e.raiz; if (F.montaria) { CorpoMontaria.vestir(e, F.montaria === 'potro' ? CONFIG_POTRO.esp : F.montaria); if (e.cv) e.cv.u = this; } else if (F.corpo === 'aranha') { CorpoMontaria.vestir(e, 'aranha_pedra'); if (e.cv) e.cv.u = this; } else if (F.corpo === 'primata') CorpoPrimata.vestir(e, this); else if (F.corpo === 'gamba') CorpoGamba.vestir(e, this); else if (F.corpo === 'morcego') CorpoMorcego.vestir(e, this); else if (F.corpo === 'rato') CorpoRato.vestir(e, this); else if (F.corpo === 'escavador') CorpoEscavador.vestir(e, this); else if (F.corpo === 'basalsito') CorpoBasalsito.vestir(e, this); else if (F.corpo === 'slime') CorpoSlime.vestir(e, this);
+    const e = this.e = new Entidade(`cria_${tipo}_${numMonstro++}`, { nome: F.nome, cor: V.cor, faixa: V.faixa, altura: V.altura, raio: V.raio, forma: V.forma, vel: F.velocidade, modelo: V.modelo || null, retrato: null }); e.solta = false; e.combate = true; e.el.remove(); this.g = e.raiz; if (F.montaria) { CorpoMontaria.vestir(e, F.montaria === 'potro' ? CONFIG_POTRO.esp : F.montaria); if (e.cv) e.cv.u = this; } else if (F.corpo === 'aranha') { CorpoMontaria.vestir(e, 'aranha_pedra'); if (e.cv) e.cv.u = this; } else if (F.corpo === 'primata') CorpoPrimata.vestir(e, this); else if (F.corpo === 'gamba') CorpoGamba.vestir(e, this); else if (F.corpo === 'morcego') CorpoMorcego.vestir(e, this); else if (F.corpo === 'rato') CorpoRato.vestir(e, this); else if (F.corpo === 'escavador') CorpoEscavador.vestir(e, this); else if (F.corpo === 'basalsito') CorpoBasalsito.vestir(e, this); else if (F.corpo === 'golem_basalto') CorpoGolem.vestir(e, this); else if (F.corpo === 'slime') CorpoSlime.vestir(e, this);
     const el = this.el = document.createElement('div'); el.className = 'eb'; el.innerHTML = '<em></em><div><i></i></div><div><i></i></div><span><b></b><b></b></span>'; $('world').append(el); this.ui = { st: el.children[0], hp: el.children[1].firstChild, po: el.children[2].firstChild, nm: el.children[3].children[0], ad: el.children[3].children[1] }; this.maxHp = F.vida; this.nascer(); }
   get F() { const t = this.tamanho; return t ? Tamanhos.ficha(this.tipo, t) : CRIATURAS[this.tipo]; }
   /** Agressividade que vale agora: a chave geral manda quando não está em Normal. */
@@ -14789,7 +14840,7 @@ const Respawn = { V: 1, L: [], sobra: {}, qt: 0, novo: 0, sujo: 0, trilha: false
 
   /* ---- o relógio ---- */
   update(dt) { if (opt.congelar) return; if (this.novo > 0) this.novo -= dt; if (this.sujo > 0 && (this.sujo -= dt) <= 0) this.store(); if ((this.qt -= dt) > 0) return; const D = this.novo > 0 ? .2 : this.C.passo; this.qt = max(0, this.qt + D); this.passo(D * opt.respMul); },
-  passo(D) { const C = this.C, calmo = !opt.fauna || Pacto.luta || Ferrux.luta || Soldados.on || Zone.now === 'templo' || Invasao.on, vila = opt.faunaVila && Missoes.base && Amora.estado !== 'sob_ataque' && !Historia.noPrologo; this.trilha = field(FIELD.trail, P.pos.x, P.pos.z) > -.6; let ativas = this.ativas, criou = 0;
+  passo(D) { const C = this.C, calmo = !opt.fauna || Pacto.luta || Ferrux.luta || GolemBasalto.luta || Soldados.on || Zone.now === 'templo' || Invasao.on, vila = opt.faunaVila && Missoes.base && Amora.estado !== 'sob_ataque' && !Historia.noPrologo; this.trilha = field(FIELD.trail, P.pos.x, P.pos.z) > -.6; let ativas = this.ativas, criou = 0;
     for (const p of this.L) { if (p.fixo) { this.ninho(p, D); p.estado = !Fight.trava ? 'encontro' : p.tempoRestante > 0 ? 'esperando' : 'ativo'; continue; }
       const d = hypot(p.x - P.pos.x, p.z - P.pos.z), quieto = calmo || (p.regiao === 'mina' ? !Mina.dentro || !(CONFIG_PERIGOS.criaturas > 0) : Mina.dentro) || (p.regiao === 'amora' && !vila), perto = !quieto && d < C.carrega, conta = {}; let cheio = false, foraHora = false;
       for (const v of p.vagas) { const u = v.u, i = conta[v.tipo] = (conta[v.tipo] || 0) + 1;
@@ -14851,7 +14902,7 @@ const RETRATO_BESTIARIO = { voltrix: 0, mugo: 1, esqueleto: 2, voltriz: 3, tower
 const SIZE_TIER = { min: 1, max: 8, montar: 4,
   escala: [0, .95, 1.25, 1.6, 2.15, 2.45, 2.75, 3.05, 3.4],   // vezes a altura nativa do Lobo (0,75 m); nas outras espécies vale a proporção
   vida: [0, .4, .65, 1, 1.8, 2.3, 2.9, 3.6, 4.5], dano: [0, .6, .8, 1, 1.3, 1.5, 1.7, 1.9, 2.15], massa: [0, .4, .75, 1.2, 4, 4.8, 5.8, 7, 8.5], vel: [0, 1.04, 1.02, 1, 1.08, 1.12, 1.16, 1.2, 1.24] };
-const TAMANHO_ESPECIE = { coelho: 1, ave: 1, abelha: 1, galinha: 1, pato: 1, ganso: 1, rato_mineiro: 1, morcego_caverna: 1, voltrix: 2, gamba_mimico: 2, esqueleto: 2, primata_moita: 2, veado: 3, javali: 3, lobo: 3, mugo: 3, aranha_pedra: 4, besouro_basalto: 4, besouro_escavador: 2, lebre_amora: 4, pintinho_gigante: 4, potro: 4, cavalo_amora: 5, besouro_rinoceronte: 5, coruja_urso: 6, bisao_serra: 6, caracol_gigante: 1, voltriz: 7, towerfield: 8 };
+const TAMANHO_ESPECIE = { coelho: 1, ave: 1, abelha: 1, galinha: 1, pato: 1, ganso: 1, rato_mineiro: 1, morcego_caverna: 1, voltrix: 2, gamba_mimico: 2, esqueleto: 2, primata_moita: 2, veado: 3, javali: 3, lobo: 3, mugo: 3, aranha_pedra: 4, besouro_basalto: 4, besouro_escavador: 2, lebre_amora: 4, pintinho_gigante: 4, potro: 4, cavalo_amora: 5, besouro_rinoceronte: 5, coruja_urso: 6, bisao_serra: 6, caracol_gigante: 1, voltriz: 7, towerfield: 8, golem_basalto: 8 };
 /** Alcateias do mapa: um tamanho por vaga. Lista = muda com o dia. */
 const TAMANHO_ALCATEIA = { 'mata-3': [3, 2, 2], 'mata-6': [4, 2, 2], 'mata-14': [5, 2, 3], 'mata-16': [[6, 7, 8], 3, 2],
   'mi-salao': [[4, 2, 3, 5, 3, 2]], 'esc-2': [[3, 2, 4, 3], 2],
@@ -15124,6 +15175,7 @@ Menu.pagina = function (id) { const B = Bestiario, F = CRIATURAS[id], d = B.D[id
 /** CHEFES. unit = a instância (com hp, maxHp e phase); zone = onde luta; start e reset = o próprio roteiro dele. */
 const BOSSES = {
   ferrux: { name: 'Ferrúx', unit: Ferrux.u, cfg: CRIATURAS.ferrux, zone: 'mina', at: { x: Ferrux.casa.x + 1, z: Ferrux.casa.z + 6.5 }, on: () => Ferrux.luta, start: () => Ferrux.acordar(), reset: () => Ferrux.parar() },
+  golem_basalto: { name: 'Golem de Basalto', get unit() { return GolemBasalto.u; }, cfg: CRIATURAS.golem_basalto, zone: 'ravina', at: { x: GOLEM_ARENA.x - 1, z: GOLEM_ARENA.z + 10 }, on: () => GolemBasalto.luta, start: () => GolemBasalto.acordar(), reset: () => GolemBasalto.parar() },
   voltriz: { name: 'Voltriz', unit: voltriz, cfg: CONFIG_VOLTRIZ, zone: 'ninho', on: () => Fight.state === 'fight' && !voltriz.dead, start: () => Fight.summon(), reset: () => Fight.reset() },
   towerfield: { name: 'Sir Towerfield', unit: towerfield, cfg: CONFIG_TOWER, zone: 'torre', on: () => towerfield.on, start: () => { if (towerfield.ally) Quests.set('vencer_towerfield', 0); }, reset: () => towerfield.leave() },
   elementalista: { name: 'Elementalista Embriagado', unit: Elementalista, cfg: CONFIG_ELEMENTALISTA, zone: 'mata', at: { x: PACTO_EM.x - 5, z: PACTO_EM.z + 3 }, on: () => Pacto.luta, start: () => { DevPacto.ate('batalha_iniciada'); Pacto.espera = 9; Pacto.lutar(); }, reset: () => { Pacto.parar(); Pacto.espera = 2; } } };
@@ -15395,7 +15447,7 @@ const PRECOS = { ...Object.fromEntries(EQUIP_MONTARIA.map(e => [e[0], e[6]])),
   arma_espada: [150, 420], arma_adagas: [160, 450], arma_lanca: [170, 480], arma_katana: [180, 500], arma_foice_combate: [190, 520], arma_manopla: [160, 450], arma_pistola: [220, 620], arma_besta: [220, 620], armadura_1: [200, 580], arma_manopla_slime: [120, 420], arma_adagas_lupinas: [150, 520], armadura_4: [200, 700], armadura_5: [380, 1300], armadura_6: [480, 1700], arma_manopla_basalto: [330, 1150], armadura_7: [220, 760], arma_arco_silvestre: [180, 620],
   runa_lamina: [55, 170], runa_botas: [55, 170], runa_vigor: [70, 210], runa_pulso: [80, 240], runa_voltaico: [200, 600], runa_olho: [320, 950] };
 /** Nunca podem ser vendidos: itens-chave, prêmios únicos e o que a história entrega. */
-const SEM_VENDA = new Set(['mapa_budun', 'arma_katana', 'arma_foice_combate', 'vara_pesca', 'arma_presas', 'armadura_2', 'armadura_3']);
+const SEM_VENDA = new Set(['mapa_budun', 'arma_katana', 'arma_foice_combate', 'vara_pesca', 'arma_presas', 'armadura_2', 'armadura_3', 'arma_manopla_golem', 'mascara_golem', 'mt_golem_basalto']);
 /** Ramo de cada item no comércio. É por ele que cada comerciante diz o que compra e o que valoriza. */
 const RAMOS = {
   metais: ['Metais e minérios', 'pedra', 'silex', 'carvao', 'minerio_ferro', 'lingote_ferro', 'cristal'], madeiras: ['Madeira e construção', 'galho', 'madeira', 'resina', 'tabua', 'madeira_tratada', 'corda', 'cola'], plantas: ['Plantas', 'erva', 'cogumelo', 'folha', 'semente', 'mel', 'fertilizante', ...Object.keys(PLANTACOES).map(k => 'sem_' + k)],
@@ -15447,7 +15499,7 @@ const ENCOMENDAS = {}; for (const [id, npc, item, n, ac, af, o] of [
 ]) ENCOMENDAS[id] = { npcSolicitante: npc, itemSolicitado: item, quantidade: n, recompensaAC: ac, recompensaAfinidade: af, condicoesDisponibilidade: o || {} };
 Object.assign(CONFIG_ECONOMIA, { multCompra: 1, multVenda: 1, encomendasDia: 3, encomendaPrazo: 2 });
 /** MOEDAS POR FEITO. primeira = só uma vez por save; repetida = das outras vezes. Criatura comum não dá moeda. Baú de tesouro novo: uma linha em baus e Recompensas.bau(id) ao abrir. */
-const PREMIOS_AC = { chefes: { voltriz: { primeira: 350, repetida: 60 }, towerfield: { primeira: 250, repetida: 40 }, ferrux: { primeira: 180, repetida: 30 } }, baus: { mina_sala: { primeira: 60, repetida: 0 } } };
+const PREMIOS_AC = { chefes: { voltriz: { primeira: 350, repetida: 60 }, towerfield: { primeira: 250, repetida: 40 }, ferrux: { primeira: 180, repetida: 30 }, golem_basalto: { primeira: 300, repetida: 50 } }, baus: { mina_sala: { primeira: 60, repetida: 0 }, ravina_1: { primeira: 60, repetida: 0 }, ravina_2: { primeira: 60, repetida: 0 }, ravina_3: { primeira: 60, repetida: 0 } } };
 /** Moedas das missões, somadas ao que elas já davam. */
 for (const [id, ac] of Object.entries({ novo_comeco: 25, pegadas_estranhas: 30, beira_lago: 20, remedio_feridos: 40, estoque_perdido: 50, cercas_quebradas: 60, ferramentas_verdade: 70, nosso_lar: 250, jornada_voltrix: 80, jornada_woodanyks: 100, jornada_towerfield: 100, jornada_nevoas: 150 })) MISSOES_VILA[id].recompensas = { ...MISSOES_VILA[id].recompensas, ac };
 
@@ -15539,7 +15591,7 @@ const Loja = { est: {}, rec: {},
   /** Avisos que não impedem a venda. */
   usos(id) { const L = [], r = Receitas.alvo; if (r?.ingredientes[id] > 0) L.push(`${r.ferreiro ? 'aprimorar' : 'receita'} ${r.nome}`); for (const k of Missoes.ras) if (Missoes.viva(Missoes.estado(k)) && MISSOES_VILA[k].objetivos.some(o => o.item === id)) L.push(`missão ${MISSOES_VILA[k].nome}`); return L; },
   /** Números que valem a pena comparar: [nome, valor, texto, 1 = maior é melhor / -1 = menor é melhor]. */
-  atributos(i) { const p = i.propriedades, t = (v, d = 0) => v.toFixed(d).replace('.', ','); if (p.armadura) return [['Defesa', CONFIG_ARMOR[p.armadura].def * 100, v => `${t(v)}%`, 1]]; if (p.ferramenta) return p.ritmo ? [['Golpes a menos', p.menos || 0, v => t(v), 1], ['Segundos por golpe', p.ritmo, v => t(v, 2), -1]] : []; if (!p.arma) return []; const W = CONFIG_WEAPONS[p.arma], b = W.basic, C = b.carga, G = b.combo ? b.combo.map(g => ({ ...b, ...g })) : [b], md = f => G.reduce((s, g) => s + f(g), 0) / G.length, dano = C ? C.dmg[1] : md(g => g.dmg), T = C ? C.max + b.cast + .15 : md(g => max(g.cd, g.cast)), z = b.zone;
+  atributos(i) { const p = i.propriedades, t = (v, d = 0) => v.toFixed(d).replace('.', ','); if (p.armadura) return [['Defesa', CONFIG_ARMOR[p.armadura].def * 100, v => `${t(v)}%`, 1]]; if (p.mascara) return [['Armadura extra', MascaraGolem.DEF * 100, v => `+${t(v)}%`, 1], ['Minérios ao minerar', MascaraGolem.MINERIO * 100, v => `+${t(v)}%`, 1]]; if (p.ferramenta) return p.ritmo ? [['Golpes a menos', p.menos || 0, v => t(v), 1], ['Segundos por golpe', p.ritmo, v => t(v, 2), -1]] : []; if (!p.arma) return []; const W = CONFIG_WEAPONS[p.arma], b = W.basic, C = b.carga, G = b.combo ? b.combo.map(g => ({ ...b, ...g })) : [b], md = f => G.reduce((s, g) => s + f(g), 0) / G.length, dano = C ? C.dmg[1] : md(g => g.dmg), T = C ? C.max + b.cast + .15 : md(g => max(g.cd, g.cast)), z = b.zone;
     return [['Dano por golpe', dano, v => t(v), 1], ['Dano por segundo', dano / T, v => t(v), 1], ['Postura', C ? C.poise[1] : md(g => g.poise), v => t(v), 1], ['Alcance (m)', C ? C.range[1] : z ? z.len || z.r : b.shot.range, v => t(v, 1), 1], ['Velocidade ao andar', W.moveMul * 100, v => `${t(v)}%`, 1]]; },
   /** O que está em uso e concorre com este item. */
   rival(i) { const p = i.propriedades; return p.arma ? ITEMS['arma_' + P.weapon] : p.armadura ? ITEMS['armadura_' + LOOK.armor] : p.ferramenta ? Tools.best(p.ferramenta) : null; } };
@@ -17093,7 +17145,7 @@ const Saves = {
     Porte.zerar(); Tune.load(); loadLook(desdeInicio(novo)); Cust.fix(); Reward.on = load('brumas-boss') === '1'; Maestria.load(novo); Prog.pend = false; P.elixir = 0; Prog.load(); Slots.montar(); Slots.load(); AtalhosArma.load(); Avisos.limpar(); Estamina.carregar(); LayoutHud.load(); Bag.load(); Receitas.load();
     Found.set.clear(); Found.queue.length = 0; Avisos.limpar(); World.seen = load('athlas-secret') === '1'; Found.init(); Quests.n = {}; Quests.init(); Gates.read(); Nodes.clearTemp(); Stations.clearTemp(); Nodes.load(); Gates.say = ''; Zone.cp = load('athlas-cp') === '1'; Amora.load(novo); World.sync();
     const s = load('brumas-season'), w = load('athlas-clima'); Sky.season = SEASONS[s] ? s : 'verao'; Ambient.set(SEASONS[Sky.season]); Sky.run = load('athlas-ciclo') !== '0'; Sky.speed = 1; Heroi.load(); Lugar.hora(); Weather.now = WEATHER[w] ? w : 'limpo'; Mini.reveal = false; Mini.paint(); Mini.restore(); Mini.dirty = false; Mini.t = 0;
-    Roster.init(); Fight.reset(); towerfield.leave(); towerfield.sync(); Quintal.posicionar(); Quintal.reiniciar(); Treino.expor(); Respawn.load(); Bestiario.load(); Raras.load(); Potro.load(); Receitas.abrir(); Mestres.torre();
+    Roster.init(); Fight.reset(); towerfield.leave(); towerfield.sync(); Quintal.posicionar(); Quintal.reiniciar(); Treino.expor(); Respawn.load(); GolemBasalto.load(); Bestiario.load(); Raras.load(); Potro.load(); Receitas.abrir(); Mestres.torre();
     Object.assign(P, { dead: 0, stun: 0, cds: {}, shield: 0, passive: 0, haste: 0, hp: STATS.hp, iframes: 1 }); P.push.x = P.push.z = 0; document.body.classList.remove('stun'); Rigs.use(); Rigs.dress(); equip(kit); Reward.draw();
     const q = Amora.inicial(); P.pos.set(q.x, 0, q.z); P.vel.x = P.vel.z = 0; Mascot.root.position.set(q.x, 2, q.z); Zone.snap(); Zone.draw(); Env.ck = ''; Env.draw(); Hud.refresh(); DevView.reset(); Dev.mode(); Lugar.voltar(); Historia.aplicar(); Arsenal.voltar(); },
   GUIA: 'Visite seu esconderijo de infância',
@@ -17233,7 +17285,7 @@ const COLUNA_BAG = {
   todos: ['Todos', 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z', 'todos'],
   armas: ['Armas', 'M20 3l-1 5L9 18l-3-3L16 5zM4 13l7 7M7 17l-4 4', 'equipamentos', i => i.propriedades.arma && !ALCANCE.test(tipoArma(i.propriedades.arma))],
   arcos: ['Arcos e tiro', 'M6 3c9 2 13 7 12 18M6 3l12 18M4 20L18 6M18 6h-5M18 6v5', 'equipamentos', i => i.propriedades.arma && ALCANCE.test(tipoArma(i.propriedades.arma))],
-  armaduras: ['Armaduras e runas', 'M8 3l4 3 4-3 5 4-3 4v10H6V11L3 7z', 'equipamentos', i => i.propriedades.armadura || i.propriedades.runa],
+  armaduras: ['Armaduras e runas', 'M8 3l4 3 4-3 5 4-3 4v10H6V11L3 7z', 'equipamentos', i => i.propriedades.armadura || i.propriedades.mascara || i.propriedades.runa],
   consumiveis: ['Alimentos e consumíveis', 'M12 7c-3-3-8-1-8 5 0 5 4 9 8 8 4 1 8-3 8-8 0-6-5-8-8-5zM12 7c0-2 1-4 3-4', 'consumiveis'],
   materiais: ['Materiais', 'M12 2l8 6-8 14L4 8zM4 8h16M9 8l3 14 3-14', 'materiais'],
   recursos: ['Recursos', 'M5 20C4 10 10 4 20 4c1 10-5 16-13 14M5 20c2-5 5-8 9-10', 'recursos'],
@@ -17249,7 +17301,7 @@ Object.assign(Menu, {
   coluna() { const L = Object.keys(COLUNA_BAG).filter(k => k === 'todos' || k === 'colecao' || (k === 'maestria' ? Interface.maestria : this.pilhas(k).length)); if (this.fil === 'equipamentos') this.fil = L.find(k => COLUNA_BAG[k][3] && this.pilhas(k).some(([i]) => i.id === this.it)) || 'todos'; if (!L.includes(this.fil)) this.fil = 'todos'; return L.map(k => `<button data-a="fil" data-v="${k}" aria-pressed="${k === this.fil}" aria-label="${COLUNA_BAG[k][0]}" title="${COLUNA_BAG[k][0]}">${svg(COLUNA_BAG[k][1])}</button>`).join(''); },
   /** Símbolo do canto do slot: elemento da arma, passiva exclusiva, comida, bebida ou item rápido. */
   marca(i) { const p = i.propriedades, id = p.arma && PERFIS_ASCENSAO[p.arma]?.identidade; if (id && ICON[id]) return `<s style="color:${CONFIG_ELEMENTS[id]?.css || '#e7c15a'}">${svg(ICON[id])}</s>`; if ((p.arma || p.armadura) && Comparador.passiva(i)) return `<s style="color:#e7c15a">${svg(COLUNA_BAG.maestria[1])}</s>`; const c = COMIDAS[i.id]; return c ? `<s style="color:${c.tipo === 'bebida' ? '#58c3ee' : '#f0a030'}">${svg(c.tipo === 'bebida' ? 'M12 3c4 5 6.500 8 6.500 11.500a6.500 6.500 0 0 1-13 0C5.500 11 8 8 12 3z' : COLUNA_BAG.consumiveis[1])}</s>` : ''; },
-  poder(i, n) { const p = i.propriedades; return n > 1 || i.maxStack > 1 ? `<em>${n}</em>` : p.arma ? `<em class="nva">LV ${Maestria.nivel(p.arma)}</em>` : p.armadura ? `<em class="nva">${Math.round(CONFIG_ARMOR[p.armadura].def * 100)}%</em>` : ''; },
+  poder(i, n) { const p = i.propriedades; return n > 1 || i.maxStack > 1 ? `<em>${n}</em>` : p.arma ? `<em class="nva">LV ${Maestria.nivel(p.arma)}</em>` : p.armadura ? `<em class="nva">${Math.round(CONFIG_ARMOR[p.armadura].def * 100)}%</em>` : p.mascara ? `<em class="nva">+${Math.round(MascaraGolem.DEF * 100)}%</em>` : ''; },
   /** Atual ▸ novo, com as mesmas contas da loja. */
   compara(i, mx = 9) { const A = Loja.atributos(i).slice(0, mx); if (!A.length) return ''; const rv = Loja.rival(i), B = rv && rv !== i ? Loja.atributos(rv) : null; return `<div class="cps">${A.map(([n, v, t, s], k) => { const b = B?.[k]?.[1], d = b === undefined ? 0 : (v - b) * s; return `<span><small>${n}</small>${b === undefined ? '' : `<i>${t(b)}</i><u aria-label="passa para"></u>`}<b class="${d > 1e-6 ? 'ok' : d < -1e-6 ? 'no' : ''}">${t(v)}</b></span>`; }).join('')}</div>`; },
   efeito(i) { const q = (i.propriedades.arma || i.propriedades.armadura) && Comparador.passiva(i); return q ? `<span class="efp" title="${q.texto}">${svg(COLUNA_BAG.maestria[1])}${q.nome}</span>` : ''; },
@@ -17265,7 +17317,7 @@ Object.assign(Menu, {
   /** Só o que pode sumir sem fazer falta: pilhas comuns, sem proteção e que não são de missão. */
   descarta: i => !i.unico && i.maxStack > 1 && i.categoria !== 'itens_chave' && !Bag.prot.has(i.id) && Prog.items[i.id] > 0,
   item(i) { const R = RARIDADES[i.raridade], p = i.propriedades, n = Bag.count(i.id), on = this.worn(i), bt = (a, v, t, off, go = 1) => `<button class="${go ? 'go' : ''}" data-a="${a}" data-v="${v}" ${off ? 'disabled' : ''}>${t}</button>`, uso = i.utilizacoes, recs = i.receitasRelacionadas.filter(k => Receitas.has(k) && (RECEITAS[k].ingredientes[i.id] > 0 || RECEITAS[k].grupo?.lista.includes(i.id))), faz = Receitas.has(i.id), full = i.no && P.hp >= STATS.hp;
-    const act = p.arma ? bt('wp', p.arma, on ? 'Em uso' : 'Equipar', on) : p.armadura ? bt('armor', p.armadura, on ? 'Remover' : 'Equipar', false, !on) : p.runa ? bt('rune', p.runa, on ? 'Remover' : 'Equipar', false, !on) : i.slotRapido ? bt('use', i.id, Consumo.motivo(i.id) || p.rotulo || 'Usar', !!Consumo.motivo(i.id)) : i.use ? bt('use', i.id, full ? i.no() : p.rotulo || 'Usar', full) : '';
+    const act = p.arma ? bt('wp', p.arma, on ? 'Em uso' : 'Equipar', on) : p.armadura ? bt('armor', p.armadura, on ? 'Remover' : 'Equipar', false, !on) : p.mascara ? bt('mascara', p.mascara, on ? 'Remover' : 'Equipar', false, !on) : p.runa ? bt('rune', p.runa, on ? 'Remover' : 'Equipar', false, !on) : i.slotRapido ? bt('use', i.id, Consumo.motivo(i.id) || p.rotulo || 'Usar', !!Consumo.motivo(i.id)) : i.use ? bt('use', i.id, full ? i.no() : p.rotulo || 'Usar', full) : '';
     return `<aside class="invd bgd" style="--r:${R.css}"><div class="bgt"><header><b>${i.nome}</b>${estrelas(R)}<small><span>${R.nome}</span> · ${CATEGORIAS[i.categoria]}${i.unico || i.maxStack === 1 ? '' : ` · ${n}`}</small></header><div class="cpl">${this.compara(i, 3)}${this.efeito(i)}</div><p class="ds">${i.descricao}</p>${COMIDAS[i.id] ? Comida.ficha(i) : ''}${Modificadores.nota(i.id)}${i.id === 'elixir' && P.elixir > 0 ? `<p>Ativo: ${Math.ceil(P.elixir)} s restantes.</p>` : ''}${p.arma ? `<button class="maL" data-a="mver" data-v="${p.arma}"><b>LV ${Maestria.nivel(p.arma)}</b>${TelaMaestria.barra(Maestria.ficha(p.arma))}<small>Ver maestria</small></button>` : ''}<dl>${EquipCriaturas.linhas(i)}<dt>Onde achar</dt><dd>${i.origem}</dd><dt>Serve para</dt><dd>${uso.join('. ')}</dd><dt>Valor de venda</dt><dd>${i.podeVender ? `${dinheiro(i.precoVenda)} AC` : 'Não pode ser vendido'}</dd>${i.categoria === 'materiais_criaturas' && i.podeVender ? `<dt>Paga mais</dt><dd>${Loja.especialistas(i).map(c => NPCS[c].nome).join(' e ') || 'Ninguém em especial'}</dd>` : ''}</dl>${recs.length ? `<small>Receitas que usam este item</small><div class="rs">${recs.map(k => `<button data-a="rec" data-v="${k}">${ITEMS[RECEITAS[k].itemProduzido].icone}${RECEITAS[k].nome}</button>`).join('')}</div>` : ''}</div>
       <div class="bga">${act}${p.arma || p.armadura ? `<button class="fic" data-a="eqv" data-v="${i.id}">Comparar</button>` : ''}${faz ? `<button data-a="rec" data-v="${i.id}">Como fabricar</button>` : ''}${this.btProt(i)}${this.descarta(i) ? `<button data-a="mdesc" data-v="${i.id}" class="dsc">${this.dc === i.id ? 'Confirmar descarte de 1' : 'Descartar 1'}</button>` : ''}</div></aside>`; },
   dc: '',
@@ -18583,7 +18635,7 @@ const MASSA_CORPO = {
   esqueleto: 1.2, lobo: 1.2, gamba_mimico: 1.2, voltrix: 1.2, soldado_arremessador: 1.3, slime_verde: 1.4, slime_venenoso: 1.5, primata_moita: 1.5, soldado_comum: 1.5, mugo: 1.6, veado: 1.6, javali: 1.8, slime_ferruginoso: 2, aranha_pedra: 2,
   cavalo_amora: 5, potro: 5, coruja_urso: 5, lebre_amora: 4.2, pintinho_gigante: 5, cabrito: 5,
   bisao_serra: 12, caracol_gigante: 12, besouro_rinoceronte: 9.5, besouro_basalto: 12, besouro_escavador: 12, soldado_defensor: 12, bruto: 12, bumblebear: 12, elementalista: 12,
-  ferrux: Infinity, voltriz: Infinity, towerfield: Infinity, dragao: Infinity, boneco: Infinity };
+  ferrux: Infinity, golem_basalto: Infinity, voltriz: Infinity, towerfield: Infinity, dragao: Infinity, boneco: Infinity };
 /** Corpo comprido, medido nos modelos: r = meia largura, l = do centro até o fim da parte reta, c = quanto o centro fica à frente. Só para contato entre corpos; a passagem por paredes usa a medida da montaria. */
 const CAPSULA_CORPO = { cavalo_amora: { r: .6, l: .5, c: -.16 }, bisao_serra: { r: .78, l: .56, c: 0 }, coruja_urso: { r: .92, l: .36, c: .1 }, lebre_amora: { r: .44, l: .36, c: 0 }, besouro_rinoceronte: { r: .78, l: .42, c: 0 } };
 const CONFIG_CORPOS = { ancora: 3, vezes: 3, solta: 16, espera: .7, passo: 1.9, volta: 2.6 };
@@ -18844,7 +18896,11 @@ const EquipMontaria = { ft: -99,
   G: new Map(),
   malha(m) { const F = Montarias.esp(m), C = F.corpo, A = F.assento, r = C.raio, h = C.altura, t = C.forma === 'tronco', eq = m.eq, key = [m.esp, A.alto, A.frente, ...Object.values(eq)].join(); let g = this.G.get(key); if (g) return g; const D = G_.drum, B = G_.box, k = { keep: 1 }, cor = id => new THREE.Color(EQUIPAMENTOS_MONTARIA[id].cor).getHex(), L = [], y = t ? r + .45 : h * .42;
     if (eq.sela) { const c = cor(eq.sela), Y = A.alto, Z = A.frente; L.push(part(D, 0x7a3a1e, 0, Y + .02, Z, { s: [.5, .08, .56], ...k }), part(D, c, 0, Y + .07, Z, { s: [.34, .08, .42], ...k }), part(G_.arch, 0xffcf3a, 0, Y + .06, Z + .44, { s: [.17, .2, .2], glow: .12, ...k }), part(G_.arch, 0xffcf3a, 0, Y + .06, Z - .44, { s: eq.sela === 'sela_combate' ? [.34, .48, .3] : [.24, .22, .2], glow: .12, ...k }), ...[-1, 1].map(s => part(B, 0x7a3a1e, s * .5, Y - .22, Z, { s: [.08, .5, .3], ...k }))); if (eq.sela === 'sela_carga') L.push(...[-1, 1].map(s => part(B, 0xd9a45a, s * (r + .12), Y - .45, Z - .45, { s: [.34, .42, .5], ...k }))); }
-    if (eq.corpo) { const c = cor(eq.corpo); L.push(...(t ? [-.55, .2, .95].map((z, i) => part(D, i % 2 ? c : new THREE.Color(c).multiplyScalar(.82).getHex(), 0, y, z * r, { s: [r * 1.07, r * .62, r * 1.07], rx: PI / 2, ...k })) : [.24, .56].map((q, i) => part(D, i ? c : new THREE.Color(c).multiplyScalar(.82).getHex(), 0, h * q, 0, { s: [r * 1.1, h * .24, r * 1.1], ...k })))); }
+    if (eq.corpo) { const c = cor(eq.corpo); L.push(...(t ? [-.55, .2, .95].map((z, i) => part(D, i % 2 ? c : new THREE.Color(c).multiplyScalar(.82).getHex(), 0, y, z * r, { s: [r * 1.07, r * .62, r * 1.07], rx: PI / 2, ...k })) : [.24, .56].map((q, i) => part(D, i ? c : new THREE.Color(c).multiplyScalar(.82).getHex(), 0, h * q, 0, { s: [r * 1.1, h * .24, r * 1.1], ...k }))));
+      if (eq.corpo === 'mt_golem_basalto') {
+        L.push(...(t ? [-.55, .95].map(z => part(D, 0xe2b144, 0, y, z * r, { s: [r * 1.12, r * .16, r * 1.12], rx: PI / 2, ...k })) : [part(D, 0xe2b144, 0, h * .4, 0, { s: [r * 1.14, h * .1, r * 1.14], ...k })]));
+        for (const s of [-1, 1]) L.push(part(G_.cone, 0xa342ff, s * r * .92, (t ? y + r * .48 : h * .65), t ? r * .2 : 0, { s: [.18, .44, .18], rz: -s * .55, glow: .9, ...k }));
+      } }
     if (eq.cabeca) L.push(t ? part(D, cor(eq.cabeca), 0, y + r * .5, r * 1.6, { s: [r * .55, .16, r * .4], rx: PI / 2, ...k }) : part(D, cor(eq.cabeca), 0, h * .98, 0, { s: [r * 1.05, .14, r * 1.05], ...k }));
     if (eq.membros) { const c = cor(eq.membros); L.push(...(t ? [-1, 1].flatMap(x => [-1, 1].map(z => part(D, c, x * r * .55, .26, z * r * .95, { s: [r * .29, .34, r * .29], ...k }))) : [part(D, c, 0, .16, 0, { s: [r * 1.12, .26, r * 1.12], ...k })])); }
     if (eq.acessorio) L.push(...[-.5, 0, .5].map(a => part(G_.dot, cor(eq.acessorio), sin(a) * r * 1.02, t ? y - r * .35 : h * .7, t ? r * 1.62 : cos(a) * r * 1.08, { s: .1, glow: .15, ...k })));
@@ -21650,7 +21706,7 @@ class Rato extends Monstro {
 }
 
 /** Quem cria criatura chama aqui: a espécie escolhe a própria IA. */
-const criaMonstro = (tipo, x, z) => (tipo = APELIDO_CRIATURA[tipo] || tipo) === 'besouro_basalto' ? new Basalsito(tipo, x, z) : tipo === 'primata_moita' ? new Primata(tipo, x, z) : tipo === 'aranha_pedra' ? new Aranha(tipo, x, z) : tipo === 'caracol_gigante' ? new Caracol(tipo, x, z) : tipo === 'rato_mineiro' ? new Rato(tipo, x, z) : tipo === 'besouro_escavador' ? new Escavador(tipo, x, z) : tipo === 'morcego_caverna' ? new Morcego(tipo, x, z) : tipo === 'gamba_mimico' ? new Gamba(tipo, x, z) : CRIATURAS[tipo].corpo === 'slime' ? new Slime(tipo, x, z) : new Monstro(tipo, x, z);
+const criaMonstro = (tipo, x, z) => (tipo = APELIDO_CRIATURA[tipo] || tipo) === 'golem_basalto' ? new GolemBicho(tipo, x, z) : tipo === 'besouro_basalto' ? new Basalsito(tipo, x, z) : tipo === 'primata_moita' ? new Primata(tipo, x, z) : tipo === 'aranha_pedra' ? new Aranha(tipo, x, z) : tipo === 'caracol_gigante' ? new Caracol(tipo, x, z) : tipo === 'rato_mineiro' ? new Rato(tipo, x, z) : tipo === 'besouro_escavador' ? new Escavador(tipo, x, z) : tipo === 'morcego_caverna' ? new Morcego(tipo, x, z) : tipo === 'gamba_mimico' ? new Gamba(tipo, x, z) : CRIATURAS[tipo].corpo === 'slime' ? new Slime(tipo, x, z) : new Monstro(tipo, x, z);
 
 /* ═════════════════════════ SLIMES ═════════════════════════
    CONFIG, cores e tamanhos → src/enemies/slime/config.js
@@ -22863,6 +22919,655 @@ class Basalsito extends Monstro {
   morrer(dt) { if (!this.td) { this.fareja = 0; LascasRato.joga(this.pos.x, this.e.C.altura * .7, this.pos.z, 8, { forca: 3, sobe: 5, rubi: 0, tam: this.porte }); } super.morrer(dt); }
 }
 
+
+
+/* ═════════════════════════ GOLEM DE BASALTO (BOSS DA RAVINA) ══════════════
+   → src/data/golemBasalto.js + src/enemies/RostoGolem.js + src/enemies/CorpoGolem.js + src/enemies/GolemBasalto.js
+   + src/combat/Cristalizacao.js + src/armor/MascaraGolem.js */
+const GOLEM_BASALTO_MODEL_URL = './models/Golem_de_basalto.glb';
+const CONFIG_GOLEM = {
+  escala: 1.72, raivaEm: .5, raiva: .78, sai: 29, acorda: 12.5, brilho: 1,
+  olhos: { y: 1.535, z: .945, larg: .29, alt: .105, curva: .24, pitch: 0, escala: 1 },
+  boca:  { y: 1.405, z: .952, larg: .165, alt: .062, curva: .2,  pitch: 0, escala: 1 }
+}, FABRICA_GOLEM = structuredClone(CONFIG_GOLEM);
+const EXPRESSOES_GOLEM = { stern: 'Guardião (stern)', furious: 'Fúria (furious)', roar: 'Rugido (roar)', hurt: 'Dano (hurt)' };
+const ESTADOS_GOLEM = { parado: 'Guarda (idle)', deslize: 'Deslize Serpentino', esmagamento: 'Esmagamento Sísmico', soco: 'Soco Cruzado', cristais: 'Erupção de Cristais', varrida: 'Varrida Serpentina', rugido: 'Rugido', dor: 'Dano', queda: 'Derrota' };
+const DEDOS_GOLEM_E = [['Bone_025', 'Bone_024', 'Bone_023'], ['Bone_028', 'Bone_027', 'Bone_026'], ['Bone_031', 'Bone_030', 'Bone_029'], ['Bone_034', 'Bone_033', 'Bone_032'], ['Bone_037', 'Bone_036', 'Bone_035']];
+const DEDOS_GOLEM_D = [['Bone_040', 'Bone_039', 'Bone_038'], ['Bone_043', 'Bone_042', 'Bone_041'], ['Bone_046', 'Bone_045', 'Bone_044'], ['Bone_049', 'Bone_048', 'Bone_047'], ['Bone_052', 'Bone_051', 'Bone_050']];
+const CAUDA_GOLEM = ['Bone_012', 'Bone_011', 'Bone_010', 'Bone_009', 'Bone_008', 'Bone_007', 'Bone_006'];
+const COLUNA_GOLEM = ['Bone_005', 'Bone_004', 'Bone_003', 'Bone_002', 'Bone_001'];
+
+/* ---- CRISTALIZAÇÃO (Passiva das Manoplas do Golem: 10 hits → 3,5 s imóvel em cristais roxos) ---- */
+const Cristalizacao = { HITS: 10, DUR: 3.5, DECAY: 6, vivos: new Map(), pool: [], mat: null, matIn: null,
+  criarJaula() {
+    if (!this.mat) {
+      this.mat = heroMat(0x9b3eff, [.75, .7, .85], { transparent: true, opacity: .82, flatShading: true });
+      this.mat.emissive.setHex(0x6d1fc2); this.mat.emissiveIntensity = .55;
+      this.matIn = new THREE.MeshBasicMaterial({ color: 0xe6b8ff, transparent: true, opacity: .62, depthWrite: false });
+    }
+    const g = new THREE.Group(); g.userData.skipOutline = true;
+    const cone = new THREE.ConeGeometry(.24, 1.35, 5);
+    for (let i = 0; i < 6; i++) {
+      const a = i / 6 * PI * 2 + .25, r = .62 + (i % 2) * .12, h = 1.05 + (i % 3) * .28;
+      const m = new THREE.Mesh(cone, this.mat);
+      m.position.set(cos(a) * r, h * .45, sin(a) * r);
+      m.rotation.set(sin(a) * .32, a, -cos(a) * .32);
+      m.scale.set(.85 + (i % 2) * .3, h, .85 + (i % 2) * .3);
+      m.renderOrder = 1.6; m.userData.skipOutline = true; g.add(m);
+    }
+    const core = new THREE.Mesh(new THREE.OctahedronGeometry(.58, 0), this.matIn);
+    core.scale.set(1, 1.45, 1); core.position.y = .85; core.renderOrder = 1.7; core.userData.skipOutline = true; g.add(core);
+    scene.add(g); return g;
+  },
+  hit(e) {
+    if (!e || e.dead || e.immune || e.fx?.cristal > 0) return;
+    e.crisT = this.DECAY; e.crisN = (e.crisN || 0) + 1;
+    const at = e.hitAt?.() || e.pos;
+    burst(at.x, (e.y || 0) + 1.1, at.z, 0xb54cff, 4, 2.8, 3.2, { size: .8, life: .32 });
+    if (e.crisN < this.HITS) {
+      if (e.crisN === 5 || e.crisN >= 8) floatText(at, (e.boss ? 3.2 : 2.35), `Cristal ${e.crisN}/${this.HITS}`, '#d99bff', 19);
+      return;
+    }
+    e.crisN = 0; e.crisT = 0;
+    this.prender(e, this.DUR);
+  },
+  prender(e, dur = this.DUR) {
+    e.fx.cristal = max(e.fx.cristal || 0, dur);
+    e.cancel?.();
+    if (e.vel) { e.vel.x = 0; e.vel.z = 0; }
+    const at = e.hitAt?.() || e.pos;
+    let g = this.vivos.get(e);
+    if (!g) { g = this.pool.pop() || this.criarJaula(); g.visible = true; this.vivos.set(e, g); }
+    const k = clamp((e.r || .7) * 1.35, .75, 2.4);
+    g.position.set(at.x, 0, at.z); g.scale.set(k, k * (e.boss ? 1.25 : 1), k);
+    ringFx(at.x, at.z, 1.5 * k, 0xb54cff, .55);
+    burst(at.x, 1.2, at.z, 0xc86bff, 18, 4.5, 5.5, { size: 1.3, life: .55 });
+    Sound.playStone(at, 85); addShake(.18);
+    floatText(at, (e.boss ? 3.3 : 2.5), 'CRISTALIZADO!', '#e2a8ff', 30);
+    Passivas.pulsar('cristalizacao');
+  },
+  soltar(e, quebrou = true) {
+    const g = this.vivos.get(e);
+    if (g) { g.visible = false; this.vivos.delete(e); this.pool.push(g); }
+    if (quebrou && e?.pos) {
+      burst(e.pos.x, 1.1, e.pos.z, 0xb54cff, 14, 4.2, 5, { size: 1.2, life: .45 });
+      burst(e.pos.x, 1.1, e.pos.z, 0xffe4ff, 6, 3.2, 4, { size: .8, life: .3 });
+      Sound.playStone(e.pos, 65);
+    }
+  },
+  update(dt) {
+    for (const d of dummies) {
+      if (d.crisT > 0 && !(d.fx?.cristal > 0)) { d.crisT -= dt; if (d.crisT <= 0) { d.crisN = 0; d.crisT = 0; } }
+    }
+    for (const [e, g] of [...this.vivos]) {
+      if (!e || e.dead || e.gone || !(e.fx?.cristal > 0) || !dummies.includes(e)) { this.soltar(e, !e?.dead); continue; }
+      const p = e.hitAt?.() || e.pos;
+      g.position.set(p.x, 0, p.z);
+      g.rotation.y += dt * .35;
+    }
+  }
+};
+
+/* ---- MÁSCARA DO GOLEM (3D procedural vestida no rosto do herói) ---- */
+Object.assign(MascaraGolem, {
+  montar() {
+    const g = new THREE.Group(); g.name = 'mascara_golem_3d';
+    const b = bench(0, 0, 1);
+    const OURO = 0xe4b344, OURO_CL = 0xffe07d, OURO_ES = 0x9b6d18, ESCURO = 0x1b1220, ROXO = 0xb54cff, ROXO_CL = 0xecc4ff;
+    b.put(new THREE.BoxGeometry(.085, .175, .25).translate(.205, .175, 0), OURO, { flat: 1 });
+    b.put(new THREE.BoxGeometry(.095, .052, .275).translate(.222, .248, 0), OURO_CL, { flat: 1 });
+    b.put(new THREE.BoxGeometry(.07, .058, .105).translate(.248, .165, 0), OURO_CL, { flat: 1 });
+    b.put(new THREE.BoxGeometry(.075, .062, .185).translate(.225, .092, 0), OURO, { flat: 1 });
+    b.put(new THREE.BoxGeometry(.03, .016, .11).translate(.266, .095, 0), ESCURO, { flat: 1, ink: false });
+    for (const s of [-1, 1]) {
+      b.put(new THREE.BoxGeometry(.026, .042, .082).rotateX(s * .22).translate(.252, .206, s * .066), ESCURO, { flat: 1, ink: false });
+      b.put(new THREE.BoxGeometry(.022, .024, .058).rotateX(s * .22).translate(.262, .204, s * .066), ROXO, { flat: 1, ink: false, glow: 1.4 });
+      b.put(new THREE.BoxGeometry(.016, .01, .022).translate(.27, .21, s * .06), ROXO_CL, { flat: 1, ink: false, glow: 1.6 });
+      b.put(new THREE.BoxGeometry(.065, .055, .068).translate(.215, .148, s * .108), OURO_ES, { flat: 1 });
+      let p0 = [.17, .25, s * .125];
+      for (const [x, y, z, r] of [[.14, .27, s * .215, .044], [.12, .33, s * .278, .034], [.13, .415, s * .285, .021], [.16, .475, s * .255, .009]]) {
+        const p1 = [x, y, z]; b.put(rodTo(p0, p1, r, 6), OURO_CL, { flat: 1 }); p0 = p1;
+      }
+      b.put(new THREE.TorusGeometry(.042, .01, 5, 8).rotateY(PI / 2).translate(.155, .26, s * .165), OURO_ES, { flat: 1 });
+    }
+    const geo = forge(b.L);
+    const fill = new THREE.Mesh(geo.fill, armMat), ink = new THREE.Mesh(geo.ink, heroInk);
+    ink.userData.ink = true; g.add(fill, ink);
+    g.traverse(o => { o.layers.set(0); o.frustumCulled = false; });
+    return g;
+  },
+  update() {
+    const on = this.tem && this.equipada && !P.dead;
+    const pai = rig.rosto?.parent || rig.head;
+    const k = on ? [rig.spin?.id, LOOK.armor, pai?.id].join('|') : '';
+    if (k === this.chave) return;
+    this.chave = k;
+    if (this.g) this.g.removeFromParent();
+    if (!on || !pai) return;
+    this.g ||= this.montar();
+    pai.add(this.g);
+    this.g.position.set(0, 0, 0);
+    this.g.rotation.set(0, 0, 0);
+    this.g.scale.setScalar(1);
+  }
+});
+
+/* ---- ROSTO 2D 100% PROCEDURAL EM CANVAS (ancorado em Bone_021) ---- */
+const RostoGolem = {
+  PECAS: [['olhos', 'golem_olhos', 1], ['boca', 'golem_boca', 1.1]],
+  olhos(g, S) {
+    const W = g.canvas.width, H = g.canvas.height;
+    g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, W, H);
+    const T = '#160a1e', e = S.e, pal = S.pal, dx = S.dx, dy = S.dy, fur = e === 'furious' || e === 'roar';
+    const cor1 = S.cor || (fur ? '#e066ff' : '#c03bff'), cor2 = S.cor2 || (fur ? '#9a1cff' : '#7b14d4');
+    for (const l of [1, -1]) {
+      g.save();
+      if (l < 0) { g.translate(W, 0); g.scale(-1, 1); }
+      if (e === 'hurt') {
+        g.strokeStyle = T; g.lineWidth = 18; g.lineCap = 'round'; g.lineJoin = 'round';
+        g.beginPath(); g.moveTo(64, 52); g.lineTo(188, 102); g.lineTo(74, 148); g.stroke();
+        g.restore(); continue;
+      }
+      const bIn = fur ? 18 : 0, bOut = fur ? -8 : 0;
+      g.fillStyle = T;
+      g.beginPath();
+      g.moveTo(30, 34 + bOut);
+      g.lineTo(192, 92 + bIn);
+      g.lineTo(224, 72 + bIn * .5);
+      g.lineTo(184, 138);
+      g.lineTo(154, 162);
+      g.lineTo(84, 160);
+      g.lineTo(54, 128);
+      g.closePath(); g.fill();
+      if (pal < .94) {
+        g.save();
+        g.beginPath();
+        const topY1 = lerp(66 + bOut, 142, pal), topY2 = lerp(104 + bIn, 144, pal);
+        g.moveTo(68, topY1);
+        g.lineTo(176, topY2);
+        g.quadraticCurveTo(164, 148, 122, 148);
+        g.quadraticCurveTo(78, 146, 68, topY1);
+        g.closePath(); g.clip();
+        const gr = g.createRadialGradient(122 + dx, 118 + dy, 8, 122 + dx, 118 + dy, 74);
+        gr.addColorStop(0, '#f3b8ff'); gr.addColorStop(.38, cor1); gr.addColorStop(1, cor2);
+        g.fillStyle = gr; g.fillRect(40, 40, 190, 140);
+        g.fillStyle = 'rgba(246, 214, 255, 0.72)';
+        g.beginPath();
+        g.moveTo(92 + dx * .5, 76 + dy * .4); g.lineTo(128 + dx * .5, 86 + dy * .4);
+        g.lineTo(138 + dx * .5, 108 + dy * .4); g.lineTo(100 + dx * .5, 96 + dy * .4);
+        g.closePath(); g.fill();
+        g.restore();
+      }
+      g.restore();
+    }
+  },
+  boca(g, S) {
+    const W = g.canvas.width, H = g.canvas.height;
+    g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, W, H);
+    const T = '#160d1c', o = S.o;
+    g.lineCap = 'butt'; g.lineJoin = 'miter';
+    if (o <= .06) {
+      g.strokeStyle = T; g.lineWidth = 28;
+      g.beginPath(); g.moveTo(86, 132); g.lineTo(148, 66); g.lineTo(364, 66); g.lineTo(426, 132); g.stroke();
+      return;
+    }
+    const h = 42 + 68 * o;
+    g.beginPath();
+    g.moveTo(84, 110 + 18 * o); g.lineTo(148, 52 - 14 * o); g.lineTo(364, 52 - 14 * o); g.lineTo(428, 110 + 18 * o);
+    g.lineTo(356, 52 + h); g.lineTo(156, 52 + h); g.closePath();
+    const gr = g.createRadialGradient(W / 2, 52 + h * .5, 10, W / 2, 52 + h * .5, 165);
+    gr.addColorStop(0, '#fff2ff'); gr.addColorStop(.42, '#c85bff'); gr.addColorStop(1, '#3b115a');
+    g.fillStyle = gr; g.fill();
+    g.lineWidth = 22; g.strokeStyle = T; g.stroke();
+  },
+  camada(kit, k) {
+    const F = CONFIG_GOLEM[k], o = RostoMontaria.corpo(kit), olhos = k === 'olhos';
+    if (!o) return new THREE.PlaneGeometry(F.larg * F.escala, F.alt * F.escala);
+    return OlhosBesouro.grade(o, { sep: 0, y: F.y, z: F.z, yaw: 0, pitch: F.pitch || 0, roll: 0, larg: F.larg, escala: F.escala || 1, prop: F.alt / F.larg, curva: F.curva, afasta: olhos ? .007 : .008, folga: .08 }, 1, 22, 10).translate(0, -F.y, -F.z);
+  },
+  por(kit) {
+    const S = kit.root.children[0].children[0]; kit.pec = {};
+    for (const [k, nome, ordem] of this.PECAS) {
+      const p = new THREE.Group(), m = new THREE.Mesh(this.camada(kit, k), new THREE.MeshBasicMaterial({ visible: false }));
+      p.name = nome + '_pivo'; m.name = nome; m.frustumCulled = false; m.renderOrder = ordem; m.userData.skipOutline = true;
+      p.add(m); this.encaixa(kit, S, p, k); kit.pec[k] = { p, m };
+    }
+  },
+  encaixa(kit, S, p, k) {
+    const F = CONFIG_GOLEM[k]; S.add(p); p.position.set(0, F.y, F.z); p.quaternion.identity(); p.scale.setScalar(1);
+    kit.root.updateWorldMatrix(true, true);
+    const anc = kit.rest.Bone_021?.b || kit.rest.Bone_022?.b || S;
+    anc.attach(p);
+  },
+  refaz(k) {
+    const kit = CorpoGolem.kit, q = kit?.pec?.[k]; if (!q) return;
+    const era = q.m.geometry; q.m.geometry = this.camada(kit, k);
+    this.encaixa(kit, kit.root.children[0].children[0], q.p, k);
+    for (const C of CorpoGolem.vivos) {
+      const m = C.faces?.[k]?.m; if (!m) continue;
+      m.geometry = q.m.geometry; const p = m.parent;
+      p.position.copy(q.p.position); p.quaternion.copy(q.p.quaternion); p.scale.copy(q.p.scale);
+    }
+    era.dispose();
+  },
+  material(t, k) {
+    const u = { value: 0 }, m = heroMat(0xffffff, [.9, .88, .94], { map: t, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: k === 'olhos' ? -3 : -5, side: THREE.FrontSide }), era = m.onBeforeCompile;
+    m.onBeforeCompile = (s, r) => { era.call(m, s, r); s.uniforms.uOlho = u; s.fragmentShader = s.fragmentShader.replace('void main() {', 'uniform float uOlho;\nvoid main() {').replace('#include <opaque_fragment>', 'outgoingLight=mix(outgoingLight,diffuseColor.rgb,.35);outgoingLight+=diffuseColor.rgb*smoothstep(.25,.65,diffuseColor.b-diffuseColor.g)*uOlho;\n#include <opaque_fragment>'); };
+    m.customProgramCacheKey = () => 'heroM|rostoGolem'; m.userData.brilho = u; return m;
+  },
+  vestir(C) {
+    C.faces = {};
+    for (const [k, nome] of this.PECAS) {
+      const c = document.createElement('canvas'); c.width = 512; c.height = 192;
+      const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
+      const mat = this.material(t, k); let m = null; C.root.traverse(o => { if (o.name === nome) m = o; });
+      if (m) m.material = mat;
+      C.faces[k] = { g: c.getContext('2d'), t, mat, m, v: '' };
+    }
+  },
+  despir(C) { for (const k in C.faces || {}) { C.faces[k].t.dispose(); C.faces[k].mat.dispose(); } C.faces = null; },
+  escolher(C) {
+    const u = C.u, a = u.a, f = C.forca;
+    if (f) return { dor: 'hurt', queda: 'hurt', rugido: 'roar', esmagamento: 'roar', cristais: 'furious', soco: 'furious', varrida: 'furious' }[f] || 'stern';
+    if (u.dead || u.broken > 0 || u.fx.cristal > 0 || u.atingiu < .25) return 'hurt';
+    if (C.rugT > 0 || (a && a.k === 'esmagamento' && a.fase !== 'rec')) return 'roar';
+    if ((a && a.fase !== 'rec') || u.phase) return 'furious';
+    return 'stern';
+  },
+  passo(C, dt) {
+    if (!C.faces) return;
+    const R = C.r, u = C.u, e = C.expr || this.escolher(C); R.t += dt; R.e = e; C.rugT = max(0, (C.rugT || 0) - dt);
+    const luz = (e === 'roar' ? 1.15 + .25 * sin(R.t * 18) : e === 'furious' ? .85 + .18 * sin(R.t * 14) : .45) * CONFIG_GOLEM.brilho;
+    C.faces.olhos.mat.userData.brilho.value = luz;
+    C.faces.boca.mat.userData.brilho.value = e === 'roar' ? luz * .9 : .15;
+    if ((R.pisca -= dt) <= 0) { R.pisca = 3.2 + random() * 3.4; R.b = 0; }
+    let pal = 0; if (R.b >= 0) { R.b += dt; pal = R.b < .07 ? R.b / .07 : R.b < .12 ? 1 : 1 - (R.b - .12) / .09; if (R.b > .21) { R.b = -1; pal = 0; } }
+    if (e === 'hurt' || e === 'roar') pal = 0;
+    let dx = 0, dy = 0;
+    if (e !== 'hurt') { const x = P.pos.x - u.pos.x, z = P.pos.z - u.pos.z, a = angleWrap(atan2(x, z) - C.e.rumo); if (abs(a) < 1.9 && hypot(x, z) < 22) { dx = clamp(a * 16, -12, 12); dy = 3; } }
+    if ((R.q -= dt) > 0) return; R.q = 1 / 24;
+    const st = (v, p) => Math.round(v / p) * p;
+    const o = C.rugT > 0 ? sin(PI * (1 - C.rugT / 1.4)) : e === 'roar' ? .75 + .15 * sin(R.t * 16) : e === 'furious' ? .28 + .08 * sin(R.t * 12) : 0;
+    const vo = `${e}|${st(dx, 4)}|${st(dy, 3)}|${st(pal, .25)}`, vb = `${st(o, .08)}`;
+    if (vo !== C.faces.olhos.v) { C.faces.olhos.v = vo; this.olhos(C.faces.olhos.g, { e, dx: st(dx, 4), dy: st(dy, 3), pal: st(pal, .25) }); C.faces.olhos.t.needsUpdate = true; }
+    if (vb !== C.faces.boca.v) { C.faces.boca.v = vb; this.boca(C.faces.boca.g, { o: st(o, .08) }); C.faces.boca.t.needsUpdate = true; }
+  }
+};
+
+/* ---- CORPO 3D (53 OSSOS PROCEDURAIS DO SmartRigArmature) ---- */
+const CorpoGolem = { kit: null, estado: '', erro: '', vivos: new Set(), reserva: false, origem: '',
+  async iniciar() {
+    if (this.estado) return; this.estado = 'lendo';
+    try { const r = await fetch(GOLEM_BASALTO_MODEL_URL); if (!r.ok) throw new Error('arquivo não encontrado'); const x = await this.carregar(await r.blob()); if (x) throw new Error(x); }
+    catch (e) { this.erro = e.message; console.info('golem sem .glb:', e.message); this.estado = 'reserva'; this.reserva = true; }
+  },
+  async carregar(fonte) {
+    try {
+      const g = await readGlb(fonte);
+      const q = RigPet.prepare.call({ config: { ink: 1.15, size: 1, shade: [.66, .64, .82] }, newFace: () => ({ texture: null }), rigNames: () => [] }, g);
+      const falta = ['Bone_000', 'Bone_001', 'Bone_015', 'Bone_019', 'Bone_021', 'Bone_012'].filter(n => !q.rest[n]);
+      if (falta.length) throw new Error('faltam ossos: ' + falta.join(', '));
+      const kit = { root: q.root, rest: q.rest, lixo: q.trash };
+      RostoGolem.por(kit);
+      const era = this.kit; this.kit = kit; this.estado = 'pronto'; this.reserva = false;
+      for (const C of this.vivos) { this.tirar(C); this.por(C); }
+      if (era) { for (const x of era.lixo) x.dispose(); for (const k in era.pec || {}) era.pec[k].m.geometry.dispose(); }
+      return '';
+    } catch (e) { console.info('golem recusado:', e.message); return /^o arquivo|^faltam/.test(e.message) ? e.message : 'não é um .glb válido'; }
+  },
+  vestir(e, u) {
+    const C = e.cp = { e, u, t: random() * 20, f: random(), v: 0, passo: e.passo, est: '', te: 0, forca: '', expr: '', rugT: 0, r: { t: random() * 3, e: '', pisca: 2 + random() * 3, b: -1, q: 0 } };
+    e.proprio = true; e.animar = f => this.quadro(C, f);
+    const solto = e.solto; e.solto = () => { solto?.(); this.vivos.delete(C); this.tirar(C); };
+    this.vivos.add(C); this.iniciar(); this.por(C);
+  },
+  por(C) {
+    const kit = this.kit; if (!kit) return;
+    const { root, rest } = ModelosMontaria.copia(kit), g = C.g = new THREE.Group();
+    C.root = root; C.rest = rest; g.add(root); C.e.corpo.add(g);
+    C.e.provisorio.visible = false; C.e.modelo = root;
+    RostoGolem.vestir(C); this.pose(C, 0); RostoGolem.passo(C, 0);
+  },
+  tirar(C) {
+    if (!C.g) return;
+    C.root.traverse(o => { if (o.isSkinnedMesh) o.skeleton.dispose(); });
+    RostoGolem.despir(C); C.g.removeFromParent(); C.g = null; C.e.modelo = null; C.e.provisorio.visible = true;
+  },
+  quadro(C, f) {
+    const e = C.e; if (!C.g) return;
+    const v = CorpoMontaria.naVista(e); e.corpo.visible = v; if (!v) { C.passo = e.passo; return; }
+    const s = e.passo - C.passo; C.passo = e.passo; C.v = s / max(f, .01);
+    this.pose(C, f);
+  },
+  update(dt) {
+    for (const C of this.vivos) if (C.faces && C.e.raiz.visible && C.e.corpo.visible && hypot(C.e.pos.x - P.pos.x, C.e.pos.z - P.pos.z) < 42) RostoGolem.passo(C, dt);
+  },
+  escolher(C) {
+    const u = C.u, a = u.a;
+    if (C.forca) return C.forca;
+    if (u.dead) return 'queda';
+    if (u.fx.cristal > 0) return 'parado';
+    if (C.rugT > 0) return 'rugido';
+    if (u.broken > 0 || u.estado === 'TONTO') return 'dor';
+    if (a) return a.k;
+    return u.anda > .15 && C.v > .12 ? 'deslize' : 'parado';
+  },
+  fase(C, tell, go = .35, rec = 1.1) {
+    const a = C.u.a;
+    if (!C.forca && a) return [a.fase, min(1, a.t / (a.fase === 'tell' ? a.A.tell : a.fase === 'go' ? go : a.A.rec))];
+    const T = tell + go + rec, x = C.te % T;
+    return x < tell ? ['tell', x / tell] : x < tell + go ? ['go', (x - tell) / go] : ['rec', (x - tell - go) / rec];
+  },
+  pose(C, f) {
+    const t = C.t += f, u = C.u, q = this.escolher(C);
+    if (q !== C.est) { C.est = q; C.te = 0; } else C.te += f;
+    const turn = (n, x = 0, y = 0, z = 0, up = 0) => RigPet.turn(C, n, x, y, z, up);
+    for (const n in C.rest) turn(n, 0, 0, 0, 0);
+    const resp = sin(t * 1.9), andar = q === 'deslize' ? 1 : 0;
+    const onda = andar ? t * 4.8 : t * 1.6;
+    let tx = .04 * resp, ty = 0, tz = 0, hx = -.03 * resp, hy = .08 * sin(t * .7), hz = 0;
+    let aLx = -.08 + .05 * resp, aLy = 0, aLz = .08, eLx = -.12, pLx = 0, punhoL = .25;
+    let aRx = -.08 + .05 * resp, aRy = 0, aRz = -.08, eRx = -.12, pRx = 0, punhoR = .25;
+    let gy = 0, gx = 0, gr = 0, gyaw = 0, tailAmp = andar ? .28 : .08;
+
+    if (q === 'deslize') {
+      const s = sin(onda);
+      tx = .14 + .04 * sin(onda * 2); ty = .14 * s; tz = .05 * cos(onda);
+      aLx = -.28 * s - .18; aRx = .28 * s - .18; eLx = -.35; eRx = -.35;
+      hx = -.1; hy = -.12 * s;
+    } else if (q === 'rugido') {
+      const p = sin(min(1, C.te / 1.1) * PI);
+      tx = -.28 * p; hx = -.32 * p;
+      aLx = -.85 * p; aLz = .55 * p; eLx = -.55 * p; punhoL = .95 * p;
+      aRx = -.85 * p; aRz = -.55 * p; eRx = -.55 * p; punhoR = .95 * p;
+      gy = .06 * p;
+    } else if (q === 'esmagamento') {
+      const [fa, x] = this.fase(C, 1.15, .3, 1.45);
+      if (fa === 'tell') {
+        const p = smooth(0, .72, x), tr = sin(t * 42) * .03 * p;
+        tx = -.36 * p; hx = -.24 * p; tz = tr;
+        aLx = -2.25 * p; aLz = .32 * p; eLx = -.45 * p; punhoL = 1;
+        aRx = -2.25 * p; aRz = -.32 * p; eRx = -.45 * p; punhoR = 1;
+        gy = .14 * p; tailAmp = .04;
+      } else {
+        const k = fa === 'go' ? smooth(0, .4, x) : 1 - smooth(.25, 1, x);
+        tx = lerp(-.36, .62, k); hx = .25 * k;
+        aLx = lerp(-2.25, .42, k); aLz = .12 * (1 - k); eLx = -.2 * k; punhoL = 1;
+        aRx = lerp(-2.25, .42, k); aRz = -.12 * (1 - k); eRx = -.2 * k; punhoR = 1;
+        gy = -.12 * k;
+      }
+    } else if (q === 'soco') {
+      const [fa, x] = this.fase(C, .78, .28, .95);
+      if (fa === 'tell') {
+        const p = smooth(0, .8, x);
+        ty = -.65 * p; tx = -.12 * p;
+        aRx = -.95 * p; aRz = -.62 * p; eRx = -.75 * p; punhoR = 1;
+        aLx = -.35 * p; aLz = .35 * p; eLx = -.45 * p;
+      } else {
+        const k = fa === 'go' ? smooth(0, .45, x) : 1 - smooth(.2, 1, x);
+        ty = lerp(-.65, .82, k); tx = .22 * k;
+        aRx = lerp(-.95, -.25, k); aRy = .75 * k; aRz = -.25 * k; eRx = -.15 * k; punhoR = 1;
+        aLx = .25 * k; aLz = .25;
+      }
+    } else if (q === 'cristais') {
+      const [fa, x] = this.fase(C, 1.0, .35, 1.25);
+      const p = fa === 'tell' ? smooth(0, .7, x) : fa === 'go' ? 1 : 1 - smooth(.15, 1, x);
+      const bat = fa === 'tell' ? 0 : fa === 'go' ? smooth(0, .3, x) : 1 - smooth(.2, 1, x);
+      tx = -.22 * p + .68 * bat; hx = -.18 * p + .22 * bat;
+      aLx = -1.65 * p + 2.15 * bat; eLx = -.55 * p + .3 * bat; punhoL = 1;
+      aRx = -.35 * p; aRz = -.42 * p; punhoR = .8;
+    } else if (q === 'varrida') {
+      const [fa, x] = this.fase(C, .95, .45, 1.2);
+      if (fa === 'tell') {
+        const p = smooth(0, .8, x);
+        ty = -.75 * p; aLx = -.75 * p; aLz = .95 * p; aRx = -.75 * p; aRz = -.95 * p; punhoL = punhoR = 1;
+      } else if (fa === 'go') {
+        gyaw = x * PI * 2;
+        aLx = -.55; aLz = 1.05; aRx = -.55; aRz = -1.05; eLx = -.15; eRx = -.15; punhoL = punhoR = 1; tailAmp = .42;
+      } else {
+        const h = 1 - smooth(0, 1, x);
+        ty = .35 * h; aLx = -.45 * h; aLz = .45 * h; aRx = -.45 * h; aRz = -.45 * h;
+      }
+    } else if (q === 'dor') {
+      const s = sin(t * 3.8);
+      tx = -.22; tz = .14 * s; hx = -.25; hz = .2 * s;
+      aLx = -.35; aLz = .42; aRx = -.35; aRz = -.42;
+    } else if (q === 'queda') {
+      const T = C.forca ? C.te % 3 : u.td, p = smooth(.1, .85, T);
+      gx = .85 * p; gr = .32 * p; gy = -.48 * p;
+      tx = .35 * p; aLx = .45 * p; aRx = .45 * p; aLz = .55 * p; aRz = -.55 * p; tailAmp = .02;
+    }
+
+    turn('Bone_000', tx * .25, ty * .25, tz * .3, gy);
+    COLUNA_GOLEM.forEach((n, i) => { const w = .18 + i * .04; turn(n, tx * w, ty * w, tz * w); });
+    turn('Bone_022', hx * .45, hy * .45, hz * .45);
+    turn('Bone_021', hx * .55, hy * .55, hz * .55);
+    turn('Bone_016', aLx * .2, aLy * .2, aLz * .3);
+    turn('Bone_015', aLx * .8, aLy * .8, aLz * .7);
+    turn('Bone_014', eLx, 0, aLz * .15);
+    turn('Bone_013', pLx, 0, 0);
+    for (const [b1, b2, b3] of DEDOS_GOLEM_E) { turn(b1, punhoL * .65); turn(b2, punhoL * .75); turn(b3, punhoL * .55); }
+    turn('Bone_020', aRx * .2, aRy * .2, aRz * .3);
+    turn('Bone_019', aRx * .8, aRy * .8, aRz * .7);
+    turn('Bone_018', eRx, 0, aRz * .15);
+    turn('Bone_017', pRx, 0, 0);
+    for (const [b1, b2, b3] of DEDOS_GOLEM_D) { turn(b1, punhoR * .65); turn(b2, punhoR * .75); turn(b3, punhoR * .55); }
+    CAUDA_GOLEM.forEach((n, i) => { const ph = onda - i * .62, amp = tailAmp * (1 + i * .16); turn(n, .04 * sin(ph), amp * sin(ph), .03 * cos(ph)); });
+
+    C.g.scale.setScalar(CONFIG_GOLEM.escala);
+    C.g.rotation.set(gx, gyaw, gr, 'YXZ');
+  }
+};
+
+/* ---- GOLPES DO GOLEM DE BASALTO ---- */
+Object.assign(GOLPES, {
+  esmagamento_golem: Object.assign(Object.create(GOLPES.golpe), {
+    arma(m, a, A) { a.z = this.zona(m, a, A); m.tele(a.z, A.tell, 0xb54cff); Sound.playStone(m.pos, 75); },
+    bate(m, a, A) {
+      const { x, z, r } = a.z;
+      StylizedVFX.lugar('basalsito_pisada', { x, y: 0, z }, { scale: r / 2.6, dir: m.dir });
+      onda(x, z, r, 0xb54cff, .55); onda(x, z, r * .65, 0xffcf5a, .4);
+      VFX3D.debris(x, z, 18, 1.1, 0x3b354a, 8);
+      burst(x, .5, z, 0xb54cff, 22, 5.5, 6.2, { size: 1.4, life: .6 });
+      poeira(x, z, r * .75, 16, 1.2); TunelEscavador.racha(x, z, r * 1.9, 3.6);
+      addShake(.42); Sound.playElement('terra', { x, z, size: 1.4 });
+      m.fere(A, a.z);
+    }
+  }),
+  soco_golem: Object.assign(Object.create(GOLPES.golpe), {
+    arma(m, a, A) { a.z = this.zona(m, a, A); m.tele(a.z, A.tell, 0xe2b144); Sound.playStone(m.pos, 55); },
+    bate(m, a, A) {
+      const x = m.pos.x + a.d.x * 2.1, z = m.pos.z + a.d.z * 2.1;
+      VFX3D.slash(a.z, 0xb54cff, { edge: 0xffd25a, dur: .24 });
+      burst(x, 1.4, z, 0xb54cff, 12, 4, 4.5, { size: 1.1, life: .4 });
+      poeira(x, z, 1.2, 8, .7); addShake(.22); Sound.playStone(m.pos, 70);
+      m.fere(A, a.z);
+    }
+  }),
+  cristais_golem: {
+    arma(m, a, A) {
+      const n = A.n || 3, step = A.len / n;
+      a.pts = Array.from({ length: n }, (_, i) => {
+        const d = 3.2 + i * step, q = fitIn(m.pos.x + a.d.x * d, m.pos.z + a.d.z * d, .6);
+        return { x: q.x, z: q.z, r: A.r, dir: { ...a.d }, shape: 'circle', foi: false, em: i * .22 };
+      });
+      a.pts.forEach(z => m.tele(z, A.tell + z.em, 0xb54cff));
+      Sound.playStone(m.pos, 70);
+    },
+    vai(m, a) { a.et = 0; addShake(.24); Sound.playElement('terra', { x: m.pos.x, z: m.pos.z, size: .9 }); },
+    dura(m, a, A, dt) {
+      a.et += dt; let resta = false;
+      for (const z of a.pts) {
+        if (z.foi) continue;
+        if (a.et < z.em) { resta = true; continue; }
+        z.foi = true;
+        GolemBasalto.pontaCristal(z.x, z.z, z.r);
+        onda(z.x, z.z, z.r, 0xb54cff, .45);
+        burst(z.x, 1.1, z.z, 0xc86bff, 16, 4.5, 6, { size: 1.3, life: .5 });
+        VFX3D.debris(z.x, z.z, 10, .6, 0x453b58, 6);
+        addShake(.2); Sound.playStone(z, 80);
+        m.fere(A, z);
+      }
+      return resta;
+    }
+  },
+  varrida_golem: Object.assign(Object.create(GOLPES.golpe), {
+    arma(m, a, A) { a.z = this.zona(m, a, A); m.tele(a.z, A.tell, 0xff9b3a); Sound.playStone(m.pos, 65); },
+    bate(m, a, A) {
+      const { x, z, r } = a.z;
+      onda(x, z, r, 0xffcf5a, .5); onda(x, z, r * .8, 0xb54cff, .45);
+      poeira(x, z, r * .8, 16, 1.1);
+      burst(x, 1, z, 0xffd25a, 16, 5, 4.5, { size: 1.1, life: .45 });
+      addShake(.32); Sound.playElement('terra', { x, z, size: 1.2 });
+      m.fere(A, a.z);
+    }
+  })
+});
+
+class GolemBicho extends Monstro {
+  get boss() { return true; }
+  get name() { return 'Golem de Basalto, o Guardião da Ravina'; }
+  get phase() { return this.hp < this.maxHp * CONFIG_GOLEM.raivaEm ? 1 : 0; } set phase(v) {}
+  label() { this.el.style.display = 'none'; }
+  nascer() { this.ultK = ''; this.f2aviso = false; super.nascer(); }
+  update(dt) {
+    delete this.fx.stun;
+    if (this.phase && !this.f2aviso && !this.dead) {
+      this.f2aviso = true; if (this.e.cp) this.e.cp.rugT = 1.4;
+      onda(this.pos.x, this.pos.z, 6.5, 0xb54cff, .65);
+      burst(this.pos.x, 1.8, this.pos.z, 0xc86bff, 24, 6, 6, { size: 1.4, life: .65 });
+      addShake(.4); Sound.playStone(this.pos, 100);
+      Hud.banner('O Golem de Basalto despertou sua fúria!', 2.4);
+    }
+    super.update(dt);
+  }
+  NASCE() { this.e.esc = 1; if (this.t < 1.1) return; this.t = 0; this.bravo = true; this.estado = 'PERSEGUE'; this.folga = .35; }
+  CALMO() { if (GolemBasalto.luta && !this.e.cp?.forca) { this.estado = 'PERSEGUE'; this.bravo = true; } }
+  VOLTA() { this.CALMO(); }
+  PERSEGUE(dt, x, z, d) { if (!this.livrePraVer || this.e.cp?.forca) return; if (this.folga <= 0) { const k = this.escolher(d); if (k) return this.iniciar(k); } this.defensivo(dt, x, z, d); }
+  escolher(d) {
+    let L = Object.keys(this.F.ataques).filter(k => this.pode(k, d));
+    if (L.length > 1) L = L.filter(k => k !== this.ultK);
+    if (!L.length) return '';
+    return L[Math.floor(random() * L.length)];
+  }
+  iniciar(k) {
+    const ok = super.iniciar(k);
+    if (ok) { this.ultK = k; if (this.phase) this.cds[k] *= CONFIG_GOLEM.raiva; floatText(this.pos, this.barY + .4, this.F.ataques[k].nome, '#e2a8ff', 22); }
+    return ok;
+  }
+  fall() { floatText(this.pos, 3.4, 'Guardião Derrotado!', '#ffd86b', 30); GolemBasalto.caiu(); }
+}
+
+const GolemBasalto = { V: 1, u: null, luta: false, vencido: false, fim: 0, baus: [0, 0, 0], pontas: [], casa: { x: GOLEM_ARENA.x, z: GOLEM_ARENA.z },
+  BAUS: [
+    { id: 'mt_golem_basalto', rotulo: 'Armadura de Montaria', ac: 'ravina_1', nome: 'Armadura do Guardião de Basalto' },
+    { id: 'arma_manopla_golem', rotulo: 'Manoplas do Golem', ac: 'ravina_2', nome: 'Manoplas do Golem de Basalto' },
+    { id: 'mascara_golem', rotulo: 'Máscara do Golem', ac: 'ravina_3', nome: 'Máscara do Golem de Basalto' }
+  ],
+  init() { this.u = new GolemBicho('golem_basalto', this.casa.x, this.casa.z); this.u.e.raiz.visible = false; },
+  aberto(i) { return !!this.baus[i]; },
+  store() { save('athlas-golem', JSON.stringify({ v: this.V, vencido: this.vencido, baus: this.baus, mascara: MascaraGolem.tem, equipada: MascaraGolem.equipada })); },
+  load() {
+    this.parar(); this.vencido = false; this.baus = [0, 0, 0]; MascaraGolem.tem = false; MascaraGolem.equipada = false; MascaraGolem.chave = '';
+    try {
+      const d = JSON.parse(load('athlas-golem'));
+      if (d?.v === 1) {
+        this.vencido = d.vencido === true;
+        if (Array.isArray(d.baus)) this.baus = [0, 1, 2].map(i => d.baus[i] ? 1 : 0);
+        MascaraGolem.tem = d.mascara === true;
+        MascaraGolem.equipada = MascaraGolem.tem && d.equipada === true;
+      }
+    } catch {}
+    MascaraGolem.update();
+  },
+  pontaCristal(x, z, r) {
+    const g = new THREE.Group(), mat = Cristalizacao.mat || heroMat(0x9b3eff, [.75, .7, .85], { flatShading: true });
+    for (let i = 0; i < 3; i++) {
+      const m = new THREE.Mesh(new THREE.ConeGeometry(.38 - i * .07, 1.9 - i * .35, 5), mat);
+      const a = i * 2.1 + random(); m.position.set(cos(a) * (i ? .42 : 0), .65, sin(a) * (i ? .42 : 0));
+      m.rotation.set(sin(a) * .28, a, -cos(a) * .28); m.userData.skipOutline = true; g.add(m);
+    }
+    g.position.set(x, -1.2, z); g.scale.setScalar(r / 1.9); scene.add(g);
+    this.pontas.push({ g, t: 0, T: 1.8 });
+  },
+  limparPontas() { for (const p of this.pontas) scene.remove(p.g); this.pontas = []; },
+  acordar(revanche = false) {
+    if (this.luta) return;
+    if (revanche) this.vencido = false;
+    this.limparPontas(); this.u.home = { ...this.casa }; this.u.nascer();
+    this.u.pos.set(this.casa.x, 0, this.casa.z);
+    const dx = P.pos.x - this.casa.x, dz = P.pos.z - this.casa.z, l = hypot(dx, dz) || 1;
+    this.u.dir = { x: dx / l, z: dz / l }; this.u.e.rumo = this.u.e.quer = atan2(dx, dz);
+    if (l < 5.5) P.push = { x: dx / l * 6.5, z: dz / l * 6.5 };
+    this.fim = 0; this.luta = true;
+    if (this.u.e.cp) { this.u.e.cp.forca = ''; this.u.e.cp.rugT = 1.4; }
+    this.u.e.raiz.visible = true;
+    Roster.apply(); bossHud();
+    addShake(.45); onda(this.casa.x, this.casa.z, 7, 0xb54cff, .7); poeira(this.casa.x, this.casa.z, 2.4, 20, 1.3);
+    Sound.playStone(this.casa, 100); Hud.banner('Golem de Basalto, o Guardião da Ravina', 2.8);
+  },
+  parar(t) {
+    if (!this.luta) return;
+    this.limparPontas(); this.luta = false; this.fim = 0;
+    this.u.cancel(); this.u.home = { ...this.casa }; this.u.nascer();
+    Roster.apply(); bossHud();
+    if (t) Hud.banner(t, 2.6);
+  },
+  caiu() {
+    const rep = this.vencido;
+    if (opt.drops) Recompensas.chefe('golem_basalto', rep);
+    this.vencido = true; this.fim = 2.8; this.store(); Saves.marco();
+  },
+  abrirBau(i, x, z) {
+    if (!this.vencido) { burst(x, 1, z, 0xb54cff, 10, 2.2, 3.2); Hud.banner('Selado pelo Golem de Basalto', 2.2); Sound.playBlocked(); return; }
+    if (this.baus[i]) return;
+    const B = this.BAUS[i]; this.baus[i] = 1;
+    if (B.id === 'mt_golem_basalto') { Prog.give('mt_golem_basalto', 1); Prog.save(); Bag.mark('mt_golem_basalto'); Hud.items([['mt_golem_basalto', 1]]); }
+    else if (B.id === 'arma_manopla_golem') { GolpeInicial.ganhar('manopla_golem'); Bag.mark('arma_manopla_golem'); Hud.items([['arma_manopla_golem', 1]]); }
+    else if (B.id === 'mascara_golem') { MascaraGolem.ganhar(); Hud.items([['mascara_golem', 1]]); }
+    Recompensas.bau(B.ac);
+    this.store(); Saves.marco();
+    VFX3D.flash(x, 1.8, z, 0xffd86b, 32, .65);
+    burst(x, 1.3, z, 0xffd86b, 22, 4, 5.5); burst(x, 1.3, z, 0xb54cff, 14, 3.5, 5);
+    Hud.banner(`${B.nome} obtido!`, 2.8); Sound.playLevelUp();
+  },
+  update(dt) {
+    for (const p of [...this.pontas]) {
+      p.t += dt;
+      const y = p.t < .18 ? lerp(-1.2, .12, p.t / .18) : p.t < 1.35 ? .12 : lerp(.12, -1.4, (p.t - 1.35) / .45);
+      p.g.position.y = y;
+      if (p.t >= p.T) { scene.remove(p.g); this.pontas.splice(this.pontas.indexOf(p), 1); }
+    }
+    const u = this.u; if (!u) return;
+    const d = hypot(P.pos.x - this.casa.x, P.pos.z - this.casa.z);
+    if (Mina.dentro || Interiores.on || Zone.now === 'arena' || Zone.now === 'templo') {
+      if (this.luta) this.parar();
+      u.e.raiz.visible = false; return;
+    }
+    if (this.luta) {
+      if (this.fim > 0) {
+        if ((this.fim -= dt) <= 0) {
+          this.luta = false; u.e.raiz.visible = false; Roster.apply(); bossHud();
+          addShake(.32); Sound.playLevelUp();
+          Hud.banner('O selo da Ravina se desfez! Os 3 baús do Guardião estão liberados.', 3.8);
+        }
+        return;
+      }
+      if (P.dead) return this.parar();
+      if (d > CONFIG_GOLEM.sai) return this.parar('O Golem de Basalto retornou ao seu selo');
+      return;
+    }
+    const vis = !this.vencido && d < 52;
+    u.e.raiz.visible = vis;
+    if (!vis) return;
+    u.pos.set(this.casa.x, 0, this.casa.z);
+    u.e.pos.set(this.casa.x, 0, this.casa.z);
+    u.e.esc = 1; u.e.alt = 0; u.e.update(dt);
+    if (!P.dead && !Narrativa.on && !Cust.open && opt.ai && d < CONFIG_GOLEM.acorda) this.acordar();
+  }
+};
+GolemBasalto.init();
 
 /* ---- CARINHO → src/mounts/Afago.js ----
    A pé, ao lado da montaria parada e fora de combate. Só espécies com o clipe (MODELO_3D[esp].afaga). */
@@ -26079,6 +26784,57 @@ const DevBasalsito = Object.assign(Object.create(DevPrimata), { expr: '', texto:
     { t: 'Basalsito: Focinho + Boca 2D (head_01)', c: [R('focinho', 'y', 'Focinho Pos Y', -.2, .1, .002), R('focinho', 'z', 'Focinho Pos Z', .05, .35, .002), R('focinho', 'larg', 'Focinho Largura', .15, .6, .005), R('focinho', 'alt', 'Focinho Altura', .08, .4, .005), R('focinho', 'curva', 'Focinho Curvatura', 0, 1.2, .02, 2), R('focinho', 'pitch', 'Focinho Pitch X (graus)', -45, 45, 1, 0)] },
     { t: 'Basalsito: modelo e calibração', c: [C.rd('ba:m', 'Corpo', () => CorpoBasalsito.kit ? CorpoBasalsito.reserva ? 'Reserva do código' : CorpoBasalsito.origem || 'Arquivo do projeto' : 'Carrega quando o primeiro aparece'), C.rd('ba:mu', 'Caminho', () => BASALSITO_MODEL_URL), C.bt('ba:u', 'Carregar .glb local do Basalsito', () => this.arquivo(), { hint: 'Só nesta sessão', ...nf }), C.bt('ba:ap', 'Voltar ao arquivo do projeto', () => this.projeto(), nf), C.bt('ba:ar', 'Ver o corpo de reserva', () => this.projeto(true), nf), EscalaBase.num('ba:esc', 'besouro_basalto'), C.bt('ba:cp', 'Copiar JSON calibrado', () => this.copiar(), nf), C.bt('ba:pd', 'Restaurar padrão', () => this.padrao(), nf), ...(this.texto ? [{ id: 'ba:j', type: 'bajson', label: '', nofav: true }] : [])] }]; } });
 DEV_TABS.bas = { name: 'Basalsito', any: true, rows: () => DevBasalsito.secoes() }; DESTINO_DEV.bas = [[/./, 'criaturas/ataques']];
+/* ---- bloco GOLEM DE BASALTO (Criaturas › Ataques e habilidades) → src/dev/DevGolem.js ---- */
+const DevGolem = { expr: '', texto: '',
+  soLab() { if (LS.lab) return false; Dev.say('Só no Laboratório, para não mexer na aventura'); return true; },
+  irArena() { if (Dev.open) Dev.show(false); if (Mina.dentro) Mina.sair(); if (Interiores.on) exitInterior(); Zone.now = 'ravina'; P.pos.set(GOLEM_ARENA.x - 1, 0, GOLEM_ARENA.z + 11); P.vel.x = P.vel.z = 0; P.aim = { x: 0, z: -1 }; Zone.snap(); },
+  alvo() { return GolemBasalto.u; },
+  pose(k) { if (this.soLab()) return; const u = this.alvo(); if (!GolemBasalto.luta) GolemBasalto.acordar(true); u.cancel(); if (u.e.cp) u.e.cp.forca = k; Dev.draw(); },
+  golpe(k) { if (this.soLab()) return; const u = this.alvo(); if (!GolemBasalto.luta) GolemBasalto.acordar(true); if (u.e.cp) u.e.cp.forca = ''; u.broken = 0; u.bravo = true; const x = P.pos.x - u.pos.x, z = P.pos.z - u.pos.z, l = hypot(x, z) || 1; u.dir = { x: x / l, z: z / l }; u.iniciar(k); if (Dev.open) Dev.show(false); },
+  darTesouros() { if (this.soLab()) return; Prog.give('mt_golem_basalto', 1); Prog.save(); Bag.mark('mt_golem_basalto'); GolpeInicial.ganhar('manopla_golem'); Bag.mark('arma_manopla_golem'); MascaraGolem.ganhar(); Hud.items([['mt_golem_basalto', 1], ['arma_manopla_golem', 1], ['mascara_golem', 1]]); Dev.say('Os 3 tesouros do Golem foram adicionados ao Inventário'); },
+  arquivo() { const i = document.createElement('input'); i.type = 'file'; i.accept = '.glb,.gltf'; i.onchange = async () => { const f = i.files[0]; if (!f) return; if (f.size > 60 * 1048576) return Dev.say('Arquivo grande demais: até 60 MB'); const u = URL.createObjectURL(f); let x; try { x = await CorpoGolem.carregar(await (await fetch(u)).blob()); } catch { x = 'não deu para ler'; } finally { URL.revokeObjectURL(u); } if (!x) CorpoGolem.origem = f.name; Dev.say(x ? `Arquivo recusado: ${x}` : `${f.name} em uso nesta sessão`); if (Dev.open) Dev.draw(); }; i.click(); },
+  async copiar() { const r = q => Object.fromEntries(Object.entries(q).map(([k, v]) => [k, +v.toFixed(4)])), G = CONFIG_GOLEM, t = JSON.stringify({ athlas: 'golem_basalto', v: 1, osso: 'Bone_021', escala: +G.escala.toFixed(3), olhos: r(G.olhos), boca: r(G.boca), brilho: G.brilho }, null, 1); let foi = false; try { await navigator.clipboard.writeText(t); foi = true; } catch {} this.texto = foi ? '' : t; Dev.draw(); if (foi) return Dev.say('Calibração do Golem copiada'); const A = document.getElementById('goT'); A?.focus(); A?.select(); Dev.say('Texto selecionado no cartão'); },
+  padrao() { for (const k in FABRICA_GOLEM) if (typeof FABRICA_GOLEM[k] === 'object') Object.assign(CONFIG_GOLEM[k], FABRICA_GOLEM[k]); else CONFIG_GOLEM[k] = FABRICA_GOLEM[k]; for (const k of ['olhos', 'boca']) RostoGolem.refaz(k); Dev.draw(); Dev.say('Golem de Basalto no padrão'); },
+  linha() { const d = Dev.el('div', 'dvio', '<textarea id="goT" rows="8" readonly spellcheck="false" aria-label="JSON do Golem"></textarea>'), A = d.firstChild; A.value = this.texto; A.onkeydown = e => e.stopPropagation(); A.onfocus = () => A.select(); return d; },
+  secoes() { const nf = { nofav: true }, G = CONFIG_GOLEM, R = (g, k, l, a, b, s, dec = 3) => C.num(`go:${g[0]}${k}`, l, () => G[g][k], v => { G[g][k] = v; RostoGolem.refaz(g); }, { min: a, max: b, step: s, def: FABRICA_GOLEM[g][k], nofav: true, dec }); return [
+    { t: 'Golem de Basalto (Boss da Ravina)', c: [
+      C.rd('go:st', 'Estado', () => GolemBasalto.luta ? `Em combate (${Math.round(GolemBasalto.u.hp)}/${GolemBasalto.u.maxHp} HP${GolemBasalto.u.phase ? ' · Fase 2' : ''})` : GolemBasalto.vencido ? 'Derrotado (baús liberados)' : 'Aguardando na Arena da Ravina'),
+      C.bt('go:ir', 'Ir à Arena da Ravina', () => this.irArena(), { go: true }),
+      C.bt('go:ac', 'Iniciar luta / Revanche', () => { this.irArena(); GolemBasalto.acordar(true); }, { go: true }),
+      C.bt('go:par', 'Resetar Boss', () => { GolemBasalto.parar(); GolemBasalto.vencido = false; GolemBasalto.store(); Dev.draw(); }, nf),
+      C.bt('go:ven', 'Simular vitória (liberar 3 baús)', () => { if (this.soLab()) return; GolemBasalto.parar(); GolemBasalto.vencido = true; GolemBasalto.store(); Dev.say('Selo da Ravina desfeito!'); Dev.draw(); }, nf),
+      C.bt('go:b0', 'Resetar 3 baús da Ravina', () => { if (this.soLab()) return; GolemBasalto.baus = [0, 0, 0]; GolemBasalto.store(); Dev.say('Baús restaurados'); Dev.draw(); }, nf),
+      C.bt('go:tes', 'Receber os 3 tesouros (Armadura Montaria, Manoplas e Máscara)', () => this.darTesouros(), { go: true, ...nf }),
+      C.bt('go:g1', 'Atacar: Esmagamento Sísmico', () => this.golpe('esmagamento'), nf),
+      C.bt('go:g2', 'Atacar: Soco Cruzado', () => this.golpe('soco'), nf),
+      C.bt('go:g3', 'Atacar: Erupção de Cristais', () => this.golpe('cristais'), nf),
+      C.bt('go:g4', 'Atacar: Varrida Serpentina', () => this.golpe('varrida'), nf)
+    ] },
+    { t: 'Golem: expressões 2D (Canvas) e animações', c: [
+      C.sel('go:e', 'Expressão 2D', () => [['', 'Automática'], ...Object.entries(EXPRESSOES_GOLEM)], () => this.expr, v => { this.expr = v; for (const Q of CorpoGolem.vivos) Q.expr = v; }, nf),
+      C.bt('go:pi', 'Testar Piscada', () => { for (const Q of CorpoGolem.vivos) Q.r.pisca = 0; }, nf),
+      C.bt('go:rg', 'Testar Rugido', () => { for (const Q of CorpoGolem.vivos) Q.rugT = 1.4; }, nf),
+      ...Object.entries(ESTADOS_GOLEM).map(([k, lb]) => C.bt('go:p_' + k, lb, () => this.pose(k), { on: () => this.alvo()?.e.cp?.forca === k, nofav: true })),
+      C.bt('go:p_', 'Automático (IA)', () => this.pose(''), { go: true, ...nf })
+    ] },
+    { t: 'Golem: Olhos e Boca 2D (Bone_021)', c: [
+      R('olhos', 'y', 'Olhos Pos Y', 1.35, 1.72, .005), R('olhos', 'z', 'Olhos Pos Z', .82, 1.08, .005), R('olhos', 'larg', 'Olhos Largura', .14, .48, .005), R('olhos', 'alt', 'Olhos Altura', .05, .24, .005), R('olhos', 'curva', 'Olhos Curvatura', 0, 1, .02, 2), R('olhos', 'escala', 'Olhos Escala', .5, 2, .02, 2),
+      R('boca', 'y', 'Boca Pos Y', 1.25, 1.55, .005), R('boca', 'z', 'Boca Pos Z', .82, 1.08, .005), R('boca', 'larg', 'Boca Largura', .08, .34, .005), R('boca', 'alt', 'Boca Altura', .03, .16, .005), R('boca', 'curva', 'Boca Curvatura', 0, 1, .02, 2),
+      C.num('go:br', 'Brilho roxo', () => G.brilho, v => { G.brilho = v; }, { min: 0, max: 2, step: .05, def: 1, nofav: true, dec: 2 })
+    ] },
+    { t: 'Golem: modelo e calibração', c: [
+      C.rd('go:m', 'Corpo', () => CorpoGolem.kit ? CorpoGolem.origem || 'Arquivo do projeto' : CorpoGolem.reserva ? 'Provisório (sem .glb)' : 'Carrega ao aproximar da Ravina'),
+      C.rd('go:mu', 'Caminho', () => GOLEM_BASALTO_MODEL_URL),
+      C.bt('go:u', 'Carregar .glb local do Golem', () => this.arquivo(), { hint: 'Só nesta sessão', ...nf }),
+      C.num('go:esc', 'Escala do Golem', () => G.escala, v => { G.escala = v; }, { min: .8, max: 3, step: .05, def: FABRICA_GOLEM.escala, nofav: true, dec: 2 }),
+      C.bt('go:cp', 'Copiar JSON calibrado', () => this.copiar(), nf),
+      C.bt('go:pd', 'Restaurar padrão', () => this.padrao(), nf),
+      ...(this.texto ? [{ id: 'go:j', type: 'gojson', label: '', nofav: true }] : [])
+    ] }
+  ]; }
+};
+DEV_TABS.gol = { name: 'Golem de Basalto', any: true, rows: () => DevGolem.secoes() }; DESTINO_DEV.gol = [[/./, 'criaturas/ataques']];
+
 DEV_TABS.pmo = { name: 'Primata-Moita', any: true, rows: () => DevPrimata.secoes() }; DESTINO_DEV.pmo = [[/./, 'criaturas/ataques']];
 
 /* ---- bloco SLIMES (Criaturas › Ataques e habilidades) → src/dev/DevSlime.js ----
@@ -26319,7 +27075,7 @@ const Dev = { cat: 'personagem', subs: {}, nivel: 0, rola: {}, usa: [], escolhe:
   selRow(c) { if (c.seg) { const d = this.el('div', 'dv seg2', `<div class="cab"><b>${c.label}</b></div><div role="group" aria-label="${c.label}"></div>`), bs = c.list().map(([v, n]) => { const b = this.el('button', '', String(n)); b.dataset.v = v; b.onclick = () => { b.blur(); this.set(c, v); }; d.lastChild.append(b); return [b, v]; }); c.sync = () => { const g = String(c.get()); for (const [b, v] of bs) b.setAttribute('aria-pressed', String(v) === g); d.classList.toggle('mod', c.def !== undefined && String(c.def) !== g); }; return d; }
     const d = this.el('div', 'dv sel', `<div class="cab"><b>${c.label}</b></div><select aria-label="${c.label}"></select>`), s = d.lastChild; for (const [v, n] of c.list()) { const o = document.createElement('option'); o.value = v; o.textContent = n; s.append(o); } s.onchange = () => { const v = s.value; s.blur(); this.set(c, v); }; c.sync = () => { const g = String(c.get()); if (document.activeElement !== s && s.value !== g) s.value = g; d.classList.toggle('mod', c.def !== undefined && String(c.def) !== g); }; return d; },
   btRow(c) { const b = this.el('button', `dv bt${c.go ? ' go' : ''}${c.bad || Restauro.PERIGO.has(c.id) || c.ask && !/^(tudo|pe:vazio)$/.test(c.id) ? ' no' : ''}`, `<span>${c.label}</span>`), sp = b.firstChild; let ask = 0; b.onclick = () => { b.blur(); const need = typeof c.ask === 'function' ? c.ask() : c.ask || Restauro.PERIGO.has(c.id); if (need && !ask) { sp.textContent = 'Toque de novo para confirmar'; b.classList.add('ask'); ask = setTimeout(() => { ask = 0; sp.textContent = c.label; b.classList.remove('ask'); }, 3200); return; } if (ask) { clearTimeout(ask); ask = 0; sp.textContent = c.label; b.classList.remove('ask'); } this.run(c); }; c.sync = () => { b.disabled = !!c.when && !c.when() && !this.pin; if (c.on) b.setAttribute('aria-pressed', c.on()); }; return b; },
-  iconesRow: () => PainelIcones.monta(), arqRow: c => DevArquivos.caixa(c), mtnomeRow: c => DevMontarias.nomeRow(c), eqtxtRow: c => linhaResumo(c), pjsonRow: c => linhaJson(c), avjsonRow: c => linhaVisual(c), bsjsonRow: c => linhaBisao(c), acjsonRow: c => DevAcessorios.linha(c), sljsonRow: c => { c.sync = () => {}; return DevSlime.linha(); }, bajsonRow: c => { c.sync = () => {}; return DevBasalsito.linha(); }, bejsonRow: c => { c.sync = () => {}; return DevEscavador.linha(); }, rtjsonRow: c => { c.sync = () => {}; return DevRato.linha(); }, mrjsonRow: c => { c.sync = () => {}; return DevMorcego.linha(); }, gbjsonRow: c => { c.sync = () => {}; return DevGamba.linha(); }, vxjsonRow: c => { c.sync = () => {}; return DevVFX.linha(); }, ptjsonRow: c => { c.sync = () => {}; return DevPets.linhaJson(); }, pmjsonRow: c => { c.sync = () => {}; return DevPrimata.linha(); }, vpjsonRow: c => { c.sync = () => {}; return PresetVisual.linha(); }, tptextoRow: c => Viagem.texRow(c), tplistaRow: c => Viagem.listaRow(c), tpmeusRow: c => Viagem.meusRow(c), tpmanRow: c => Viagem.manRow(c), tphistRow: c => Viagem.histRow(c), pdjsonRow: c => linhaBisao(c, DevCavalo), cujsonRow: c => linhaBisao(c, DevCoruja), lbjsonRow: c => linhaBisao(c, DevLebre), brjsonRow: c => linhaBisao(c, DevBesouro), selajsonRow: c => { c.sync = () => {}; return DevSela.linha(); }, cvjsonRow: c => { c.sync = () => {}; return DevVariedade.linha(); }, cgjsonRow: c => { c.sync = () => {}; return DevCaracol.linha(); }, arjsonRow: c => { c.sync = () => {}; return DevAranha.linha(); }, lojsonRow: c => { c.sync = () => {}; return DevLobo.linha(); }, brolhoRow: c => { c.sync = () => {}; return DevBesouro.linhaOlhos(); }, corRow: c => linhaCor(c),
+  iconesRow: () => PainelIcones.monta(), arqRow: c => DevArquivos.caixa(c), mtnomeRow: c => DevMontarias.nomeRow(c), eqtxtRow: c => linhaResumo(c), pjsonRow: c => linhaJson(c), avjsonRow: c => linhaVisual(c), bsjsonRow: c => linhaBisao(c), acjsonRow: c => DevAcessorios.linha(c), sljsonRow: c => { c.sync = () => {}; return DevSlime.linha(); }, bajsonRow: c => { c.sync = () => {}; return DevBasalsito.linha(); }, gojsonRow: c => { c.sync = () => {}; return DevGolem.linha(); }, bejsonRow: c => { c.sync = () => {}; return DevEscavador.linha(); }, rtjsonRow: c => { c.sync = () => {}; return DevRato.linha(); }, mrjsonRow: c => { c.sync = () => {}; return DevMorcego.linha(); }, gbjsonRow: c => { c.sync = () => {}; return DevGamba.linha(); }, vxjsonRow: c => { c.sync = () => {}; return DevVFX.linha(); }, ptjsonRow: c => { c.sync = () => {}; return DevPets.linhaJson(); }, pmjsonRow: c => { c.sync = () => {}; return DevPrimata.linha(); }, vpjsonRow: c => { c.sync = () => {}; return PresetVisual.linha(); }, tptextoRow: c => Viagem.texRow(c), tplistaRow: c => Viagem.listaRow(c), tpmeusRow: c => Viagem.meusRow(c), tpmanRow: c => Viagem.manRow(c), tphistRow: c => Viagem.histRow(c), pdjsonRow: c => linhaBisao(c, DevCavalo), cujsonRow: c => linhaBisao(c, DevCoruja), lbjsonRow: c => linhaBisao(c, DevLebre), brjsonRow: c => linhaBisao(c, DevBesouro), selajsonRow: c => { c.sync = () => {}; return DevSela.linha(); }, cvjsonRow: c => { c.sync = () => {}; return DevVariedade.linha(); }, cgjsonRow: c => { c.sync = () => {}; return DevCaracol.linha(); }, arjsonRow: c => { c.sync = () => {}; return DevAranha.linha(); }, lojsonRow: c => { c.sync = () => {}; return DevLobo.linha(); }, brolhoRow: c => { c.sync = () => {}; return DevBesouro.linhaOlhos(); }, corRow: c => linhaCor(c),
   rdRow(c) { const d = this.el('div', 'dv rd', `<small>${c.label}</small><b></b>`), v = d.lastChild; c.sync = () => { const t = String(c.get()); if (v.textContent !== t) v.textContent = t; }; return d; },
   /** Exportar é por texto, porque a página do jogo não tem permissão de baixar arquivos; importar aceita texto colado ou arquivo. */
   ioRow(c) { const d = this.el('div', 'dvio', `<div class="dvr"><button class="dv bt" id="ioA">Exportar aventura</button><button class="dv bt" id="ioL">Exportar laboratório</button></div><textarea id="ioT" rows="3" spellcheck="false" placeholder="O save aparece aqui em texto. Para importar, cole o texto ou escolha um arquivo." aria-label="Texto do save"></textarea><div class="dvr"><button class="dv bt" id="ioC">Copiar texto</button><label class="dv bt">Escolher arquivo<input type="file" accept=".json,.txt,application/json,text/plain" id="ioF"></label></div><div class="dvr"><button class="dv bt go" id="ioPL">Importar no laboratório</button><button class="dv bt" id="ioPA">Importar na aventura</button></div>`), q = id => d.querySelector('#' + id), T = q('ioT'); T.value = this.io; T.oninput = () => { this.io = T.value; }; T.onkeydown = e => e.stopPropagation();
@@ -26488,14 +27244,14 @@ let now = 0, fps = 60, ratio = min(devicePixelRatio, 2);
 function resize() { const w = innerWidth, h = innerHeight; renderer.setPixelRatio(ratio); renderer.setSize(w, h, false); camera.aspect = w / h; CAM.dist = w / h < .8 ? 33 : w / h < 1.2 ? 30 : 27; camera.far = CAM.dist + 28; camera.updateProjectionMatrix(); }
 addEventListener('resize', resize);
 
-function updateCamera(dt, snap) { if (snap) Mov.corte(); if (Cine.on) return Cine.update(dt); Cust.k = damp(Cust.k, Cust.open ? 1 : 0, 7, dt); const q = Cust.k < .002 ? 0 : Cust.k; let D = lerp(CAM.dist, innerWidth < 720 ? 11.5 : 7.2, q), lead = .7 * (1 - q), B = Fight.state === 'fight' || Fight.state === 'intro'; Fight.cam = damp(Fight.cam || 0, (B && Zone.now === 'ninho') || towerfield.on ? 1 - q : Pacto.luta || Ferrux.luta ? (innerWidth < innerHeight ? 1 : .6) * (1 - q) : Porta.perto ? 1 - q : 0, 2.5, dt); if (towerfield.on) Fight.eye = towerfield; else if (Pacto.luta) Fight.eye = Elementalista; else if (Ferrux.luta) Fight.eye = Ferrux.u; else if (Porta.perto) Fight.eye = Porta.olho; else if (B) Fight.eye = voltriz; const eye = (Fight.eye || voltriz).pos; D += Fight.cam * (Fight.eye === towerfield ? 5 : 3.5) + Cavalgada.cam * (1 - q) * CreatureVariationSystem.camera(); if (Cavalgada.on) lead += hypot(P.vel.x, P.vel.z) * CONFIG_CAVALGADA.camera.adianta * Cavalgada.cam; const bx = clamp((eye.x - P.pos.x) * .38, -4, 4) * Fight.cam, bz = clamp((eye.z - P.pos.z) * .38, -4, 4) * Fight.cam;
+function updateCamera(dt, snap) { if (snap) Mov.corte(); if (Cine.on) return Cine.update(dt); Cust.k = damp(Cust.k, Cust.open ? 1 : 0, 7, dt); const q = Cust.k < .002 ? 0 : Cust.k; let D = lerp(CAM.dist, innerWidth < 720 ? 11.5 : 7.2, q), lead = .7 * (1 - q), B = Fight.state === 'fight' || Fight.state === 'intro'; Fight.cam = damp(Fight.cam || 0, (B && Zone.now === 'ninho') || towerfield.on ? 1 - q : Pacto.luta || Ferrux.luta || GolemBasalto.luta ? (innerWidth < innerHeight ? 1 : .6) * (1 - q) : Porta.perto ? 1 - q : 0, 2.5, dt); if (towerfield.on) Fight.eye = towerfield; else if (Pacto.luta) Fight.eye = Elementalista; else if (Ferrux.luta) Fight.eye = Ferrux.u; else if (GolemBasalto.luta) Fight.eye = GolemBasalto.u; else if (Porta.perto) Fight.eye = Porta.olho; else if (B) Fight.eye = voltriz; const eye = (Fight.eye || voltriz).pos; D += Fight.cam * (Fight.eye === towerfield ? 5 : 3.5) + Cavalgada.cam * (1 - q) * CreatureVariationSystem.camera(); if (Cavalgada.on) lead += hypot(P.vel.x, P.vel.z) * CONFIG_CAVALGADA.camera.adianta * Cavalgada.cam; const bx = clamp((eye.x - P.pos.x) * .38, -4, 4) * Fight.cam, bz = clamp((eye.z - P.pos.z) * .38, -4, 4) * Fight.cam;
   if (q) { const wide = innerWidth >= 720; camera.setViewOffset(innerWidth, innerHeight, wide ? -182 * q : 0, wide ? 0 : innerHeight * .25 * q, innerWidth, innerHeight); } else if (Dev.open && !Dev.full) Dev.aim(); else if (camera.view?.enabled) camera.clearViewOffset();
   const t = { x: P.pos.x + P.aim.x * lead + bx, z: P.pos.z + P.aim.z * lead + bz }, sala = Interiores.on && !q ? Interiores.vista() : null, k = snap ? 1 : 1 - Math.exp(-6 * dt); if (sala) Object.assign(t, sala); camPos.x = lerp(camPos.x, t.x, k); camPos.z = lerp(camPos.z, t.z, k); shake = max(0, shake - dt * 1.6);
   const s = shake * shake * 2.4, H = D * cos(CAM.pitch), up = q * .42 + Cavalgada.cam * (1 - q) * CONFIG_CAVALGADA.camera.alto + (sala?.up || 0); camera.position.set(camPos.x + sin(CAM.yaw) * H + (random() - .5) * s, D * sin(CAM.pitch) + up + (random() - .5) * s, camPos.z + cos(CAM.yaw) * H); camera.lookAt(camera.position.x - sin(CAM.yaw) * H, .8 + up, camera.position.z - cos(CAM.yaw) * H); camera.updateMatrixWorld();
   for (const p of pillars) { const dx = p.x - P.pos.x, dz = p.z - P.pos.z, f = -(dx * FWD.x + dz * FWD.z), r = abs(dx * RIGHT.x + dz * RIGHT.z), o = f > .3 && f < p.h * .85 + 1 && r < 1.7 ? .32 : 1; p.o = damp(p.o, o, 10, dt); for (const m of p.mats) { m.opacity = p.o; m.depthWrite = p.o > .9; } } }
 
 $('pausaB').onclick = () => { $('pausaB').blur(); if (Pausa.pode) Pausa.abrir(); };
-function step(dt) { now += dt; Cavalgada.update(dt); if (LS.lab) Invoked.update(dt); Stepped.advance(dt); Input.update(); if (Cine.livre) Cine.passear(dt); Preso.update(dt); updatePlayer(dt, now); Estamina.update(dt); Consumo.update(dt); if (Stepped.dt >= 0) Face.update(Stepped.dt, { dead: P.dead > 0, run: Cust.open ? 0 : max(P.moving ? anim.run : 0, Estamina.cansa), atk: Cust.open ? null : anim.strikePhase(arma().tipo, anim.slot) }); for (const d of dummies) { if (d.dorme || (opt.congelar && !d.dead && (d.monstro || d.ponto))) continue; if (d.semIA && opt.ai) { opt.ai = false; d.update(dt, now); opt.ai = true; } else d.update(dt, now); } updateShots(dt); updateFields(dt); Sap.update(dt); Monstros.update(dt); Respawn.update(dt); Raras.update(dt); OlhosBesouro.update(dt); CorpoPrimata.update(dt); CorpoGamba.update(dt); CuspeVeneno.update(dt); CorpoMorcego.update(dt); AneisSonicos.update(dt); Poleiros.update(); CorpoRato.update(dt); LascasRato.update(dt); TocaRato.update(dt); CorpoEscavador.update(dt); CorpoBasalsito.update(dt); TunelEscavador.update(dt); CorpoSlime.update(dt); OlhosLobo.update(dt); OlhosAranha.update(dt); TiroTeia.update(); TeiasCristal.update(dt); SnailSlimeTrailSystem.update(dt); OvoAranha.update(dt); SelaProcedural.update(dt); Sementes.update(dt); Montarias.update(dt); Corpos.update(dt); Doma.update(dt); Potro.update(dt); Evolucao.update(dt); SaudeMontaria.update(dt); Revanche.update(dt); Bestiario.update(dt); for (const t of temps) if (t.update(dt) === false) temps.delete(t); for (const t of teles) t.update(dt); Mascot.update(dt, now);
+function step(dt) { now += dt; Cavalgada.update(dt); if (LS.lab) Invoked.update(dt); Stepped.advance(dt); Input.update(); if (Cine.livre) Cine.passear(dt); Preso.update(dt); updatePlayer(dt, now); Estamina.update(dt); Consumo.update(dt); if (Stepped.dt >= 0) Face.update(Stepped.dt, { dead: P.dead > 0, run: Cust.open ? 0 : max(P.moving ? anim.run : 0, Estamina.cansa), atk: Cust.open ? null : anim.strikePhase(arma().tipo, anim.slot) }); for (const d of dummies) { if (d.dorme || (opt.congelar && !d.dead && (d.monstro || d.ponto))) continue; if (!d.dead && d.fx?.cristal > 0) { d.fx.cristal -= dt; d.flash = max(0, (d.flash || 0) - dt); d.tinta?.(); if (d.fx.cristal <= 0) { delete d.fx.cristal; Cristalizacao.soltar(d, true); } else { dotTick(d, dt, (d.barY || 2.4) - .6); continue; } } if (d.semIA && opt.ai) { opt.ai = false; d.update(dt, now); opt.ai = true; } else d.update(dt, now); } updateShots(dt); updateFields(dt); Sap.update(dt); Monstros.update(dt); Respawn.update(dt); Raras.update(dt); OlhosBesouro.update(dt); CorpoPrimata.update(dt); CorpoGamba.update(dt); CuspeVeneno.update(dt); CorpoMorcego.update(dt); AneisSonicos.update(dt); Poleiros.update(); CorpoRato.update(dt); LascasRato.update(dt); TocaRato.update(dt); CorpoEscavador.update(dt); CorpoBasalsito.update(dt); CorpoGolem.update(dt); Cristalizacao.update(dt); MascaraGolem.update(); TunelEscavador.update(dt); CorpoSlime.update(dt); OlhosLobo.update(dt); OlhosAranha.update(dt); TiroTeia.update(); TeiasCristal.update(dt); SnailSlimeTrailSystem.update(dt); OvoAranha.update(dt); SelaProcedural.update(dt); Sementes.update(dt); Montarias.update(dt); Corpos.update(dt); Doma.update(dt); Potro.update(dt); Evolucao.update(dt); SaudeMontaria.update(dt); Revanche.update(dt); Bestiario.update(dt); for (const t of temps) if (t.update(dt) === false) temps.delete(t); for (const t of teles) t.update(dt); Mascot.update(dt, now);
   VFX3D.step(dt);
   veils.forEach((v, i) => { v.position.x += dt * (.35 + i * .08); if (v.position.x > 24) v.position.x = -24; }); Zone.update(dt); World.update(dt, now); Fight.update(dt); towerfield.think(dt); StormFx.update(dt); Energia.sopra(dt); Narrativa.update(dt); if (Cavaleiro.cv) Cavaleiro.sentar(); Maestria.update(dt); Ascensao.update(dt); updateCamera(dt); World.hole(); Ribbon.update(dt); }
 
@@ -26506,7 +27262,7 @@ await respira('', 82);
 Corda.o = null; for (const [id, url] of Object.entries(MODELOS_ARMA)) Armory.carregar(id, url).catch(e => console.info('modelo de arma:', id, e.message));
 AjustesVisuais.load(); AjustesPorte.load(); equip(kit); Porte.init(); Dev.init(); Dialogo.init(); PontosPesca.init(); PescaHud.init(); Comida.init(); Estamina.init(); Slots.init(); Passivas.init(); LayoutHud.init(); Tutorial.init();
 resize(); updateCamera(0, true);
-await respira('Montando o personagem…', 90); await Promise.race([Promise.all([ArtUI.boot(), GlbArmor.boot(), SlimeArmor.boot(), Protagonista.boot(), Voltrix3D.boot(), Zefiro3D.boot(), Basalto3D.boot(), Mare3D.boot(), Gecko3D.boot()]), new Promise(r => setTimeout(r, 8000))]); resize(); Zone.snap(); VFX3D.warm(); Vitrine.aquece(); Miniaturas.agora(); Respawn.load(); Bestiario.load(); Raras.load(); Potro.load(); Receitas.abrir(); Mestres.torre(); Heroi.load(); Lugar.hora(); Sky.apply(); Lugar.voltar(); $('load').remove(); if (PARTIDA.tipo !== 'motor') Historia.aplicar(); Salvador.iniciar(); setTimeout(() => Icones.carregar(), 600);   // ícones de arquivo só depois do jogo na tela
+await respira('Montando o personagem…', 90); await Promise.race([Promise.all([ArtUI.boot(), GlbArmor.boot(), SlimeArmor.boot(), Protagonista.boot(), Voltrix3D.boot(), Zefiro3D.boot(), Basalto3D.boot(), Mare3D.boot(), Gecko3D.boot()]), new Promise(r => setTimeout(r, 8000))]); resize(); Zone.snap(); VFX3D.warm(); Vitrine.aquece(); Miniaturas.agora(); Respawn.load(); GolemBasalto.load(); Bestiario.load(); Raras.load(); Potro.load(); Receitas.abrir(); Mestres.torre(); Heroi.load(); Lugar.hora(); Sky.apply(); Lugar.voltar(); $('load').remove(); if (PARTIDA.tipo !== 'motor') Historia.aplicar(); Salvador.iniciar(); setTimeout(() => Icones.carregar(), 600);   // ícones de arquivo só depois do jogo na tela
 
 let prev = performance.now(), acc = 0, fr = 0;
 renderer.setAnimationLoop(t => { const raw = (t - prev) / 1000; prev = t; if (raw <= 0) return; if (MenuP.on) return Previa.quadro(raw);   // no menu, o mundo não anda nem é desenhado
@@ -26527,7 +27283,7 @@ renderer.setAnimationLoop(t => { const raw = (t - prev) / 1000; prev = t; if (ra
     else if (!i.origem) i.origem = i.id === 'armadura_2' ? 'Só em aventuras antigas. Ainda não pode ser obtida em uma aventura nova' : 'Ainda não pode ser obtida na aventura';
     else if (V.length && !/venda/i.test(i.origem)) i.origem = i.origem.trim() + `. À venda com ${nomes(V)}`;
     if (/^(recursos_naturais|materiais_processados|materiais_criaturas)$/.test(i.categoria)) { const U = [...i.utilizacoes], mais = t => { if (!U.includes(t)) U.push(t); }; if (usaFerreiro.has(i.id) && !U.some(t => /Aprimorar/.test(t))) mais('Aprimorar armas no Bram'); if (obras.has(i.id)) mais('Reconstruir a vila'); if (pede[i.id]) mais(`Encomendas de ${nomes(pede[i.id])}`.replace('de Mãe', 'da Mãe')); if (gosta[i.id]) mais(`Presente preferido de ${nomes(gosta[i.id])}`); if (i.receitasRelacionadas.length && !U.some(t => /Fabrica|Forjar|Cozinhar|Pães/.test(t))) U.splice(0, 0, 'Fabricação'); if (!U.length) mais('Vender'); i.utilizacoes = U; } } }
-window.DEBUG = { CorteExp2, FogoArma, CONFIG_FOGO_ARMA, FORMA_FOGO, CONFIG_PIRA_EXP2, FABRICA_PIRA_EXP2, CorteExp, CONFIG_PIRA_EXP, FABRICA_PIRA_EXP, PiraFogo, CONFIG_PIRA_FOGO, FABRICA_PIRA_FOGO, DevVFX, Mestres, Segredo, UltimaNoite, VoltaAmora, FalasAmora, Sitio, Basalsito, CorpoBasalsito, RostoBasalsito, CONFIG_BASALSITO, DevBasalsito, ESTADOS_BASALSITO, EXPRESSOES_BASALSITO, criaMonstro, NinhoMontaria, DevNinhoMontaria, CreatureVariationSystem, DevVariedade, applyMountVariation, SPECIES_COLOR_OVERRIDES, Caracol, PosesCaracol, SnailSlimeTrailSystem, HabCaracol, DevCaracol, CONFIG_CARACOL, ESTADOS_CARACOL, Escavador, CorpoEscavador, RostoEscavador, TunelEscavador, CONFIG_ESCAVADOR, DevEscavador, ESTADOS_ESCAVADOR, CONFIG_ARANHA, PosesAranha, OlhosAranha, TeiasCristal, Preso, TiroTeia, Aranha, OvoAranha, HabAranha, DevAranha, PATAS_ARANHA, ESTADOS_ARANHA, LabVFX, VFXR, VFX_RECIPES, playVFXRecipe, FORMAS_VFX, StylizedVFX, AtlasVFX, PALETA_VFX, DevVFX, spawnShot, shots, renderer_: renderer, OcultarPet, Marcas, FOLGA_MARCA, EscalaBase, Rato, CorpoRato, OlhosRato, LascasRato, TocaRato, CONFIG_RATO, DevRato, Morcego, CorpoMorcego, RostoMorcego, AneisSonicos, Poleiros, CONFIG_MORCEGO, DevMorcego, Gamba, CorpoGamba, RostoGamba, CaudaGamba, CuspeVeneno, CONFIG_GAMBA, DevGamba, SelaProcedural, SELAS, SELA_CORES, SELA_AJUSTE, MoldeSela, createProceduralSaddle, DevSela, FABRICA_VISUAL, Tamanhos, SIZE_TIER, DevLobo, OlhosLobo, ClipesLobo, GestosLobo, CONFIG_LOBO, MarcaLobo, CLIPES_LOBO, Slime, Slimes, CorpoSlime, RostoSlime, MalhaSlime, GelSlime, GotasSlime, FichaSlime, DevSlime, CONFIG_SLIMES, SLIME_VARIANTS, SLIME_TAMANHOS, Primata, CorpoPrimata, RostoPrimata, Sementes, DevPrimata, CONFIG_PRIMATA, OlhosBesouro, CONFIG_OLHOS_BESOURO, DevBesouro, ClipesBesouro, GestosBesouro, CONFIG_BESOURO, BESOURO_RESERVA, DEFAULT_VISUAL_CONFIG, VISUAL_PRESET_VERSION, PresetVisual, DevLebre, Afago, CONFIG_LEBRE, ClipesLebre, GestosLebre, RostoLebre, EXPRESSOES_LEBRE, CLIPES_LEBRE, LEBRE_RESERVA, AtaquePet, ATAQUES_PET, DevPets, Protagonista, DevHeroi, CONFIG_PROTAGONISTA, ESTADOS_HEROI, OFFSETS_ARMA_HEROI, PLAYER_MODEL_URL, MANUAL, CATS_MANUAL, MECANICAS_ILUSTRADAS, DESENHO_TUTORIAL, Tutorial, TUTORIAIS, TUT, CONFIG_TUTORIAL, ILUSTRA_TUTORIAL, DevTutorial, Tracos, CONFIG_TRACOS, Corpos, MASSA_CORPO, CAPSULA_CORPO, CONFIG_CORPOS, Arsenal, canUseArsenalSandbox, podeEquipar, kitSalvo, DevSalas, Casas, SALAS, Interiores, enterInterior, exitInterior, Morada, MORADA, Provacoes, PROVACOES, DevMorada, Copa, AMOREIRA, KIT_VILA, MARCOS, BLOCKOUT_VILA: BLOCKOUT, Pintura, CONFIG_PINTURA, Estilo, CONFIG_ESTILO, Dof, CONFIG_DOF, Mov, CONFIG_MOV, Flut, Restauro, Lente, Vinculo, Favs, Pesquisa, Viagem, Sigilo, FONTES_DESTINO, SelecaoDev, EDITOR_MONTARIA, ANEXO_DEV, CATEGORIAS_DEV, DESTINO_DEV, RegistroDev, Acessorios, DevAcessorios, CONFIG_ACESSORIOS, SOCKETS_ACESSORIO, PreviaMenu, COLUNA_BAG, RostoCoruja, AnimoCoruja, OrelhasCoruja, MarcaGarra, EXPRESSOES_CORUJA, PassadaCoruja, DevCoruja, SelaModular, RostoCavalo, CrinaCavalo, AnimoCavalo, OrelhasCavalo, CaudaCavalo, EXPRESSOES_CAVALO, Barulho, PassadaCavalo, ChaoMontaria, DevCavalo, GestosBisao, MountSeat, PosturaCavaleiro, MODELO_3D, AjusteVisual, FABRICA_VISUAL, ClipesMontaria, Decalque, RostoMontaria, EXPRESSOES_MONTARIA, DevBisao, CorpoMontaria, ModelosMontaria, Cavaleiro, VISUAL_MONTARIA, ANIMACOES_MONTARIA, DevVisualMontaria, Potro, CONFIG_POTRO, ETAPAS_POTRO, FIM_POTRO, DevPotro, Doma, CONFIG_DOMA, DOMA_ESPECIE, Raras, RARAS, DevDoma, IAMontaria, CONFIG_IA_MONTARIA, ORDENS_MONTARIA, Radial, DevIAMontaria, Atropelo, CONFIG_ATROPELO, DevHabMontaria, Evolucao, CONFIG_EVOLUCAO, RAMOS_MONTARIA, ARVORES_MONTARIA, DESAFIOS_MONTARIA, DevEvolucao, CONFIG_MONTARIAS_: CONFIG_MONTARIAS, Gates_: Gates, FOG_GATES_: FOG_GATES, Horta_: Horta, Montado, CONFIG_MONTADO, ACOES_MONTARIA, DevMontado, resolveCast_: resolveCast, Input_: Input, anim_: anim, EquipMontaria, EQUIPAMENTOS_MONTARIA, SLOTS_MONTARIA, DevEquipMontaria, Craft_: Craft, RECEITAS_: RECEITAS, ITEMS_: ITEMS, CONFIG_ITEMS_: CONFIG_ITEMS, Loja_: Loja, SECRET_: SECRET, SaudeMontaria, CONFIG_SAUDE_MONTARIA, DevSaude, spawnShot_: spawnShot, hurtPlayer_: hurtPlayer, Consumo_: Consumo, Receitas_: Receitas, CAM_: CAM, Amora_: Amora, RIGHT_: RIGHT, FWD_: FWD, paralyze_: paralyze, Cavalgada, FisicaMontaria, CONFIG_CAVALGADA, DevCavalgada, CONFIG_MONTARIAS, colliders, Estabulo, ESTABULO, CONFIG_ESTABULO, PECAS_ESTABULO, DevEstabulo, Conversa_: Conversa, Montarias, ESPECIES_MONTARIA, ESTADOS_MONTARIA, DevMontarias, Transferencia, DevArquivos, MenuP, Previa, Pausa, DevMenu, Retrato, Ajustes, PARTIDA, Heroi, Lugar, Aventuras, DevPersonagens, Cofre, CofreSave, Salvador, Resgate, DevSalvar, CONFIG_SALVAR, CONFIG_COFRE, MIGRACOES, VERSAO_SAVE, LS, get ABERTURA() { return ABERTURA; }, GolpeInicial, GOLPES_B, GESTOS_B, DevGolpes, resolveAim, shots, Interface, DevInterface, ETAPAS_HUD, Input, LayoutHud, tryCast, Ferrux, CONFIG_FERRUX, Registros, Porta, DevFerrux, colunaEntre, MINA_CRIAS, Teias, Perigos, Carrinho, PASSAGENS, BAU_MINA, TEIAS_MINA, TETO_FRACO, CONFIG_PERIGOS, DevPerigos, GOLPES, collide, Mina, MINA, MP, GALERIAS, TUNEIS, CONFIG_MINA, MINA_BOCA, MINA_FORA, PORTA_ATALHO, NICHO, miX, miZ, DevMina, Veg, DevMapa, DevSaida, KIT_TOBIAS, RODA_DESPEDIDA, FORA_DO_PORTAO, Tools, Tobias, ETAPAS_TOBIAS, CONFIG_TOBIAS, CASA_TOBIAS, HortaTobias, RUMORES, Rumores, DevTobias, IDENTIDADE_ARMAS, Identidade, Portao, DevPortao, Vivencia, CONFIG_PORTAO, CONFIG_XP_VILA, ESSENCIAIS, FABRICOS, XP_MISSOES, FALAS_CAPITULO, FALAS, Planta, Orienta, DICAS_JOGO, CONFIG_ORIENTA, Sugestoes, SUGESTOES, DevOrienta, TRILHA_VILA, TRILHA_JORNADA, Ensaio, STALLS, Craft, Avisos, CONFIG_AVISOS, DevAvisos, AtalhosArma, CONFIG_TOQUE, caminhoLivre, PASSAGEM, DiagCombate, DevEquip, Comparador, VERSAO_ORIGINAL, CONJUNTOS_CRIATURA, EXIGENCIAS, DevDescoberta, abalar, Passivas, CONFIG_PASSIVAS, EFEITOS_PASSIVA, LIMITES_PASSIVAS, GATILHOS, EQUIP_CRIATURAS, EquipCriaturas, DevPassivas, freio, VESTES, SlimeArmor, Disparo, CONFIG_DISPARO, DevDisparo, CORRIDA_MAOS, DevCorrida, CONFIG_SPRINT_KATANA, CONFIG_BRACOS, DevBracos, Folga, CONFIG_FOLGA, LayoutHud, HUD_LIMITES, USOS, CURATIVO, CONFIG_CURA, Consumo, Slots, CONFIG_CONSUMO, CONFIG_SLOTS, GRUPO_ITEM, Estamina, CONFIG_ESTAMINA, CONFIG_ESTAMINA_MONTARIA, ReservaEstamina, POSE_FOLEGO, Icones, PainelIcones, ICONES_ARTE, CONFIG_ICONES, Modificadores, CONSUMIVEIS, EFEITOS, AuditoriaItens, COMIDAS_: COMIDAS, Foice, DevFoice, posarHeroi, reachTo, Katana, DevKatana, AjustesVisuais, Vitrine, Miniaturas, Evolucoes, DevVisual, Telegraph, Energia, Rastros, CONFIG_ENERGIA, IDENTIDADES, CURVA_KATANA, Ascensao, Tiers, TIER_ORIGEM, CONFIG_TIERS, PERFIS_ASCENSAO, MODELOS_ASCENSAO, SUPORTES_3D, oficina, forge, equipModels, Corda, Revanche, Ferreiro, Diagnostico, CONFIG_FERREIRO, RECEITAS_APRIMORO, DevFerreiro, Maestria, addWeaponMasteryXP, CONFIG_MAESTRIA, ATRIBUTOS_MAESTRIA, ESPECIALIDADES, EXTRAS_MAESTRIA, TelaMaestria, DevMaestria, ID_ESQUIVA, canUseSkill, lockText, tryCast, skillId, Porte, AjustesPorte, EditorPorte, Inspecao, Env, Conversa, posarHeroi, CATEGORIAS_ARMA, PONTOS_FIXACAO, PORTE_ARMAS, PORTE_ARMADURAS, SUPORTES_3D, THREE, Bestiario, RELACOES_FUTURAS, DevCriaturas, GRUPOS_BESTIARIO, Obter, Encomendas, ENCOMENDAS, Loja, COMERCIANTES, Relatorio, Respawn, Colmeias, Ecossistema, CONFIG_RESPAWN, PONTOS, ACAO_CRIATURA, Reward, CRIATURAS, Monstro, Monstros, Veneno, CONFIG_VENENO, Charcos, GOLPES, premioDe, NOVAS, hurtDummy, dealDamage, hurtPlayer, DROPS, BUMBLEBEAR_EM, POIS_ENT: Entidades.pois, Bombarus, BombarusRosto, CONFIG_BOMBARUS, BOMBARUS_OSSOS, BOMBARUS_MEL, setBombarusExpression, Vespar, VesparRosto, CONFIG_VESPAR, VESPAR_OSSOS, setVesparExpression, Tune, Ordem, Soldados, CONFIG_SOLDADOS, DevOrdem, playerPet, Posse, Input, FICHA_ESSENCIA, Noite, Pocas, Vagalumes, SOL, WU, sun, hemi, Env, Luzes, Glow, LAMPS, Pacto, Elementalista, CONFIG_ELEMENTALISTA, ZefiroDoMonge, Zefiro3D, DevPacto, Pecas, Balao, Templo, TEMPLO, TP, PACTO_EM, MARCOS_PACTO, ROTEIRO, tpX, tpZ, cenaP, field, FIELD, shots, inside, Predios, inZone, colliders, Comida, Cozinha, COMIDAS, CONFIG_COMIDA, RECEITAS_CULINARIA, Pesca, PescaHud, PescaVisual, PontosPesca, Colecao, PEIXES, VARAS, ISCAS, CONFIG_PESCA, Guia, GuiaVisual, COR_GUIA, Horta, HortaVisual, PLANTACOES, CONFIG_HORTA, ESTADOS_CANTEIRO, RECEITAS_HORTA, Encomendas, ENCOMENDAS, Obter, Recompensas, PREMIOS_AC, Relatorio, SERVICOS_PAGOS, CONFIG_FONTES, Economia, Loja, CONFIG_ECONOMIA, COMERCIANTES, PRECOS, MATERIAL_OBRA, CONFIG_WEAPONS, LOOK, MISSOES_VILA, Missoes, OBRAS, Obras, Jornada, Afinidade, Achados, Indicadores, Quadro, DevJornada, Menu, Mini, Found, Gates, Sky, NPCS, NPCs, Rede, Relogio, Fatos, Conversa, LUGARES, ATIVIDADES, FALAS, ESTADOS_NPC, Habitante, Reward, Palco, PALCOS, Ensaio, Invasao, CONFIG_INVASAO, MAOS, Portal, Sombra, golpeDoGuerreiro, pousar, ETAPAS, CENAS_PROLOGO, getSkill, hurtPlayer, Cine, Dialogo, Entidades, Entidade, CONFIG_NPCS, Narrativa, PASSOS, ROTEIRO, Missao, MISSOES, Historia, Grupo, resetNarrativeState, Treino, Posse, Quintal, Medidor, Ajuste, ARMAS_INICIAIS, RECEITA_ARMA, CONFIG_QUINTAL, POIS_QUINTAL, BLOCKOUT, ARQUETIPOS, FICHAS, MATERIAIS, criarArma, Carga, Corda, arma, essencia, tipoArma, resolveAim, zonesOf, kitSalvo, KIT_INICIAL, WEAPON_ANIMATIONS, SKILL_SLOTS, Cena, CENAS, CENA_OBJ, Luzes, Fogo, Fumaca, Queimados, VU, AMB_PADRAO, ESTADOS_VILA, Amora, AMORA, Planta, PREDIOS, Predios, MODELOS_VILA, Bau, VP, caixaSd, colliders, RECEITAS, Receitas, Craft, Stations, CONFIG_ESTACOES, CURATIVO, CAMP, Veg, ITEMS, CONFIG_FONTES, Nodes, Gather, Bag, Tools, Cracks, World, tryCast, LS, Saves, Tune, Dev, Invoked, CREATURES, BOSSES, OPT_DEFAULT, METER, DevView, QUESTS, DevSel, DEV_TABS, SlimeArmor, CONFIG_SLIME, Gecko3D, GeckoFaceAnimator, GeckoTailEyesAnimator, GECKO_FACE_OFFSET, GECKO_MOUTH_OFFSET, GECKO_TAIL_EYES_OFFSET, CONFIG_GECKO_3D, Mare3D, MareFaceAnimator, MARE_FACE, MARE_FACE_OFFSET, CONFIG_MARE_3D, Basalto3D, BasaltoEyesAnimator, BASALTO_EYES, BASALTO_EYES_OFFSET, CONFIG_BASALTO_3D, Mascot, Zefiro3D, ZefiroEyeAnimator, ZEFIRO_EYE, ZEFIRO_EYE_OFFSET, CONFIG_ZEFIRO_3D, VOLTRIZ_MOUTH_BOX, CONFIG_MOUTH, MOUTH_STATES, Voltrix3D, VoltrizEyesAnimator, voltrizEyesOffset, VOLTRIZ_EYES, CONFIG_VOLTRIX_3D, VOLTRIX_BONES, Stepped, STEPPED_ANIM_FPS, GlbArmor, CONFIG_GLB, Face, FACE_FRAMES, towerfield, skeletons, CONFIG_TOWER, CONFIG_ARMOR, armorDef, hurtPlayer, equipIronArmor, IronKit, IRON_TONES, LOOK, Rigs, Sound, SLASH, TRAIL, BELTS, FOG_GATES, Gates, Quests, STALLS, reachTo, WORLD_STATE, WEATHER, Weather, Env, sun, hemi, ZONES, SPAWN_ZONES, POIS, POOLS, MAP, FIELD, field, walkSd, SLIT, NECK, GATE, SECRET, Veg, Found, Wisps, LAMPS, SEASONS, World, Sky, Mini, WU, Ambient, ARENA, Props, Glow, MOBS, Mugo, mugos, Sap, CONFIG_MUGO, MUGO_RIG_CONFIG, canUseSkill, skillId, baseId, Elem, ElTex, VFX3D, FxMat, FX, slashFx, ringFx, skyBolt, shockwave, burst, Prog, STATS, Menu, SKILLS, getSkill, CONFIG_RUNES, CONFIG_ITEMS, CONFIG_STATS, StormFx, trainers, Fight, Reward, voltriz, pups, clouds, CONFIG_VOLTRIZ, paralyze, StormCloud, Zone, FOREST, fitIn, inside, camPos, voltrix, Roster, CONFIG_VOLTRIX, zap, anim, WEAPON_ANIMATIONS, JOINT_LIMITS, LOOK, Cust, ART, Rigs, rig, HU, buildHero, CONFIG_SOCKETS, Armory, WEAPON_MODELS, Ribbon, equipModels, P, dummies, opt, Input, equip, tryCast, step, Hud, shots, fields, teles, temps, CONFIG_WEAPONS, CONFIG_ELEMENTS, RULES, renderer, scene, camera, colliders };
+window.DEBUG = { GolemBasalto, GolemBicho, CorpoGolem, RostoGolem, CONFIG_GOLEM, DevGolem, Cristalizacao, MascaraGolem, CorteExp2, FogoArma, CONFIG_FOGO_ARMA, FORMA_FOGO, CONFIG_PIRA_EXP2, FABRICA_PIRA_EXP2, CorteExp, CONFIG_PIRA_EXP, FABRICA_PIRA_EXP, PiraFogo, CONFIG_PIRA_FOGO, FABRICA_PIRA_FOGO, DevVFX, Mestres, Segredo, UltimaNoite, VoltaAmora, FalasAmora, Sitio, Basalsito, CorpoBasalsito, RostoBasalsito, CONFIG_BASALSITO, DevBasalsito, ESTADOS_BASALSITO, EXPRESSOES_BASALSITO, criaMonstro, NinhoMontaria, DevNinhoMontaria, CreatureVariationSystem, DevVariedade, applyMountVariation, SPECIES_COLOR_OVERRIDES, Caracol, PosesCaracol, SnailSlimeTrailSystem, HabCaracol, DevCaracol, CONFIG_CARACOL, ESTADOS_CARACOL, Escavador, CorpoEscavador, RostoEscavador, TunelEscavador, CONFIG_ESCAVADOR, DevEscavador, ESTADOS_ESCAVADOR, CONFIG_ARANHA, PosesAranha, OlhosAranha, TeiasCristal, Preso, TiroTeia, Aranha, OvoAranha, HabAranha, DevAranha, PATAS_ARANHA, ESTADOS_ARANHA, LabVFX, VFXR, VFX_RECIPES, playVFXRecipe, FORMAS_VFX, StylizedVFX, AtlasVFX, PALETA_VFX, DevVFX, spawnShot, shots, renderer_: renderer, OcultarPet, Marcas, FOLGA_MARCA, EscalaBase, Rato, CorpoRato, OlhosRato, LascasRato, TocaRato, CONFIG_RATO, DevRato, Morcego, CorpoMorcego, RostoMorcego, AneisSonicos, Poleiros, CONFIG_MORCEGO, DevMorcego, Gamba, CorpoGamba, RostoGamba, CaudaGamba, CuspeVeneno, CONFIG_GAMBA, DevGamba, SelaProcedural, SELAS, SELA_CORES, SELA_AJUSTE, MoldeSela, createProceduralSaddle, DevSela, FABRICA_VISUAL, Tamanhos, SIZE_TIER, DevLobo, OlhosLobo, ClipesLobo, GestosLobo, CONFIG_LOBO, MarcaLobo, CLIPES_LOBO, Slime, Slimes, CorpoSlime, RostoSlime, MalhaSlime, GelSlime, GotasSlime, FichaSlime, DevSlime, CONFIG_SLIMES, SLIME_VARIANTS, SLIME_TAMANHOS, Primata, CorpoPrimata, RostoPrimata, Sementes, DevPrimata, CONFIG_PRIMATA, OlhosBesouro, CONFIG_OLHOS_BESOURO, DevBesouro, ClipesBesouro, GestosBesouro, CONFIG_BESOURO, BESOURO_RESERVA, DEFAULT_VISUAL_CONFIG, VISUAL_PRESET_VERSION, PresetVisual, DevLebre, Afago, CONFIG_LEBRE, ClipesLebre, GestosLebre, RostoLebre, EXPRESSOES_LEBRE, CLIPES_LEBRE, LEBRE_RESERVA, AtaquePet, ATAQUES_PET, DevPets, Protagonista, DevHeroi, CONFIG_PROTAGONISTA, ESTADOS_HEROI, OFFSETS_ARMA_HEROI, PLAYER_MODEL_URL, MANUAL, CATS_MANUAL, MECANICAS_ILUSTRADAS, DESENHO_TUTORIAL, Tutorial, TUTORIAIS, TUT, CONFIG_TUTORIAL, ILUSTRA_TUTORIAL, DevTutorial, Tracos, CONFIG_TRACOS, Corpos, MASSA_CORPO, CAPSULA_CORPO, CONFIG_CORPOS, Arsenal, canUseArsenalSandbox, podeEquipar, kitSalvo, DevSalas, Casas, SALAS, Interiores, enterInterior, exitInterior, Morada, MORADA, Provacoes, PROVACOES, DevMorada, Copa, AMOREIRA, KIT_VILA, MARCOS, BLOCKOUT_VILA: BLOCKOUT, Pintura, CONFIG_PINTURA, Estilo, CONFIG_ESTILO, Dof, CONFIG_DOF, Mov, CONFIG_MOV, Flut, Restauro, Lente, Vinculo, Favs, Pesquisa, Viagem, Sigilo, FONTES_DESTINO, SelecaoDev, EDITOR_MONTARIA, ANEXO_DEV, CATEGORIAS_DEV, DESTINO_DEV, RegistroDev, Acessorios, DevAcessorios, CONFIG_ACESSORIOS, SOCKETS_ACESSORIO, PreviaMenu, COLUNA_BAG, RostoCoruja, AnimoCoruja, OrelhasCoruja, MarcaGarra, EXPRESSOES_CORUJA, PassadaCoruja, DevCoruja, SelaModular, RostoCavalo, CrinaCavalo, AnimoCavalo, OrelhasCavalo, CaudaCavalo, EXPRESSOES_CAVALO, Barulho, PassadaCavalo, ChaoMontaria, DevCavalo, GestosBisao, MountSeat, PosturaCavaleiro, MODELO_3D, AjusteVisual, FABRICA_VISUAL, ClipesMontaria, Decalque, RostoMontaria, EXPRESSOES_MONTARIA, DevBisao, CorpoMontaria, ModelosMontaria, Cavaleiro, VISUAL_MONTARIA, ANIMACOES_MONTARIA, DevVisualMontaria, Potro, CONFIG_POTRO, ETAPAS_POTRO, FIM_POTRO, DevPotro, Doma, CONFIG_DOMA, DOMA_ESPECIE, Raras, RARAS, DevDoma, IAMontaria, CONFIG_IA_MONTARIA, ORDENS_MONTARIA, Radial, DevIAMontaria, Atropelo, CONFIG_ATROPELO, DevHabMontaria, Evolucao, CONFIG_EVOLUCAO, RAMOS_MONTARIA, ARVORES_MONTARIA, DESAFIOS_MONTARIA, DevEvolucao, CONFIG_MONTARIAS_: CONFIG_MONTARIAS, Gates_: Gates, FOG_GATES_: FOG_GATES, Horta_: Horta, Montado, CONFIG_MONTADO, ACOES_MONTARIA, DevMontado, resolveCast_: resolveCast, Input_: Input, anim_: anim, EquipMontaria, EQUIPAMENTOS_MONTARIA, SLOTS_MONTARIA, DevEquipMontaria, Craft_: Craft, RECEITAS_: RECEITAS, ITEMS_: ITEMS, CONFIG_ITEMS_: CONFIG_ITEMS, Loja_: Loja, SECRET_: SECRET, SaudeMontaria, CONFIG_SAUDE_MONTARIA, DevSaude, spawnShot_: spawnShot, hurtPlayer_: hurtPlayer, Consumo_: Consumo, Receitas_: Receitas, CAM_: CAM, Amora_: Amora, RIGHT_: RIGHT, FWD_: FWD, paralyze_: paralyze, Cavalgada, FisicaMontaria, CONFIG_CAVALGADA, DevCavalgada, CONFIG_MONTARIAS, colliders, Estabulo, ESTABULO, CONFIG_ESTABULO, PECAS_ESTABULO, DevEstabulo, Conversa_: Conversa, Montarias, ESPECIES_MONTARIA, ESTADOS_MONTARIA, DevMontarias, Transferencia, DevArquivos, MenuP, Previa, Pausa, DevMenu, Retrato, Ajustes, PARTIDA, Heroi, Lugar, Aventuras, DevPersonagens, Cofre, CofreSave, Salvador, Resgate, DevSalvar, CONFIG_SALVAR, CONFIG_COFRE, MIGRACOES, VERSAO_SAVE, LS, get ABERTURA() { return ABERTURA; }, GolpeInicial, GOLPES_B, GESTOS_B, DevGolpes, resolveAim, shots, Interface, DevInterface, ETAPAS_HUD, Input, LayoutHud, tryCast, Ferrux, CONFIG_FERRUX, Registros, Porta, DevFerrux, colunaEntre, MINA_CRIAS, Teias, Perigos, Carrinho, PASSAGENS, BAU_MINA, TEIAS_MINA, TETO_FRACO, CONFIG_PERIGOS, DevPerigos, GOLPES, collide, Mina, MINA, MP, GALERIAS, TUNEIS, CONFIG_MINA, MINA_BOCA, MINA_FORA, PORTA_ATALHO, NICHO, miX, miZ, DevMina, Veg, DevMapa, DevSaida, KIT_TOBIAS, RODA_DESPEDIDA, FORA_DO_PORTAO, Tools, Tobias, ETAPAS_TOBIAS, CONFIG_TOBIAS, CASA_TOBIAS, HortaTobias, RUMORES, Rumores, DevTobias, IDENTIDADE_ARMAS, Identidade, Portao, DevPortao, Vivencia, CONFIG_PORTAO, CONFIG_XP_VILA, ESSENCIAIS, FABRICOS, XP_MISSOES, FALAS_CAPITULO, FALAS, Planta, Orienta, DICAS_JOGO, CONFIG_ORIENTA, Sugestoes, SUGESTOES, DevOrienta, TRILHA_VILA, TRILHA_JORNADA, Ensaio, STALLS, Craft, Avisos, CONFIG_AVISOS, DevAvisos, AtalhosArma, CONFIG_TOQUE, caminhoLivre, PASSAGEM, DiagCombate, DevEquip, Comparador, VERSAO_ORIGINAL, CONJUNTOS_CRIATURA, EXIGENCIAS, DevDescoberta, abalar, Passivas, CONFIG_PASSIVAS, EFEITOS_PASSIVA, LIMITES_PASSIVAS, GATILHOS, EQUIP_CRIATURAS, EquipCriaturas, DevPassivas, freio, VESTES, SlimeArmor, Disparo, CONFIG_DISPARO, DevDisparo, CORRIDA_MAOS, DevCorrida, CONFIG_SPRINT_KATANA, CONFIG_BRACOS, DevBracos, Folga, CONFIG_FOLGA, LayoutHud, HUD_LIMITES, USOS, CURATIVO, CONFIG_CURA, Consumo, Slots, CONFIG_CONSUMO, CONFIG_SLOTS, GRUPO_ITEM, Estamina, CONFIG_ESTAMINA, CONFIG_ESTAMINA_MONTARIA, ReservaEstamina, POSE_FOLEGO, Icones, PainelIcones, ICONES_ARTE, CONFIG_ICONES, Modificadores, CONSUMIVEIS, EFEITOS, AuditoriaItens, COMIDAS_: COMIDAS, Foice, DevFoice, posarHeroi, reachTo, Katana, DevKatana, AjustesVisuais, Vitrine, Miniaturas, Evolucoes, DevVisual, Telegraph, Energia, Rastros, CONFIG_ENERGIA, IDENTIDADES, CURVA_KATANA, Ascensao, Tiers, TIER_ORIGEM, CONFIG_TIERS, PERFIS_ASCENSAO, MODELOS_ASCENSAO, SUPORTES_3D, oficina, forge, equipModels, Corda, Revanche, Ferreiro, Diagnostico, CONFIG_FERREIRO, RECEITAS_APRIMORO, DevFerreiro, Maestria, addWeaponMasteryXP, CONFIG_MAESTRIA, ATRIBUTOS_MAESTRIA, ESPECIALIDADES, EXTRAS_MAESTRIA, TelaMaestria, DevMaestria, ID_ESQUIVA, canUseSkill, lockText, tryCast, skillId, Porte, AjustesPorte, EditorPorte, Inspecao, Env, Conversa, posarHeroi, CATEGORIAS_ARMA, PONTOS_FIXACAO, PORTE_ARMAS, PORTE_ARMADURAS, SUPORTES_3D, THREE, Bestiario, RELACOES_FUTURAS, DevCriaturas, GRUPOS_BESTIARIO, Obter, Encomendas, ENCOMENDAS, Loja, COMERCIANTES, Relatorio, Respawn, Colmeias, Ecossistema, CONFIG_RESPAWN, PONTOS, ACAO_CRIATURA, Reward, CRIATURAS, Monstro, Monstros, Veneno, CONFIG_VENENO, Charcos, GOLPES, premioDe, NOVAS, hurtDummy, dealDamage, hurtPlayer, DROPS, BUMBLEBEAR_EM, POIS_ENT: Entidades.pois, Bombarus, BombarusRosto, CONFIG_BOMBARUS, BOMBARUS_OSSOS, BOMBARUS_MEL, setBombarusExpression, Vespar, VesparRosto, CONFIG_VESPAR, VESPAR_OSSOS, setVesparExpression, Tune, Ordem, Soldados, CONFIG_SOLDADOS, DevOrdem, playerPet, Posse, Input, FICHA_ESSENCIA, Noite, Pocas, Vagalumes, SOL, WU, sun, hemi, Env, Luzes, Glow, LAMPS, Pacto, Elementalista, CONFIG_ELEMENTALISTA, ZefiroDoMonge, Zefiro3D, DevPacto, Pecas, Balao, Templo, TEMPLO, TP, PACTO_EM, MARCOS_PACTO, ROTEIRO, tpX, tpZ, cenaP, field, FIELD, shots, inside, Predios, inZone, colliders, Comida, Cozinha, COMIDAS, CONFIG_COMIDA, RECEITAS_CULINARIA, Pesca, PescaHud, PescaVisual, PontosPesca, Colecao, PEIXES, VARAS, ISCAS, CONFIG_PESCA, Guia, GuiaVisual, COR_GUIA, Horta, HortaVisual, PLANTACOES, CONFIG_HORTA, ESTADOS_CANTEIRO, RECEITAS_HORTA, Encomendas, ENCOMENDAS, Obter, Recompensas, PREMIOS_AC, Relatorio, SERVICOS_PAGOS, CONFIG_FONTES, Economia, Loja, CONFIG_ECONOMIA, COMERCIANTES, PRECOS, MATERIAL_OBRA, CONFIG_WEAPONS, LOOK, MISSOES_VILA, Missoes, OBRAS, Obras, Jornada, Afinidade, Achados, Indicadores, Quadro, DevJornada, Menu, Mini, Found, Gates, Sky, NPCS, NPCs, Rede, Relogio, Fatos, Conversa, LUGARES, ATIVIDADES, FALAS, ESTADOS_NPC, Habitante, Reward, Palco, PALCOS, Ensaio, Invasao, CONFIG_INVASAO, MAOS, Portal, Sombra, golpeDoGuerreiro, pousar, ETAPAS, CENAS_PROLOGO, getSkill, hurtPlayer, Cine, Dialogo, Entidades, Entidade, CONFIG_NPCS, Narrativa, PASSOS, ROTEIRO, Missao, MISSOES, Historia, Grupo, resetNarrativeState, Treino, Posse, Quintal, Medidor, Ajuste, ARMAS_INICIAIS, RECEITA_ARMA, CONFIG_QUINTAL, POIS_QUINTAL, BLOCKOUT, ARQUETIPOS, FICHAS, MATERIAIS, criarArma, Carga, Corda, arma, essencia, tipoArma, resolveAim, zonesOf, kitSalvo, KIT_INICIAL, WEAPON_ANIMATIONS, SKILL_SLOTS, Cena, CENAS, CENA_OBJ, Luzes, Fogo, Fumaca, Queimados, VU, AMB_PADRAO, ESTADOS_VILA, Amora, AMORA, Planta, PREDIOS, Predios, MODELOS_VILA, Bau, VP, caixaSd, colliders, RECEITAS, Receitas, Craft, Stations, CONFIG_ESTACOES, CURATIVO, CAMP, Veg, ITEMS, CONFIG_FONTES, Nodes, Gather, Bag, Tools, Cracks, World, tryCast, LS, Saves, Tune, Dev, Invoked, CREATURES, BOSSES, OPT_DEFAULT, METER, DevView, QUESTS, DevSel, DEV_TABS, SlimeArmor, CONFIG_SLIME, Gecko3D, GeckoFaceAnimator, GeckoTailEyesAnimator, GECKO_FACE_OFFSET, GECKO_MOUTH_OFFSET, GECKO_TAIL_EYES_OFFSET, CONFIG_GECKO_3D, Mare3D, MareFaceAnimator, MARE_FACE, MARE_FACE_OFFSET, CONFIG_MARE_3D, Basalto3D, BasaltoEyesAnimator, BASALTO_EYES, BASALTO_EYES_OFFSET, CONFIG_BASALTO_3D, Mascot, Zefiro3D, ZefiroEyeAnimator, ZEFIRO_EYE, ZEFIRO_EYE_OFFSET, CONFIG_ZEFIRO_3D, VOLTRIZ_MOUTH_BOX, CONFIG_MOUTH, MOUTH_STATES, Voltrix3D, VoltrizEyesAnimator, voltrizEyesOffset, VOLTRIZ_EYES, CONFIG_VOLTRIX_3D, VOLTRIX_BONES, Stepped, STEPPED_ANIM_FPS, GlbArmor, CONFIG_GLB, Face, FACE_FRAMES, towerfield, skeletons, CONFIG_TOWER, CONFIG_ARMOR, armorDef, hurtPlayer, equipIronArmor, IronKit, IRON_TONES, LOOK, Rigs, Sound, SLASH, TRAIL, BELTS, FOG_GATES, Gates, Quests, STALLS, reachTo, WORLD_STATE, WEATHER, Weather, Env, sun, hemi, ZONES, SPAWN_ZONES, POIS, POOLS, MAP, FIELD, field, walkSd, SLIT, NECK, GATE, SECRET, Veg, Found, Wisps, LAMPS, SEASONS, World, Sky, Mini, WU, Ambient, ARENA, Props, Glow, MOBS, Mugo, mugos, Sap, CONFIG_MUGO, MUGO_RIG_CONFIG, canUseSkill, skillId, baseId, Elem, ElTex, VFX3D, FxMat, FX, slashFx, ringFx, skyBolt, shockwave, burst, Prog, STATS, Menu, SKILLS, getSkill, CONFIG_RUNES, CONFIG_ITEMS, CONFIG_STATS, StormFx, trainers, Fight, Reward, voltriz, pups, clouds, CONFIG_VOLTRIZ, paralyze, StormCloud, Zone, FOREST, fitIn, inside, camPos, voltrix, Roster, CONFIG_VOLTRIX, zap, anim, WEAPON_ANIMATIONS, JOINT_LIMITS, LOOK, Cust, ART, Rigs, rig, HU, buildHero, CONFIG_SOCKETS, Armory, WEAPON_MODELS, Ribbon, equipModels, P, dummies, opt, Input, equip, tryCast, step, Hud, shots, fields, teles, temps, CONFIG_WEAPONS, CONFIG_ELEMENTS, RULES, renderer, scene, camera, colliders };
 </script>
 </body>
 </html>
