@@ -1,0 +1,27 @@
+const J = JSON.stringify, p = await open({}, velho('ck13')); await prep(p); p.on('dialog', d => d.dismiss());
+await p.ev(() => { const D = DEBUG; window.E = () => { const q = k => { try { return JSON.parse(D.Cofre.mem.get(k)); } catch { return null; } }, g = q('athlas-golem'); return { slot: D.Cofre.slot, pecas: D.ArmaduraPartes.chave(), salvo: D.SLOTS_ARMADURA.map(s => q('brumas-look')?.pecas?.[s]).join(), tem: D.MascaraGolem.tem, eq: D.MascaraGolem.equipada, no: !!D.MascaraGolem.g?.parent, geq: g?.equipada, def: +D.armorDef().toFixed(3), venc: D.GolemBasalto.vencido, baus: D.GolemBasalto.baus.join(''), pos: [...D.Posse.armaduras].join(), conta: D.Bag.count('mascara_golem'), mais: D.MascaraGolem.bonusMinerio(4), hp: Math.round(D.STATS.hp) }; }; window.quieto = () => new Promise(r => setTimeout(r, 60)); });
+const E0 = () => p.ev(async () => { await quieto(); DEBUG.adv(.1); return E(); });
+let r = await E0(); console.log('antigo', J(r)); ok('6 save antigo abre com armadura', r.pecas.split(',').every(v => v === r.pecas[0]) && !r.tem, r.pecas);
+// A: máscara + peças de ferro, 2 baús
+await p.ev(() => { const D = DEBUG; D.Posse.dar('armaduras', 1); D.GolemBasalto.vencido = true; D.GolemBasalto.baus = [1, 0, 1]; D.MascaraGolem.ganhar(); D.ArmaduraPartes.equiparCompleta(1); if (!D.ArmaduraPartes.completo()) D.ArmaduraPartes.equiparCompleta(1); D.ArmaduraPartes.equiparPeca('capacete', 'golem'); });
+const A = await E0(); ok('1 A com a máscara', A.pecas === 'golem,1,1,1,1' && A.salvo === A.pecas && A.eq && A.no && A.def > 0, A);
+// B nova
+await p.ev(() => DEBUG.Aventuras.criar('2', 'Teste B')); const N = await E0(); ok('7 aventura nova não herda', N.slot === '2' && N.pecas === '0,0,0,0,0' && !N.tem && !N.no && !N.venc && N.baus === '000' && !N.pos && N.def === 0 && !N.conta, N);
+const neg = await p.ev(() => { const D = DEBUG, A = D.ArmaduraPartes; return [A.equiparPeca('capacete', 'golem'), A.equiparPeca('botas', 6), A.equiparCompleta(6), (D.Cust.set('armor', 6, false), A.chave())]; }); ok('sem posse não veste', neg[0] === false && neg[1] === false && neg[2] === false && neg[3] === '0,0,0,0,0', neg);
+await p.ev(() => { DEBUG.Posse.dar('armaduras', 1); DEBUG.ArmaduraPartes.equiparCompleta(1); }); const B = await E0(); ok('2 B com ferro', B.pecas === '1,1,1,1,1', B);
+for (let i = 0; i < 2; i++) { const a = [await p.ev(() => DEBUG.Aventuras.entrar('1')), await E0()], b2 = [await p.ev(() => DEBUG.Aventuras.entrar('2')), await E0()]; ok('3 alterna ' + i, J(a[1]) === J(A) && J(b2[1]) === J(B), [a, b2]); }
+// recarregar na B e depois na A
+const rec = async () => { await p.ev(() => { DEBUG.Salvador.agora('manual', { sempre: true }); }); await volta(p); await p.ev(() => { const D = DEBUG; window.quieto = () => new Promise(r => setTimeout(r, 60)); window.E = () => { const q = k => { try { return JSON.parse(D.Cofre.mem.get(k)); } catch { return null; } }, g = q('athlas-golem'); return { slot: D.Cofre.slot, pecas: D.ArmaduraPartes.chave(), salvo: D.SLOTS_ARMADURA.map(s => q('brumas-look')?.pecas?.[s]).join(), tem: D.MascaraGolem.tem, eq: D.MascaraGolem.equipada, no: !!D.MascaraGolem.g?.parent, geq: g?.equipada, def: +D.armorDef().toFixed(3), venc: D.GolemBasalto.vencido, baus: D.GolemBasalto.baus.join(''), pos: [...D.Posse.armaduras].join(), conta: D.Bag.count('mascara_golem'), mais: D.MascaraGolem.bonusMinerio(4), hp: Math.round(D.STATS.hp) }; }; }); return E0(); };
+r = await rec(); ok('recarrega B', J(r) === J(B), r);
+await p.ev(() => DEBUG.Aventuras.entrar('1')); r = await rec(); ok('recarrega A com a máscara', J({ ...r, geq: 0 }) === J({ ...A, geq: 0 }), r);
+// 4 tirar pela personalização e pelo slot
+await p.ev(() => DEBUG.Cust.set('armor', 1)); r = await rec(); ok('4 tirada na personalização não volta', r.pecas === '1,1,1,1,1' && r.tem && !r.eq && !r.no, r);
+await p.ev(() => DEBUG.MascaraGolem.alternar()); await p.ev(() => DEBUG.ArmaduraPartes.tirarSlot('capacete')); r = await rec(); ok('4 tirada no slot não volta', r.pecas === '0,1,1,1,1' && r.tem && !r.no, r);
+// 5 mistas + transação desfeita
+r = await p.ev(async () => { const D = DEBUG, A = D.ArmaduraPartes; D.Posse.dar('armaduras', 6); D.Posse.dar('armaduras', 4); A.equiparPeca('capacete', 'golem'); A.equiparPeca('luvas', 6); A.equiparPeca('botas', 4); const a = E(), q = D.Economia.transacao(() => { A.tirarArmadura(6); D.Posse.tirar('armaduras', 6); D.Cust.set('armor', 1, false); return false; }); await quieto(); return [a, q, E()]; });
+ok('5 mista volta inteira no desfazer', r[0].pecas === 'golem,1,6,1,4' && r[1] === false && J(r[0]) === J(r[2]), r);
+const M = r[2]; r = await rec(); ok('5 mista recarrega', r.pecas === M.pecas && r.def === M.def && r.hp === M.hp && r.no, r);
+r = await p.ev(async () => { const D = DEBUG; D.MascaraGolem.alternar(); await quieto(); const a = E().no; D.MascaraGolem.alternar(); await quieto(); const b = E().no; D.Cust.set('armor', 1, false); await quieto(); return [a, b, E().no]; }); ok('malha da máscara sai e volta ao vivo', J(r) === '[false,true,false]', r); await p.ev(() => DEBUG.MascaraGolem.alternar());
+// 5b vender de verdade a peça vestida
+// DEV veste sem ter
+r = await p.ev(() => { DEBUG.Cust.set('armor', 7, false, true); return E(); }); ok('DEV veste sem posse', r.pecas === '7,7,7,7,7', r.pecas);

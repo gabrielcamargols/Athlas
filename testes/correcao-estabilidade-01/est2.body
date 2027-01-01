@@ -1,0 +1,9 @@
+const VV = velho('ck13'), L0 = JSON.parse(VV['brumas-look'] || '{}'); delete L0.pecas; L0.armor = 1;
+VV['brumas-look'] = JSON.stringify(L0); VV['athlas-armadura2'] = '1'; VV['athlas-golem'] = JSON.stringify({ v: 1, vencido: true, baus: [1, 1, 1], mascara: true, equipada: true });
+const p = await open({}, VV); await prep(p); p.on('dialog', d => d.dismiss());
+let r = await p.ev(() => [DEBUG.ArmaduraPartes.chave(), DEBUG.MascaraGolem.equipada, !!DEBUG.MascaraGolem.g?.parent]); ok('6 antigo com máscara e sem peças', r[0] === 'golem,1,1,1,1' && r[1] && r[2], r);
+await p.ev(() => { const D = DEBUG; D.Aventuras.criar('2', 'B'); D.Posse.dar('armaduras', 1); D.ArmaduraPartes.equiparCompleta(1); D.Salvador.agora('manual', { sempre: true }); });
+r = await p.ev(async () => { const D = DEBUG, w = () => new Promise(r => setTimeout(r, 60)), antes = [1, 2].map(s => localStorage.getItem('athlas-save:' + s)); D.Saves.flush(); D.Saves.quiet(); D.Cofre.limpar(''); const out = []; for (const s of ['1', '2', '1', '2']) { D.Previa.montar(); D.Previa.pega(true); D.Previa.vestir(D.MenuP.dados(s)); await w(); out.push([s, D.ArmaduraPartes.chave(), !!D.MascaraGolem.g?.parent]); } D.Previa.parar(); return [out, antes.every((a, i) => a === localStorage.getItem('athlas-save:' + (i + 1)))]; });
+ok('prévia do menu não mistura', JSON.stringify(r[0]) === JSON.stringify([['1', 'golem,1,1,1,1', true], ['2', '1,1,1,1,1', false], ['1', 'golem,1,1,1,1', true], ['2', '1,1,1,1,1', false]]), r);
+ok('prévia não grava', r[1]);
+await p.ev(() => { DEBUG.Cofre.preso = ''; DEBUG.Saves.go(false, '2'); }); r = await p.ev(() => [DEBUG.Cofre.slot, DEBUG.ArmaduraPartes.chave(), DEBUG.MascaraGolem.tem]); ok('joga a 2 depois da prévia', r.join() === '2,1,1,1,1,1,false', r);
