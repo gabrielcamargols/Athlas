@@ -1,0 +1,6 @@
+const p = await nova('espada_madeira'); await p.setViewportSize({ width: 390, height: 780 });
+let r = await p.ev(async () => { const D = DEBUG, A = D.ArmaduraPartes, w = () => new Promise(r => setTimeout(r, 60)); D.DevEquip.id = 'armadura_3'; const c = D.DevEquip.linhas().flatMap(x => x.c), q = id => c.find(k => k.id === id); q('pc:sorte').act(); await w(); const a = A.chave(); q('pc:nada').act(); await w(); return [a, A.chave()]; });
+ok('DEV sortear e tirar', r[0] !== '0,0,0,0,0' && r[1] === '0,0,0,0,0', r);
+r = await p.ev(async () => { const D = DEBUG, A = D.ArmaduraPartes; for (let k = 1; k <= 7; k++) D.Posse.dar('armaduras', k); A.vestirConjunto(1); A.equiparPeca('botas', 7); D.Menu.show(true); D.Menu.tab = 1; D.Menu.draw(); const inv = document.querySelector('#mbody').innerText.length; D.Menu.abrirFicha('armadura_6'); const L = [...document.querySelectorAll('#mbody .eqc')]; L[1].scrollIntoView(); return [inv > 0, L.map(e => e.scrollWidth - e.clientWidth), document.querySelector('#mbody').scrollWidth - document.querySelector('#mbody').clientWidth]; });
+ok('ficha cabe no celular', r[1].every(v => v <= 1) && r[2] <= 1, r);
+await p.ev(() => document.getElementById('fala')?.remove()); await p.screenshot({ path: '/home/claude/at46/est_cel.png' });

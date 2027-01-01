@@ -1804,14 +1804,14 @@ const CONFIG_STATS = {
 const CRIT_ELEM = 1.75, ELIXIR = { mul: 1.3, time: 20 };
 const STATS = { atk: 1, hp: RULES.playerHp, aspd: 1, mspd: 1, elem: 1, crit: 0 };
 /** Armaduras, pelo número salvo em LOOK.armor (0 = sem). def = parte do dano recebido que ela tira. */
-const CONFIG_ARMOR = { 1: { name: 'Armadura de Ferro Lisa', def: .4, css: '#c6cdd6', icon: 'M8 3l4 2 4-2 4 3-2 5v8l-6 2-6-2v-8L4 6zM12 5v16M6 14l6 2 6-2', text: 'Placas lisas de ferro, forjadas pelo Bram. +40% de defesa: todo golpe recebido tira 40% menos.' },
-  2: { name: 'Vanguarda do Cristal do Vazio', def: .4, css: '#ff2f8a', icon: 'M12 2l5 6-5 6-5-6zM4 10l4 4-1 7-4-5zM20 10l-4 4 1 7 4-5z', text: 'Armadura em 3D do seu arquivo .glb. +40% de defesa, igual à de Ferro.' },
+const CONFIG_ARMOR = { 1: { name: 'Armadura de Ferro Lisa', def: .4, css: '#c6cdd6', icon: 'M8 3l4 2 4-2 4 3-2 5v8l-6 2-6-2v-8L4 6zM12 5v16M6 14l6 2 6-2', text: 'Placas lisas de ferro, forjadas pelo Bram.' },
+  2: { name: 'Vanguarda do Cristal do Vazio', def: .4, css: '#ff2f8a', icon: 'M12 2l5 6-5 6-5-6zM4 10l4 4-1 7-4-5zM20 10l-4 4 1 7 4-5z', text: 'Armadura em 3D do seu arquivo .glb.' },
   // passiva = CONFIG_PASSIVAS | bonus = { hp, recarga… } em partes de 1 | vulneravel = { elemento: dano a mais } (0 = preparado, desligado) | tier = Tier permanente
-  3: { name: 'Armadura Sentinela de Slime', def: .2, tier: 2, passiva: 'corpo_elastico', vulneravel: { pira: 0 }, origem: 'Fabricação, com materiais dos Slimes', css: '#b8ff33', icon: 'M12 3c1-1 3-1 3 1 0 1-1 2-1 2 4 2 6 5 6 9 0 4-3 6-8 6s-8-2-8-6c0-5 4-7 8-12zM8 13c2-2 6-2 8 0-1 4-7 4-8 0', text: 'Gelatina densa que balança quando você corre, pula e freia. +20% de defesa.' },
-  4: { name: 'Armadura do Lobo', def: .15, tier: 2, fabricada: true, passiva: 'instinto_caca', raridade: 'raro', css: '#9aa3b8', origem: 'Fabricação, com pelagens de lobo', icon: 'M4 3l4 4h8l4-4-1 9-7 9-7-9zM9 11h1M14 11h1M11 16h2', text: 'Couro costurado e pelo grosso, com a cabeça do lobo no ombro. +15% de defesa.' },
-  5: { name: 'Armadura do Morcego da Tempestade', def: .2, tier: 3, fabricada: true, passiva: 'impulso_voltaico', bonus: { hp: -.1, recarga: .1 }, raridade: 'epico', css: '#a377ea', origem: 'Fabricação, com materiais do Voltrix e da Voltriz', icon: 'M12 6l2-3 1 4 7-2-2 6 1 6-5-2-4 6-4-6-5 2 1-6-2-6 7 2 1-4z', notas: ['Habilidades com 10% menos recarga', 'Vida máxima 10% menor'], text: 'Escamas de Voltrix em volta de um Núcleo da Tempestade. +20% de defesa e habilidades mais rápidas, com menos vida.' },
-  6: { name: 'Armadura do Basalsito', def: .45, tier: 3, fabricada: true, passiva: 'carapaca', bonus: { mspd: -.1 }, raridade: 'epico', css: '#b0826a', origem: 'Fabricação, com carapaças do Basalsito', icon: 'M12 3c5 0 7 3 7 8s-3 10-7 10-7-5-7-10 2-8 7-8zM12 6v15M5 11h14M8 4L5 1M16 4l3-3', notas: ['Velocidade de movimento 10% menor'], text: 'Placas de pedra com brasa por dentro. +45% de defesa, a maior de todas, mas você anda mais devagar.' },
-  7: { name: 'Armadura da Mata', def: .15, tier: 2, fabricada: true, passiva: 'agilidade_selvagem', raridade: 'raro', css: '#86cf4e', origem: 'Fabricação, com materiais do Primata-Moita', icon: 'M12 3C6 6 4 11 6 19c8 0 12-5 12-13-2-1-4-2-6-3zM6 19L15 8', text: 'Fibra trançada e um manto de folhas. +15% de defesa e fôlego de sobra para correr.' } };
+  3: { name: 'Armadura Sentinela de Slime', def: .2, tier: 2, passiva: 'corpo_elastico', vulneravel: { pira: 0 }, origem: 'Fabricação, com materiais dos Slimes', css: '#b8ff33', icon: 'M12 3c1-1 3-1 3 1 0 1-1 2-1 2 4 2 6 5 6 9 0 4-3 6-8 6s-8-2-8-6c0-5 4-7 8-12zM8 13c2-2 6-2 8 0-1 4-7 4-8 0', text: 'Gelatina densa que balança quando você corre, pula e freia.' },
+  4: { name: 'Armadura do Lobo', def: .15, tier: 2, fabricada: true, passiva: 'instinto_caca', raridade: 'raro', css: '#9aa3b8', origem: 'Fabricação, com pelagens de lobo', icon: 'M4 3l4 4h8l4-4-1 9-7 9-7-9zM9 11h1M14 11h1M11 16h2', text: 'Couro costurado e pelo grosso, com a cabeça do lobo no ombro.' },
+  5: { name: 'Armadura do Morcego da Tempestade', def: .2, tier: 3, fabricada: true, passiva: 'impulso_voltaico', raridade: 'epico', css: '#a377ea', origem: 'Fabricação, com materiais do Voltrix e da Voltriz', icon: 'M12 6l2-3 1 4 7-2-2 6 1 6-5-2-4 6-4-6-5 2 1-6-2-6 7 2 1-4z', text: 'Escamas de Voltrix em volta de um Núcleo da Tempestade.' },
+  6: { name: 'Armadura do Basalsito', def: .45, tier: 3, fabricada: true, passiva: 'carapaca', raridade: 'epico', css: '#b0826a', origem: 'Fabricação, com carapaças do Basalsito', icon: 'M12 3c5 0 7 3 7 8s-3 10-7 10-7-5-7-10 2-8 7-8zM12 6v15M5 11h14M8 4L5 1M16 4l3-3', text: 'Placas de pedra com brasa por dentro.' },
+  7: { name: 'Armadura da Mata', def: .15, tier: 2, fabricada: true, passiva: 'agilidade_selvagem', raridade: 'raro', css: '#86cf4e', origem: 'Fabricação, com materiais do Primata-Moita', icon: 'M12 3C6 6 4 11 6 19c8 0 12-5 12-13-2-1-4-2-6-3zM6 19L15 8', text: 'Fibra trançada e um manto de folhas.' } };
 /** Parte do dano que a armadura tira, sempre abaixo do teto geral. */
 /** tem = posse, gravada com o Golem. equipada não se guarda: é a própria peça no slot do capacete (LOOK.pecas), a única fonte de verdade. */
 const MascaraGolem = { tem: false, antiga: false, get equipada() { return this.tem && LOOK.pecas?.capacete === 'golem'; }, DEF: .15, MINERIO: .5, g: null, chave: '', geo: null,
@@ -1829,60 +1829,60 @@ const CURTO_SLOT_ARMADURA = { capacete: 'Cap.', peitoral: 'Peit.', luvas: 'Luvas
 const PECAS_ARMADURA = {
   1: { curto: 'Ferro',
     pecas: {
-      capacete: { def: .06, bonus: { hp: .05 }, texto: '+5% Vida máx.' },
-      peitoral: { def: .14, bonus: {}, extraDef: .04, texto: '+4% Defesa extra' },
-      luvas:    { def: .06, bonus: { poise: .08 }, texto: '+8% Quebra de postura' },
-      calcas:   { def: .08, estamina: { max: 12 }, texto: '+12 Estamina máx.' },
-      botas:    { def: .06, bonus: { mspd: .04 }, texto: '+4% Vel. movimento' } },
-    conjunto: { nome: 'Muralha de Ferro', bonus: { hp: .1 }, estamina: { custo: .15 }, texto: '+10% Vida máxima e −15% gasto de estamina em habilidades.' } },
+      capacete: { def: .06, bonus: { hp: .05 } },
+      peitoral: { def: .14, bonus: {}, extraDef: .04 },
+      luvas:    { def: .06, bonus: { poise: .08 } },
+      calcas:   { def: .08, estamina: { max: 12 } },
+      botas:    { def: .06, bonus: { mspd: .04 } } },
+    conjunto: { nome: 'Muralha de Ferro', bonus: { hp: .1 }, estamina: { custo: .15 } } },
   2: { curto: 'Cristal',
     pecas: {
-      capacete: { def: .06, bonus: { elem: .08 }, texto: '+8% Dano elemental' },
-      peitoral: { def: .14, bonus: { recarga: .05 }, texto: '−5% Recarga' },
-      luvas:    { def: .06, bonus: { crit: .05 }, texto: '+5% Crítico elemental' },
-      calcas:   { def: .08, estamina: { regen: .1 }, texto: '+10% Regen. estamina' },
-      botas:    { def: .06, bonus: { mspd: .06 }, texto: '+6% Vel. movimento' } },
-    conjunto: { nome: 'Ressonância do Vazio', bonus: { elem: .15, crit: .05 }, texto: '+15% Dano elemental, +5% Crítico elemental e traje completo do Vazio.' } },
+      capacete: { def: .06, bonus: { elem: .08 } },
+      peitoral: { def: .14, bonus: { recarga: .05 } },
+      luvas:    { def: .06, bonus: { crit: .05 } },
+      calcas:   { def: .08, estamina: { regen: .1 } },
+      botas:    { def: .06, bonus: { mspd: .06 } } },
+    conjunto: { nome: 'Ressonância do Vazio', bonus: { elem: .15, crit: .05 } } },
   3: { curto: 'Slime',
     pecas: {
-      capacete: { def: .03, bonus: { hp: .06 }, texto: '+6% Vida máx.' },
-      peitoral: { def: .07, estamina: { regen: .12 }, texto: '+12% Regen. estamina' },
-      luvas:    { def: .03, bonus: { aspd: .05 }, texto: '+5% Vel. de ataque' },
-      calcas:   { def: .04, estamina: { max: 15 }, texto: '+15 Estamina máx.' },
-      botas:    { def: .03, bonus: { mspd: .06 }, texto: '+6% Vel. movimento' } },
-    conjunto: { nome: 'Corpo Elástico', passiva: 'corpo_elastico', texto: 'A cada 15 s, o próximo golpe tira metade do dano e afasta os inimigos em onda.' } },
+      capacete: { def: .03, bonus: { hp: .06 } },
+      peitoral: { def: .07, estamina: { regen: .12 } },
+      luvas:    { def: .03, bonus: { aspd: .05 } },
+      calcas:   { def: .04, estamina: { max: 15 } },
+      botas:    { def: .03, bonus: { mspd: .06 } } },
+    conjunto: { nome: 'Corpo Elástico', passiva: 'corpo_elastico' } },
   4: { curto: 'Lobo',
     pecas: {
-      capacete: { def: .02, bonus: { critF: .06 }, texto: '+6% Crítico físico' },
-      peitoral: { def: .05, bonus: { atk: .06 }, texto: '+6% Ataque físico' },
-      luvas:    { def: .03, bonus: { aspd: .06 }, texto: '+6% Vel. de ataque' },
-      calcas:   { def: .03, estamina: { sprint: .1 }, texto: '−10% Gasto no sprint' },
-      botas:    { def: .02, bonus: { mspd: .07 }, texto: '+7% Vel. movimento' } },
-    conjunto: { nome: 'Instinto de Caça', passiva: 'instinto_caca', bonus: { atk: .06 }, texto: '+6% Ataque físico e cada ataque básico dá +4% vel. de ataque (até 3×).' } },
+      capacete: { def: .02, bonus: { critF: .06 } },
+      peitoral: { def: .05, bonus: { atk: .06 } },
+      luvas:    { def: .03, bonus: { aspd: .06 } },
+      calcas:   { def: .03, estamina: { sprint: .1 } },
+      botas:    { def: .02, bonus: { mspd: .07 } } },
+    conjunto: { nome: 'Instinto de Caça', passiva: 'instinto_caca', bonus: { atk: .06 } } },
   5: { curto: 'Morcego',
     pecas: {
-      capacete: { def: .03, bonus: { recarga: .06 }, texto: '−6% Recarga' },
-      peitoral: { def: .07, bonus: { elem: .1, hp: -.05 }, texto: '+10% Elemental · −5% Vida' },
-      luvas:    { def: .03, bonus: { aspd: .06 }, texto: '+6% Vel. de ataque' },
-      calcas:   { def: .04, estamina: { regen: .1 }, texto: '+10% Regen. estamina' },
-      botas:    { def: .03, bonus: { mspd: .06 }, texto: '+6% Vel. movimento' } },
-    conjunto: { nome: 'Impulso Voltaico', passiva: 'impulso_voltaico', bonus: { recarga: .08 }, texto: '−8% Recarga extra e descarga elétrica no próximo ataque após se mover.' } },
+      capacete: { def: .03, bonus: { recarga: .06 } },
+      peitoral: { def: .07, bonus: { elem: .1, hp: -.05 } },
+      luvas:    { def: .03, bonus: { aspd: .06 } },
+      calcas:   { def: .04, estamina: { regen: .1 } },
+      botas:    { def: .03, bonus: { mspd: .06 } } },
+    conjunto: { nome: 'Impulso Voltaico', passiva: 'impulso_voltaico', bonus: { recarga: .08 } } },
   6: { curto: 'Basalsito',
     pecas: {
-      capacete: { def: .07, bonus: { hp: .08 }, texto: '+8% Vida máx.' },
-      peitoral: { def: .16, bonus: { atk: .08, mspd: -.05 }, texto: '+8% Ataque · −5% Vel. mov.' },
-      luvas:    { def: .07, bonus: { poise: .14 }, texto: '+14% Quebra de postura' },
-      calcas:   { def: .09, bonus: { hp: .06, mspd: -.03 }, texto: '+6% Vida · −3% Vel. mov.' },
-      botas:    { def: .06, estamina: { max: 14 }, texto: '+14 Estamina máx.' } },
-    conjunto: { nome: 'Carapaça', passiva: 'carapaca', bonus: { poise: .1 }, texto: 'Parado por 2 s, reduz em 25% o próximo golpe frontal e +10% postura.' } },
+      capacete: { def: .07, bonus: { hp: .08 } },
+      peitoral: { def: .16, bonus: { atk: .08, mspd: -.05 } },
+      luvas:    { def: .07, bonus: { poise: .14 } },
+      calcas:   { def: .09, bonus: { hp: .06, mspd: -.03 } },
+      botas:    { def: .06, estamina: { max: 14 } } },
+    conjunto: { nome: 'Carapaça', passiva: 'carapaca', bonus: { poise: .1 } } },
   7: { curto: 'Mata',
     pecas: {
-      capacete: { def: .02, estamina: { regen: .1 }, texto: '+10% Regen. estamina' },
-      peitoral: { def: .05, bonus: { hp: .05 }, texto: '+5% Vida máx.' },
-      luvas:    { def: .03, bonus: { atk: .05 }, texto: '+5% Ataque físico' },
-      calcas:   { def: .03, estamina: { sprint: .12 }, texto: '−12% Gasto no sprint' },
-      botas:    { def: .02, bonus: { mspd: .08 }, texto: '+8% Vel. movimento' } },
-    conjunto: { nome: 'Agilidade Selvagem', passiva: 'agilidade_selvagem', bonus: { mspd: .05 }, texto: '+5% Vel. movimento; fora de combate, −20% sprint e +15% regen.' } }
+      capacete: { def: .02, estamina: { regen: .1 } },
+      peitoral: { def: .05, bonus: { hp: .05 } },
+      luvas:    { def: .03, bonus: { atk: .05 } },
+      calcas:   { def: .03, estamina: { sprint: .12 } },
+      botas:    { def: .02, bonus: { mspd: .08 } } },
+    conjunto: { nome: 'Agilidade Selvagem', passiva: 'agilidade_selvagem', bonus: { mspd: .05 } } }
 };
 const ArmaduraPartes = {
   vazio: () => ({ capacete: 0, peitoral: 0, luvas: 0, calcas: 0, botas: 0 }),
@@ -1902,8 +1902,8 @@ const ArmaduraPartes = {
   },
   de(slot) { return this.garantir()[slot] || 0; },
   /** Se todos os 5 slots usam a mesma armadura (1..7), devolve o id dela; senão 0. */
-  completo() {
-    const p = LOOK.pecas; if (!p) return CONFIG_ARMOR[LOOK.armor] ? LOOK.armor : 0;
+  completo(p = LOOK.pecas) {
+    if (!p) return CONFIG_ARMOR[LOOK.armor] ? LOOK.armor : 0;
     const a = p.peitoral;
     return typeof a === 'number' && a > 0 && SLOTS_ARMADURA.every(s => p[s] === a) ? a : 0;
   },
@@ -1959,32 +1959,32 @@ const ArmaduraPartes = {
     for (const s of SLOTS_ARMADURA) if (LOOK.pecas[s] === +id) { LOOK.pecas[s] = 0; m = true; }
     if (m) this.salvar();
   },
-  defesa() {
-    const p = this.garantir(); let d = 0;
+  defesa(p = this.garantir()) {
+    let d = 0;
     for (const s of SLOTS_ARMADURA) {
       const v = p[s];
       if (v === 'golem') d += MascaraGolem.DEF;
       else if (PECAS_ARMADURA[v]?.pecas[s]) { const q = PECAS_ARMADURA[v].pecas[s]; d += (q.def || 0) + (q.extraDef || 0); }
     }
-    const c = this.completo();
+    const c = this.completo(p);
     if (c && PECAS_ARMADURA[c]?.conjunto.def) d += PECAS_ARMADURA[c].conjunto.def;
     return min(d, LIMITES_PASSIVAS.defesa);
   },
-  bonus(k) {
-    const p = this.garantir(); let s = 0;
+  bonus(k, p = this.garantir()) {
+    let s = 0;
     for (const sl of SLOTS_ARMADURA) {
       const v = p[sl], q = PECAS_ARMADURA[v]?.pecas[sl];
       if (q?.bonus?.[k]) s += q.bonus[k];
     }
-    const c = this.completo();
+    const c = this.completo(p);
     if (c && PECAS_ARMADURA[c]?.conjunto.bonus?.[k]) s += PECAS_ARMADURA[c].conjunto.bonus[k];
     return s;
   },
-  estamina() {
-    const p = this.garantir(), o = { max: 0, regen: 0, custo: 0, sprint: 0, atraso: 0 };
+  estamina(p = this.garantir()) {
+    const o = { max: 0, regen: 0, custo: 0, sprint: 0, atraso: 0 };
     const add = q => { if (q) for (const k in o) o[k] += q[k] || 0; };
     for (const sl of SLOTS_ARMADURA) add(PECAS_ARMADURA[p[sl]]?.pecas[sl]?.estamina);
-    const c = this.completo();
+    const c = this.completo(p);
     if (c) { add(PECAS_ARMADURA[c]?.conjunto.estamina); add(CONFIG_ARMOR[c]?.estamina); }
     return o;
   },
@@ -1992,6 +1992,18 @@ const ArmaduraPartes = {
     const c = this.completo();
     return c ? (PECAS_ARMADURA[c]?.conjunto.passiva || CONFIG_ARMOR[c]?.passiva || null) : null;
   },
+  /** Tudo o que um arranjo de peças soma, completo ou não. É o que combate, fichas, loja e Central DEV mostram. */
+  soma(p = this.garantir()) {
+    const o = { def: this.defesa(p) }, e = this.estamina(p);
+    for (const k of BONUS_PECA) o[k] = this.bonus(k, p);
+    Object.assign(o, { estMax: e.max, regen: e.regen, custo: e.custo, sprint: e.sprint, minerio: p.capacete === 'golem' ? MascaraGolem.MINERIO : 0 });
+    return o;
+  },
+  conjuntoInteiro: id => ({ capacete: +id, peitoral: +id, luvas: +id, calcas: +id, botas: +id }),
+  /** "+6% Vida máxima · −15% Gasto nas habilidades". semDef = a defesa já está escrita ao lado. */
+  resumo(o, semDef) { return Object.entries(ATRIBUTOS).filter(([k]) => !(semDef && k === 'def') && abs(o[k] || 0) > 1e-9).map(([k, A]) => `${A.t(o[k])} ${A.n}`).join(' · '); },
+  /** Central DEV: põe uma peça no espaço, sem exigir posse. A máscara continua exigindo. */
+  por(slot, v) { if (!SLOTS_ARMADURA.includes(slot)) return; this.garantir(); LOOK.pecas[slot] = v === 'golem' ? 'golem' : CONFIG_ARMOR[+v] ? +v : 0; this.salvar(); },
   nomeEm(slot) {
     const v = this.de(slot);
     return v === 'golem' ? 'Máscara' : v ? (PECAS_ARMADURA[v]?.curto || '#' + v) : '—';
@@ -2011,13 +2023,30 @@ const ArmaduraPartes = {
     const p = this.garantir(), n = this.contar(id), full = n === 5;
     const botoes = SLOTS_ARMADURA.map(s => {
       const q = A.pecas[s], on = p[s] === id, outro = p[s] && !on ? ` · usa ${this.nomeEm(s)}` : '';
-      return `<button class="${on ? 'on' : ''}" data-a="apeca" data-v="${s}:${id}"><b><span>${NOME_SLOT_ARMADURA[s]}</span><span>${Math.round(q.def * 100)}%</span></b><small>${q.texto}${outro}</small></button>`;
+      return `<button class="${on ? 'on' : ''}" data-a="apeca" data-v="${s}:${id}"><b><span>${NOME_SLOT_ARMADURA[s]}</span><span>${Math.round((q.def + (q.extraDef || 0)) * 100)}%</span></b><small>${q.texto}${outro}</small></button>`;
     }).join('');
     return `<div class="armP"><small>Peças separadas (toque para vestir ou tirar cada uma)</small><div class="armG">${botoes}</div><div class="armB${full ? ' ok' : ''}"><b>Conjunto completo (${n}/5) — ${A.conjunto.nome}</b>${A.conjunto.texto}</div></div>`;
   }
 };
 
 const armorDef = () => ArmaduraPartes.defesa();
+/* ---- ATRIBUTOS DAS PEÇAS: rótulos, sinais e textos, todos tirados de PECAS_ARMADURA ---- */
+const pct100 = v => `${+abs(v * 100).toFixed(1)}%`.replace('.', ',');
+/** ganho = positivo soma; menos = positivo reduz (recarga e gasto de estamina). Em todos, quanto maior o número guardado, melhor. */
+const ATRIBUTOS = (() => { const ganho = v => (v > 0 ? '+' : v < 0 ? '−' : '') + pct100(v), menos = v => (v > 0 ? '−' : v < 0 ? '+' : '') + pct100(v), A = (n, t = ganho) => ({ n, t });
+  return { def: A('Defesa', v => pct100(v)), hp: A('Vida máxima'), atk: A('Ataque físico'), elem: A('Dano elemental'), critF: A('Crítico físico'), crit: A('Crítico elemental'), aspd: A('Velocidade de ataque'), mspd: A('Velocidade de movimento'), poise: A('Quebra de postura'), estMax: A('Estamina máxima', v => (v > 0 ? '+' : '') + Math.round(v)), regen: A('Regeneração de estamina'), custo: A('Gasto de estamina nas habilidades', menos), sprint: A('Gasto de estamina no sprint', menos), recarga: A('Recarga das habilidades', menos), minerio: A('Minérios ao minerar') }; })();
+const BONUS_PECA = ['hp', 'atk', 'elem', 'critF', 'crit', 'aspd', 'mspd', 'poise', 'recarga'];
+for (const [id, D] of Object.entries(PECAS_ARMADURA)) {
+  const A = CONFIG_ARMOR[id], C = D.conjunto, q4 = v => +v.toFixed(6), acesso = (o, k, get, set) => Object.defineProperty(o, k, { get, set, enumerable: true, configurable: true });
+  for (const s of SLOTS_ARMADURA) acesso(D.pecas[s], 'texto', () => ArmaduraPartes.resumo(ArmaduraPartes.soma({ [s]: +id }), true) || 'Só defesa');
+  /* o número do conjunto inteiro é a soma das peças; a Central DEV ajusta por aqui e o ajuste chega às peças */
+  acesso(A, 'def', () => q4(ArmaduraPartes.defesa(ArmaduraPartes.conjuntoInteiro(id))), v => { const k = v / (A.def || 1); for (const s of SLOTS_ARMADURA) { const P = D.pecas[s]; P.def *= k; if (P.extraDef) P.extraDef *= k; } });
+  A.bonus = {}; for (const k of BONUS_PECA) acesso(A.bonus, k, () => q4(ArmaduraPartes.bonus(k, ArmaduraPartes.conjuntoInteiro(id))), v => { C.bonus ||= {}; C.bonus[k] = q4((C.bonus[k] || 0) + v - A.bonus[k]); });
+  const conj = () => { const o = {}; for (const k in C.bonus || {}) o[k] = C.bonus[k]; const e = C.estamina || {}; if (e.max) o.estMax = e.max; for (const k of ['regen', 'custo', 'sprint']) if (e[k]) o[k] = e[k]; return ArmaduraPartes.resumo(o); };
+  acesso(C, 'texto', () => [conj(), C.passiva ? CONFIG_PASSIVAS[C.passiva]?.texto : ''].filter(Boolean).join('. ') || 'Sem bônus além das peças');
+  const flavor = A.text; acesso(A, 'text', () => `${flavor} Completa: ${ArmaduraPartes.resumo(ArmaduraPartes.soma(ArmaduraPartes.conjuntoInteiro(id)))}.`);
+  acesso(A, 'notas', () => ArmaduraPartes.resumo(ArmaduraPartes.soma(ArmaduraPartes.conjuntoInteiro(id)), true).split(' · ').filter(Boolean));
+}
 const elemMul = () => STATS.elem * (P.elixir > 0 ? ELIXIR.mul : 1);
 // cada skill sabe o seu tipo (as) e a sua essência (ess), então funciona em qualquer botão
 // weaponReq / elementReq = o que precisa estar equipado para a skill existir (ver canUseSkill, seção 7)
@@ -9488,7 +9517,8 @@ const CONFIG_RUNES = {
   olho:   { name: 'Olho da Tempestade', add: { crit: .1 }, text: '+10% Crítico Elemental', css: '#ffb347', icon: 'M2 12c5-8 15-8 20 0-5 8-15 8-20 0zM13 8l-3 4h4l-3 4', cost: { nucleo: 2 } } };
 /* equipamentos no banco: apontam para o CONFIG de cada um. Arma, armadura ou runa nova entra sozinha */
 for (const [k, W] of Object.entries(CONFIG_WEAPONS)) addItem('arma_' + k, { nome: W.name, descricao: W.descricao || `Básico: ${W.basic.name}.`, categoria: 'armas', raridade: W.raridade || 'comum', maxStack: 1, valorComercial: 0, origem: W.origem || (W.locked) ? W.origem || 'Prêmio por vencer a Voltriz' : W.inicial ? 'Bancada de Trabalho' : '', icone: W.inicial ? itemSvg(ICONS_ITEM[k === 'manopla_madeira' ? 'manoplas_madeira' : k]) : '', iconeRegistro: W.fabricada ? 'provisorio' : '', utilizacoes: [W.basic.name, W.golpeB ? `${W.secondary.name} ou ${W.golpeB.name}` : W.secondary.name, W.mobility.name], visual: { cor: W.css || '#f6ecd9' }, propriedades: { arma: k, config: W } });
-for (const [k, A] of Object.entries(CONFIG_ARMOR)) addItem('armadura_' + k, { nome: A.name, descricao: A.text, categoria: 'armaduras', raridade: A.raridade || ['comum', 'epico', 'raro'][k - 1] || 'raro', maxStack: 1, valorComercial: 0, origem: A.origem || '', iconeRegistro: A.fabricada ? 'provisorio' : '', utilizacoes: [`Reduz ${Math.round(A.def * 100)}% do dano recebido`, ...(A.notas || [])], visual: { cor: A.css }, propriedades: { armadura: +k, config: A } });
+for (const [k, A] of Object.entries(CONFIG_ARMOR)) addItem('armadura_' + k, { nome: A.name, descricao: '', categoria: 'armaduras', raridade: A.raridade || ['comum', 'epico', 'raro'][k - 1] || 'raro', maxStack: 1, valorComercial: 0, origem: A.origem || '', iconeRegistro: A.fabricada ? 'provisorio' : '', utilizacoes: [], visual: { cor: A.css }, propriedades: { armadura: +k, config: A } });
+for (const [k, A] of Object.entries(CONFIG_ARMOR)) Object.defineProperties(ITEMS['armadura_' + k], { descricao: { get: () => A.text, enumerable: true, configurable: true }, utilizacoes: { get: () => [`Reduz ${Math.round(A.def * 100)}% do dano recebido com as 5 peças`, ...A.notas], enumerable: true, configurable: true } });
 for (const [k, R] of Object.entries(CONFIG_RUNES)) { addItem('runa_' + k, { nome: R.name, descricao: `${R.text} enquanto estiver equipada.`, categoria: 'runas', raridade: R.cost.nucleo ? 'epico' : 'raro', maxStack: 1, valorComercial: 0, origem: 'Forjada em Aprimoramentos', utilizacoes: [R.text], visual: { cor: R.css }, icone: runeSvg(R), iconeRegistro: 'provisorio', propriedades: { runa: k, config: R } }); for (const m in R.cost) ITEMS[m].receitasRelacionadas.push('runa_' + k); }
 
 /** MOCHILA: quantos o jogador tem de cada item do banco, o que é novo e em que ordem chegou. → src/progress/Bag.js */
@@ -9755,9 +9785,12 @@ const Prog = { lv: 1, xp: 0, pts: 0, st: { atk: 0, hp: 0, aspd: 0, mspd: 0, elem
   save() { const { lv, xp, pts, st, items, runes, eq, skills, test } = this; try { LS.setItem('brumas-prog', JSON.stringify({ lv, xp, pts, st, items, bau: { v: Bau.V, i: this.bau }, runes, eq, skills, test })); } catch {} },
   /** Pontos + runas + comida + equipamento → STATS. Único lugar que escreve em STATS. comida = a mudança veio de um prato: o limite de vida muda, a vida atual só desce se passar dele.
       comida = 'equipamento': a vida acompanha na mesma proporção, então vestir e tirar nunca cura nem fere. */
-  recalc(comida) { const add = { atk: 0, hp: 0, aspd: 0, mspd: 0, elem: 0, crit: 0 }; for (const r of this.eq) if (r) for (const k in CONFIG_RUNES[r].add) add[k] += CONFIG_RUNES[r].add[k]; const old = STATS.hp;
-    for (const k in CONFIG_STATS) { const c = CONFIG_STATS[k], v = this.st[k] * c.per + add[k], b = Comida.soma(k) + Passivas.fixo(k); STATS[k] = k === 'hp' ? Math.round((RULES.playerHp + v) * max(LIMITES_PASSIVAS.vida, 1 + b)) : max(.4, 1 + min(c.cap ?? 1e9, v + b)); } STATS.crit = min(1, this.st.elem * CONFIG_STATS.elem.crit + add.crit + Passivas.fixo('crit'));
+  recalc(comida) { const old = STATS.hp; Object.assign(STATS, this.conta(k => Passivas.fixo(k)));
     Passivas.fixos = Passivas.marca(); if (P.hp > 0 && comida === 'equipamento') P.hp = clamp(P.hp / old * STATS.hp, min(1, P.hp), STATS.hp); else if (P.hp > 0) P.hp = clamp(P.hp + (comida ? 0 : max(0, STATS.hp - old)), min(1, P.hp), STATS.hp); this.save(); },   // vida nova já entra cheia
+  /** A conta dos atributos, sem gravar nada. fixo(k) = bônus das peças e da arma: o comparador passa o de outro arranjo. */
+  conta(fixo) { const S = {}, add = { atk: 0, hp: 0, aspd: 0, mspd: 0, elem: 0, crit: 0 }; for (const r of this.eq) if (r) for (const k in CONFIG_RUNES[r].add) add[k] += CONFIG_RUNES[r].add[k];
+    for (const k in CONFIG_STATS) { const c = CONFIG_STATS[k], v = this.st[k] * c.per + add[k], b = Comida.soma(k) + fixo(k); S[k] = k === 'hp' ? Math.round((RULES.playerHp + v) * max(LIMITES_PASSIVAS.vida, 1 + b)) : max(.4, 1 + min(c.cap ?? 1e9, v + b)); } S.crit = min(1, this.st.elem * CONFIG_STATS.elem.crit + add.crit + fixo('crit'));
+    return S; },
   heal(k = 1) { if (P.dead) P.dead = .01; else P.hp = min(STATS.hp, P.hp + STATS.hp * k); floatText(P.pos, 2.6, '+' + Math.round(STATS.hp * k), '#8df0c0', 28); burst(P.pos.x, .4, P.pos.z, 0x8df0c0, 14, 2, 5); },
   gain(xp) { this.xp += xp; let up = 0; while (this.xp >= this.need() && this.lv < 99) { this.xp -= this.need(); this.lv++; this.pts++; up++; } if (this.lv >= 99) this.xp = min(this.xp, this.need() - 1); if (up) { this.levelUp(); Maestria.aplicar(); Salvador.pedir('nivel'); } this.save(); },
   /** Muda o nível livremente (sandbox): sobe dando pontos, desce tirando os que ainda estão livres. */
@@ -9885,7 +9918,7 @@ const Passivas = {
   /** O golpe veio da frente? meia = meia abertura, em graus. */
   frontal(de, meia) { if (!de) return false; const x = de.x - P.pos.x, z = de.z - P.pos.z, l = hypot(x, z), f = this.olhar(); return l > .05 && (x * f.x + z * f.z) / l >= cos(meia * DEG); },
   /** Bônus fixos das peças (campo bonus da ficha). */
-  fixo(k) { const v = ArmaduraPartes.bonus(k) + (CONFIG_WEAPONS[P.weapon]?.bonus?.[k] || 0); return k === 'hp' ? max(LIMITES_PASSIVAS.vida - 1, v) : v; },
+  fixo(k, p) { const v = ArmaduraPartes.bonus(k, p) + (CONFIG_WEAPONS[P.weapon]?.bonus?.[k] || 0); return k === 'hp' ? max(LIMITES_PASSIVAS.vida - 1, v) : v; },
   /** Bônus dos acúmulos de agora. */
   soma(k) { this.sinc(); let s = 0; for (const q of this.L) { const f = EFEITOS_PASSIVA[q.id].mods; if (f && !this.desligada) s += f(q, this.estado(q.id))[k] || 0; } return s; },
   get desligada() { return LS.lab && opt.semPassivas; },
@@ -11068,7 +11101,9 @@ const Estamina = {
 
   /* ---- bônus ---- */
   /** Refeito a cada passo. Mudar o máximo nunca enche: o que já havia só é cortado se passar do novo teto. */
-  somar() { const B = this.bonus, M = Modificadores; B.max = M.soma('estaminaMax'); B.regen = M.soma('estaminaRegen'); B.sprint = M.soma('estaminaSprint'); B.custo = B.atraso = 0; const por = q => { if (q) for (const k in B) B[k] += q[k] || 0; }; por(ArmaduraPartes.estamina()); por(CONFIG_WEAPONS[P.weapon]?.estamina); for (const r of Prog.eq) if (r) por(CONFIG_RUNES[r].estamina); for (const q of this.extras.values()) por(q); B.sprint += Passivas.soma('estaminaSprint'); B.regen += Passivas.soma('estaminaRegen'); if (this.R.v > this.R.max) this.R.v = this.R.max; },
+  somar() { const B = this.base(this.bonus, ArmaduraPartes.garantir()); B.sprint += Passivas.soma('estaminaSprint'); B.regen += Passivas.soma('estaminaRegen'); if (this.R.v > this.R.max) this.R.v = this.R.max; },
+  /** Tudo menos os acúmulos de passiva. p = o arranjo de peças, o vestido ou o do comparador. */
+  base(B, p) { const M = Modificadores; B.max = M.soma('estaminaMax'); B.regen = M.soma('estaminaRegen'); B.sprint = M.soma('estaminaSprint'); B.custo = B.atraso = 0; const por = q => { if (q) for (const k in B) B[k] += q[k] || 0; }; por(ArmaduraPartes.estamina(p)); por(CONFIG_WEAPONS[P.weapon]?.estamina); for (const r of Prog.eq) if (r) por(CONFIG_RUNES[r].estamina); for (const q of this.extras.values()) por(q); return B; },
 
   /* ---- custos ---- */
   custo(def) { const C = CONFIG_ESTAMINA, t = def.universal ? 'universal' : def.as; let n = C.custos[t] ?? 0; if (t === 'mobility') { const p = def.estamina ?? C.porSkill[def.weaponReq] ?? -1; if (p >= 0) n = p; } else { const p = C.porAcao[P.weapon]?.[t] ?? -1; if (p >= 0) n = p; } return n * max(.1, 1 - this.bonus.custo); },
@@ -14165,11 +14200,11 @@ const Menu = { get test() { return Prog.test && LS.lab; }, open: false, tab: 0, 
   /** Valor final de cada atributo, já com runas (e o teto, quando existe). */
   val(k) { return k === 'hp' ? `${Math.round(STATS.hp)} HP` : this.pct(STATS[k] - 1) + (k === 'elem' ? `, crítico ${this.pct(STATS.crit, '')}` : CONFIG_STATS[k].cap && STATS[k] >= 1 + CONFIG_STATS[k].cap - 1e-6 ? ' (teto)' : ''); },
   live() { for (const k in CONFIG_STATS) { $('mv-' + k).textContent = this.val(k); $('mp-' + k).textContent = Prog.st[k]; const o = $('mo-' + k); if (o) o.textContent = Prog.st[k]; } const L = $('mo-lv'); if (L) L.textContent = Prog.lv; $('mLv').textContent = Prog.lv; $('mPts').textContent = Prog.pts; $('mPtsT').textContent = Prog.pts === 1 ? 'ponto livre' : 'pontos livres'; this.head(); },
-  head() { $('mXp').style.transform = `scaleX(${Prog.xp / Prog.need()})`; $('mXpT').textContent = `${Prog.xp} de ${Prog.need()} XP`; },
+  head() { if (!$('mXp')) return; $('mXp').style.transform = `scaleX(${Prog.xp / Prog.need()})`; $('mXpT').textContent = `${Prog.xp} de ${Prog.need()} XP`; },
   ico: (d, c) => `<span class="mi" style="color:${c}">${svg(d)}</span>`,
   draw() { if (this.eq && (this.tab !== this.eqTab || this.loja || this.bau)) this.eq = ''; $('mTest').hidden = !LS.lab; $('mTest').setAttribute('aria-pressed', this.test); if (this.tab === 5 && !this.test) this.tab = 0; if (this.tab === 6 && !this.bau) this.tab = 1; if (this.tab === 7 && !this.esc) this.tab = 0; if (this.tab === 9 && !Obras.ativa) this.tab = 8; if (this.tab === 10 && !this.loja) this.tab = 1; if (this.tab === 11 && !this.quadro) this.tab = 8; if (this.tab === 12 && this.hortaC < 0) this.tab = 1; if (this.tab === 13 && !this.ordem) this.tab = 0; if (this.tab === this.FERR && !this.ferr) this.tab = 1; if (this.tab === this.PORT && !this.port) this.tab = 1; if (this.tab === this.GOLPE && !this.gw) this.tab = 0; if (this.tab === this.MONT && !this.mont) this.tab = 1; if (this.tab === this.ESTB && !(this.estb && Estabulo.liberado)) this.tab = 1; if (this.tab === this.PROV && !this.prov) this.tab = 8; $('menu').classList.toggle('golpao', this.tab === this.GOLPE); $('menu').classList.toggle('ferrao', this.tab === this.FERR); $('menu').classList.toggle('hortao', this.tab === 12); $('mAC').innerHTML = this.ac(Economia.saldo); $('menu').classList.toggle('lojao', !!this.loja); $('menu').classList.toggle('esco', this.esc); $('mtabs').hidden = this.esc || !!this.loja || (this.tab >= 11 && this.tab < 14) || this.tab === this.FERR || this.tab === this.PORT || this.tab === this.GOLPE || this.tab === this.ESTB || this.tab === this.PROV || (this.tab === this.MONT && !!this.mont?.estabulo); $('mAnt').hidden = $('mPro').hidden = $('mtabs').hidden; [...$('mtabs').children].forEach((b, i) => { b.setAttribute('aria-selected', i === this.tab); b.hidden = this.bau ? i !== 6 && i !== 1 : i === 6 || i === 7 || (i >= 10 && i < 14) || i === this.FERR || i === this.PORT || i === this.GOLPE || i === this.ESTB || i === this.PROV || i === this.MONT && !Montarias.atual || i === 5 && !this.test || i === 3 && !Interface.maestria || i === 9 && !Obras.ativa; if (i === 8) { const n = Missoes.todas.filter(m => m.estado === 'pronta_entregar').length; if (n) b.dataset.n = n; else delete b.dataset.n; } if (i === 14) { if (Bestiario.novas) b.dataset.n = Bestiario.novas; else delete b.dataset.n; } if (i === 2) { if (Receitas.novas.size) b.dataset.n = Receitas.novas.size; else delete b.dataset.n; } if (i === 1) { if (Bag.novos.size) b.dataset.n = Bag.novos.size; else delete b.dataset.n; } }); $('mtabs').classList.toggle('five', this.test); $('mtabs').classList.toggle('duas', this.bau); $('menuT').textContent = this.tab === 6 ? 'Baú de Armazenamento' : this.esc ? 'Escolha sua primeira arma' : this.TABS[this.tab]; if (this.loja) $('menuT').innerHTML = this.placa(); else if (this.tab === this.FERR) $('menuT').innerHTML = 'Aprimorar arma<small>Bram · Ferreiro</small>'; else if (this.tab === this.MONT) $('menuT').innerHTML = this.montTitulo(); else if (this.tab === this.ESTB) $('menuT').innerHTML = this.estTitulo(); else if (this.tab === this.PROV) $('menuT').innerHTML = this.provTitulo(); else if (this.tab === this.PORT) $('menuT').textContent = 'O portão da vila'; else if (this.tab === this.GOLPE) $('menuT').innerHTML = `Golpe inicial<small>${CONFIG_WEAPONS[this.gw].name}</small>`; else if (this.tab === 11) $('menuT').textContent = 'Quadro de avisos'; else if (this.tab === 13) $('menuT').textContent = this.ordem === 'migrar' ? 'Seu Pacto Elemental' : 'As quatro Essências'; else if (this.tab === 12) $('menuT').textContent = Horta.de(this.hortaC)?.estadoTerra === 'preparada' && !Horta.de(this.hortaC).ficha ? 'O que plantar?' : `Canteiro ${this.hortaC + 1}`; const y = $('mbody').scrollTop, mal = $('mbody').querySelector('.mal')?.scrollTop, fel = $('mbody').querySelector('.fel')?.scrollTop, fem = $('mbody').querySelector('.fem')?.scrollTop, FX = ['.invf', '.invo', '.cr .invg', '.bsi .invg', '.mal', '.fel'], fx = FX.map(q => $('mbody').querySelector(q)?.scrollLeft || 0); $('mbody').innerHTML = this.eq ? this.equipamento() : [this.status, this.bag, this.craft, this.skills, this.runes, this.world, this.cofre, this.primeira, this.diario, this.obras, this.comercio, this.avisos, this.canteiro, this.essencias, this.bestiario, this.ferraria, this.portao, this.golpes, this.estabulo, this.montaria, this.provacoes][this.tab].call(this); $('mbody').scrollTop = this.eqRola ?? y; this.eqRola = undefined; if (this.verPagina) { this.verPagina = false; if (innerWidth < 900) $('mbody').querySelector('.bst.invd')?.scrollIntoView({ block: 'start' }); } if (mal) { const e = $('mbody').querySelector('.mal'); if (e) e.scrollTop = mal; } if (this.tab === this.FERR) { const a = $('mbody').querySelector('.fel'), b = $('mbody').querySelector('.fem'); if (a && fel) a.scrollTop = fel; this.feVista(); if (b) b.scrollTop = this.feRolar ? 0 : fem || 0; this.feRolar = false; } if (this.topoFicha) { this.topoFicha = false; $('mbody').querySelector('.maf')?.scrollIntoView({ block: 'start' }); } FX.forEach((q, i) => { const e = $('mbody').querySelector(q); if (e && fx[i]) e.scrollLeft = fx[i]; }); $('mtab-' + this.tab).scrollIntoView({ block: 'nearest', inline: 'nearest' }); if (!this.tab) this.head(); },
   status() { const T = this.test, IC = { atk: CONFIG_RUNES.lamina.icon, hp: CONFIG_RUNES.vigor.icon, aspd: CONFIG_RUNES.pulso.icon, mspd: CONFIG_RUNES.botas.icon, elem: CONFIG_RUNES.voltaico.icon };
-    const rows = Object.entries(CONFIG_STATS).map(([k, c]) => `<div class="ms">${this.ico(IC[k], c.css)}<div><b>${c.name}</b><small><span id="mv-${k}">${this.val(k)}</span> · ${k === 'hp' ? '+40' : this.pct(c.per)} por ponto${k === 'elem' ? ' e +2% de crítico' : ''}</small></div>${T ? `<button data-a="minus" data-v="${k}" aria-label="Tirar ponto de ${c.name}" ${Prog.st[k] ? '' : 'disabled'}>−</button>` : ''}<output id="mp-${k}">${Prog.st[k]}</output><button class="go" data-a="plus" data-v="${k}" aria-label="Somar ponto em ${c.name}" ${Prog.st[k] < c.max && (Prog.pts || T) ? '' : 'disabled'}>+</button></div>`).join('') + `<div class="ms">${this.ico(CONFIG_ARMOR[1].icon, CONFIG_ARMOR[1].css)}<div><b>Defesa</b><small>${armorDef() ? `−${Math.round(armorDef() * 100)}% de dano recebido · ${CONFIG_ARMOR[LOOK.armor].name}` : 'Sem armadura. Equipe na aba Inventário'}</small></div><output id="mDef">${Math.round(armorDef() * 100)}%</output></div>`;
+    const rows = Object.entries(CONFIG_STATS).map(([k, c]) => `<div class="ms">${this.ico(IC[k], c.css)}<div><b>${c.name}</b><small><span id="mv-${k}">${this.val(k)}</span> · ${k === 'hp' ? '+40' : this.pct(c.per)} por ponto${k === 'elem' ? ' e +2% de crítico' : ''}</small></div>${T ? `<button data-a="minus" data-v="${k}" aria-label="Tirar ponto de ${c.name}" ${Prog.st[k] ? '' : 'disabled'}>−</button>` : ''}<output id="mp-${k}">${Prog.st[k]}</output><button class="go" data-a="plus" data-v="${k}" aria-label="Somar ponto em ${c.name}" ${Prog.st[k] < c.max && (Prog.pts || T) ? '' : 'disabled'}>+</button></div>`).join('') + `<div class="ms">${this.ico(CONFIG_ARMOR[1].icon, CONFIG_ARMOR[1].css)}<div><b>Defesa</b><small>${armorDef() ? `−${Math.round(armorDef() * 100)}% de dano recebido · ${CONFIG_ARMOR[ArmaduraPartes.completo()]?.name || 'Peças combinadas'}` : 'Sem armadura. Equipe na aba Inventário'}</small></div><output id="mDef">${Math.round(armorDef() * 100)}%</output></div>`;
     const sl = (k, n, v, a, b) => `<label class="mr"><span>${n}</span><output id="mo-${k}">${v}</output><input type="range" data-s="${k}" min="${a}" max="${b}" value="${v}" aria-label="${n}"></label>`;
     const cheats = T ? `<div class="mc"><h3>Modo Teste</h3><div class="mg"><button data-a="lv" data-v="1">+1 LV</button><button data-a="lv" data-v="5">+5 LV</button><button data-a="pts" data-v="10">+10 Pontos</button><button data-a="respec">Resetar Status</button><button data-a="heal">Curar 100% HP</button><button data-a="god" aria-pressed="${!!opt.god}">Modo Imortal</button><button data-a="unlock" class="w">Liberar Todos os Itens e Aprimoramentos</button><button data-a="presas" class="w" aria-pressed="${Reward.on}">${Reward.on ? 'Trancar' : 'Liberar'} Presas e bônus da Voltriz</button></div>${sl('lv', 'Nível', Prog.lv, 1, 99)}${Object.entries(CONFIG_STATS).map(([k, c]) => sl(k, c.name, Prog.st[k], 0, c.max)).join('')}<button data-a="wipe" class="bad">${this.wipe ? 'Toque de novo para apagar tudo' : 'Apagar save de teste'}</button></div>` : '';
     return `<div class="avL"><b>${escapaNome(Heroi.nome)}</b><button data-a="avs">Trocar de personagem</button><button data-a="mpri">Menu principal</button></div><div class="mh"><strong>LV <span id="mLv">${Prog.lv}</span></strong><div><u><i id="mXp"></i></u><small id="mXpT"></small></div><p><b id="mPts">${Prog.pts}</b> <span id="mPtsT">${Prog.pts === 1 ? 'ponto livre' : 'pontos livres'}</span></p></div><div class="m2 ${T ? 'two' : ''}"><div class="ml">${rows}</div>${cheats}</div>${Reward.on ? '<p class="mn">Os bônus da Voltriz (+15% Velocidade, +20% Ataque) somam por fora destes valores.</p>' : ''}${Comida.on.refeicao || Comida.on.bebida ? `<p class="mn">Já contando ${['refeicao', 'bebida'].map(t => Comida.on[t]).filter(Boolean).map(q => ITEMS[q.id].nome).join(' e ')}.</p>` : ''}`; },
@@ -15921,10 +15956,10 @@ const Loja = { est: {}, rec: {},
   /** Avisos que não impedem a venda. */
   usos(id) { const L = [], r = Receitas.alvo; if (r?.ingredientes[id] > 0) L.push(`${r.ferreiro ? 'aprimorar' : 'receita'} ${r.nome}`); for (const k of Missoes.ras) if (Missoes.viva(Missoes.estado(k)) && MISSOES_VILA[k].objetivos.some(o => o.item === id)) L.push(`missão ${MISSOES_VILA[k].nome}`); return L; },
   /** Números que valem a pena comparar: [nome, valor, texto, 1 = maior é melhor / -1 = menor é melhor]. */
-  atributos(i) { const p = i.propriedades, t = (v, d = 0) => v.toFixed(d).replace('.', ','); if (p.armadura) return [['Defesa', CONFIG_ARMOR[p.armadura].def * 100, v => `${t(v)}%`, 1]]; if (p.mascara) return [['Armadura extra', MascaraGolem.DEF * 100, v => `+${t(v)}%`, 1], ['Minérios ao minerar', MascaraGolem.MINERIO * 100, v => `+${t(v)}%`, 1]]; if (p.ferramenta) return p.ritmo ? [['Golpes a menos', p.menos || 0, v => t(v), 1], ['Segundos por golpe', p.ritmo, v => t(v, 2), -1]] : []; if (!p.arma) return []; const W = CONFIG_WEAPONS[p.arma], b = W.basic, C = b.carga, G = b.combo ? b.combo.map(g => ({ ...b, ...g })) : [b], md = f => G.reduce((s, g) => s + f(g), 0) / G.length, dano = C ? C.dmg[1] : md(g => g.dmg), T = C ? C.max + b.cast + .15 : md(g => max(g.cd, g.cast)), z = b.zone;
+  atributos(i) { const p = i.propriedades, t = (v, d = 0) => v.toFixed(d).replace('.', ','); if (p.armadura || p.mascara) { const o = ArmaduraPartes.soma(p.mascara ? { capacete: 'golem' } : ArmaduraPartes.conjuntoInteiro(p.armadura)); return Object.entries(ATRIBUTOS).filter(([k]) => k === 'def' || o[k]).map(([k, A]) => [A.n, o[k], A.t, 1]); } if (p.ferramenta) return p.ritmo ? [['Golpes a menos', p.menos || 0, v => t(v), 1], ['Segundos por golpe', p.ritmo, v => t(v, 2), -1]] : []; if (!p.arma) return []; const W = CONFIG_WEAPONS[p.arma], b = W.basic, C = b.carga, G = b.combo ? b.combo.map(g => ({ ...b, ...g })) : [b], md = f => G.reduce((s, g) => s + f(g), 0) / G.length, dano = C ? C.dmg[1] : md(g => g.dmg), T = C ? C.max + b.cast + .15 : md(g => max(g.cd, g.cast)), z = b.zone;
     return [['Dano por golpe', dano, v => t(v), 1], ['Dano por segundo', dano / T, v => t(v), 1], ['Postura', C ? C.poise[1] : md(g => g.poise), v => t(v), 1], ['Alcance (m)', C ? C.range[1] : z ? z.len || z.r : b.shot.range, v => t(v, 1), 1], ['Velocidade ao andar', W.moveMul * 100, v => `${t(v)}%`, 1]]; },
   /** O que está em uso e concorre com este item. */
-  rival(i) { const p = i.propriedades; return p.arma ? ITEMS['arma_' + P.weapon] : p.armadura ? ITEMS['armadura_' + LOOK.armor] : p.ferramenta ? Tools.best(p.ferramenta) : null; } };
+  rival(i) { const p = i.propriedades; return p.arma ? ITEMS['arma_' + P.weapon] : p.armadura || p.mascara ? Comparador.emUso(i) : p.ferramenta ? Tools.best(p.ferramenta) : null; } };
 for (const A of Object.values(CONFIG_ARMOR)) { A.bonus ||= {}; A.vulneravel ||= {}; } for (const W of Object.values(CONFIG_WEAPONS)) W.bonus ||= {};
 Object.assign(Tune.src, { drops: DROPS, itens: ITEMS, economia: CONFIG_ECONOMIA, encomendas: ENCOMENDAS, missoes: MISSOES_VILA, premios: PREMIOS_AC, servicos: SERVICOS_PAGOS });
 
@@ -16146,8 +16181,8 @@ const EQUIP_CRIATURAS = {
   arma_manopla_slime: { conjunto: 'slime', criaturas: ['slime_verde'], tier: 2, receita: 'manoplas_slime', vantagens: ['Deixa lento quem está em volta'], desvantagens: ['Só no fim do combo completo'] },
   armadura_4: { conjunto: 'lobo', criaturas: ['lobo'], tier: 2, receita: 'armadura_lobo', vantagens: ['Ataques cada vez mais rápidos'], desvantagens: ['A menor defesa entre as armaduras'] },
   arma_adagas_lupinas: { conjunto: 'lobo', criaturas: ['lobo'], tier: 2, receita: 'adagas_lupinas', vantagens: ['Terminam a luta mais depressa'], desvantagens: ['Nenhum bônus em quem está com a vida alta'] },
-  armadura_5: { conjunto: 'tempestade', criaturas: ['voltrix', 'voltriz'], tier: 3, receita: 'armadura_tempestade', vantagens: ['Habilidades voltam 10% mais cedo', 'Descarga elétrica depois de se mover'], desvantagens: ['10% menos vida máxima'] },
-  armadura_6: { conjunto: 'basalto', criaturas: ['besouro_basalto'], tier: 3, receita: 'armadura_besouro', vantagens: ['A maior defesa entre as armaduras', 'Protege mais quem para e encara'], desvantagens: ['Você anda 10% mais devagar'] },
+  armadura_5: { conjunto: 'tempestade', criaturas: ['voltrix', 'voltriz'], tier: 3, receita: 'armadura_tempestade', get vantagens() { return [`Habilidades voltam ${pct100(CONFIG_ARMOR[5].bonus.recarga)} mais cedo`, 'Descarga elétrica depois de se mover']; }, get desvantagens() { return [`${pct100(CONFIG_ARMOR[5].bonus.hp)} menos vida máxima`]; } },
+  armadura_6: { conjunto: 'basalto', criaturas: ['besouro_basalto'], tier: 3, receita: 'armadura_besouro', vantagens: ['A maior defesa entre as armaduras', 'Protege mais quem para e encara'], get desvantagens() { return [`Você anda ${pct100(CONFIG_ARMOR[6].bonus.mspd)} mais devagar`]; } },
   arma_manopla_basalto: { conjunto: 'basalto', criaturas: ['besouro_basalto'], tier: 3, receita: 'manoplas_basalto', vantagens: ['Quebra a postura de vários de uma vez'], desvantagens: ['Só no fim do combo completo', 'Você anda 3% mais devagar com elas'] },
   armadura_7: { conjunto: 'mata', criaturas: ['primata_moita'], tier: 2, receita: 'armadura_mata', vantagens: ['Corre mais longe e recupera o fôlego antes'], desvantagens: ['A passiva para durante a luta'] },
   arma_arco_silvestre: { conjunto: 'mata', criaturas: ['primata_moita'], tier: 2, receita: 'arco_silvestre', vantagens: ['Dá para se mexer enquanto mira'], desvantagens: ['Só ajuda com a corda puxada'] },
@@ -16375,39 +16410,58 @@ Object.assign(Menu.act, {
    Menu.equipamento a ficha: abre pelo inventário, pela Fabricação ou pelo Bestiário, e volta para onde estava */
 /** Bônus fixos que uma peça pode ter: [nome, como escrever]. Todos em partes de 1. */
 const BONUS_EQUIP = { hp: 'Vida máxima', mspd: 'Velocidade ao andar', recarga: 'Recarga das habilidades', atk: 'Ataque', aspd: 'Velocidade de ataque', elem: 'Dano elemental' };
+/** Os que só as armaduras usam. */
+const BONUS_ARMADURA = { ...BONUS_EQUIP, crit: 'Crítico elemental', critF: 'Crítico físico', poise: 'Quebra de postura' };
 const Comparador = {
   /** A peça do mesmo tipo que está em uso agora. null = nenhuma. */
-  emUso(i) { const p = i.propriedades; return (p.arma ? ITEMS['arma_' + P.weapon] : p.armadura ? ITEMS['armadura_' + LOOK.armor] : null) || null; },
+  emUso(i) { const p = i.propriedades; return (p.arma ? ITEMS['arma_' + P.weapon] : p.armadura || p.mascara ? ITEMS['armadura_' + ArmaduraPartes.completo()] : null) || null; },
   config: i => i ? i.propriedades.config || {} : {},
   passiva(i) { const q = CONFIG_PASSIVAS[this.config(i).passiva]; return q && q.ativa !== 0 ? q : null; },
   /** Vida máxima do herói se a peça i estivesse no lugar da que ele usa. */
-  vida(i, arma) { const outra = arma ? CONFIG_ARMOR[LOOK.armor] : CONFIG_WEAPONS[P.weapon], c = Comida.soma('hp'), mul = b => max(LIMITES_PASSIVAS.vida, 1 + c + max(LIMITES_PASSIVAS.vida - 1, b)), dele = this.config(i).bonus?.hp || 0; return Math.round(STATS.hp / mul(Passivas.fixo('hp')) * mul((outra?.bonus?.hp || 0) + dele)); },
+  vida(i) { const dele = this.config(i).bonus?.hp || 0; return Prog.conta(k => k === 'hp' ? max(LIMITES_PASSIVAS.vida - 1, ArmaduraPartes.bonus('hp') + dele) : Passivas.fixo(k)).hp; },
+  /** O arranjo vestido e o que ficaria ao pôr a peça. slot '' = o conjunto inteiro; a máscara só tem o capacete. */
+  arranjo(i, slot) { const m = !!i.propriedades.mascara, atual = { ...ArmaduraPartes.garantir() }, s = m ? 'capacete' : slot, id = m ? 'golem' : i.propriedades.armadura; return { slot: s, atual, novo: s ? { ...atual, [s]: id } : ArmaduraPartes.conjuntoInteiro(id) }; },
+  /** Só a peça (ou o conjunto) contra o que está no mesmo lugar. */
+  pecas(i, slot = '') { const Q = this.arranjo(i, slot), so = p => Q.slot ? ArmaduraPartes.soma({ [Q.slot]: p[Q.slot] }) : ArmaduraPartes.soma(p), a = so(Q.novo), b = so(Q.atual); return Object.entries(ATRIBUTOS).filter(([k]) => k === 'def' || a[k] || b[k]).map(([k, A]) => ({ n: A.n, v: a[k], b: b[k], t: A.t, s: 1 })); },
+  /** Os números finais do herói num arranjo, pelas mesmas contas do jogo (sem acúmulos de passiva). */
+  heroi(p) { const fx = k => Passivas.fixo(k, p), S = Prog.conta(fx), e = Estamina.base({ max: 0, regen: 0, sprint: 0, custo: 0, atraso: 0 }, p), n = v => String(Math.round(v)), pc = v => pct100(v), mais = v => (v < 0 ? '−' : '+') + pct100(v), menos = v => v > 0 ? '−' + pct100(v) : pct100(v), C = CONFIG_ESTAMINA;
+    return [['Defesa', ArmaduraPartes.defesa(p), pc], ['Vida máxima', S.hp, n], ['Ataque físico', S.atk - 1, mais], ['Dano elemental', S.elem - 1, mais], ['Crítico físico das peças', fx('critF'), pc], ['Crítico elemental', S.crit, pc], ['Velocidade de ataque', S.aspd - 1, mais], ['Velocidade de movimento', S.mspd * (arma().moveMul || 1) - 1, mais], ['Quebra de postura das peças', ArmaduraPartes.bonus('poise', p), mais], ['Estamina máxima', max(1, C.max + e.max), n], ['Regeneração de estamina', e.regen, mais], ['Gasto nas habilidades', e.custo, menos], ['Gasto no sprint', e.sprint, menos], ['Recarga das habilidades', clamp(fx('recarga'), 0, LIMITES_PASSIVAS.recarga), menos], ['Minérios ao minerar', p.capacete === 'golem' ? MascaraGolem.MINERIO : 0, mais]].map(([nome, v, t]) => ({ n: nome, v, t, s: 1 })); },
   /** Uma linha por atributo: { n, v, b, t, s }. b = o da peça em uso (undefined = sem comparação), t = como escrever, s = 1 quando maior é melhor. Linha zerada nos dois lados não aparece. */
-  linhas(i, r = this.emUso(i)) { const arma = !!i.propriedades.arma, igual = r === i, B = igual ? null : r, A = this.config(i), C = this.config(B), pc = v => `${+(v * 100).toFixed(1)}%`.replace('.', ','), sg = v => v ? (v > 0 ? '+' : '−') + pc(abs(v)) : '0%', L = [], tem = !igual, por = (n, v, b, t, s = 1) => L.push({ n, v, b: tem ? b : undefined, t, s });
-    if (arma) { const X = Loja.atributos(i), Y = B ? Loja.atributos(B) : []; X.forEach(([n, v, t, s], k) => por(n, v, Y[k]?.[1], t, s)); } else { por('Defesa', A.def || 0, C.def || 0, pc); por('Um golpe de 100 tira', Math.round(100 * (1 - (A.def || 0))), Math.round(100 * (1 - (C.def || 0))), v => String(v), -1); }
-    const a = A.bonus || {}, b = C.bonus || {}; if (a.hp || b.hp) por('Vida máxima', this.vida(i, arma), this.vida(B, arma), v => String(v)); if (!arma && (a.mspd || b.mspd)) por('Velocidade ao andar', 1 + (a.mspd || 0), 1 + (b.mspd || 0), pc); if (arma && (a.mspd || b.mspd)) por('Velocidade do herói', a.mspd || 0, b.mspd || 0, sg);
+  linhas(i, r = this.emUso(i), slot = '') { if (!i.propriedades.arma) return this.pecas(i, slot); const arma = true, igual = r === i, B = igual ? null : r, A = this.config(i), C = this.config(B), pc = v => `${+(v * 100).toFixed(1)}%`.replace('.', ','), sg = v => v ? (v > 0 ? '+' : '−') + pc(abs(v)) : '0%', L = [], tem = !igual, por = (n, v, b, t, s = 1) => L.push({ n, v, b: tem ? b : undefined, t, s });
+    { const X = Loja.atributos(i), Y = B ? Loja.atributos(B) : []; X.forEach(([n, v, t, s], k) => por(n, v, Y[k]?.[1], t, s)); }
+    const a = A.bonus || {}, b = C.bonus || {}; if (a.hp || b.hp) por('Vida máxima', this.vida(i), this.vida(B), v => String(v)); if (arma && (a.mspd || b.mspd)) por('Velocidade do herói', a.mspd || 0, b.mspd || 0, sg);
     if (a.recarga || b.recarga) por('Recarga das habilidades', -(a.recarga || 0), -(b.recarga || 0), sg, -1); for (const k of ['atk', 'aspd', 'elem']) if (a[k] || b[k]) por(BONUS_EQUIP[k], a[k] || 0, b[k] || 0, sg);
-    for (const k in CONFIG_ELEMENTS) { const v = A.vulneravel?.[k] || 0, w = C.vulneravel?.[k] || 0; if (v || w) por(`Dano a mais de ${CONFIG_ELEMENTS[k].name}`, v, w, sg, -1); } return L; },
+    return L; },
   /** 1 = melhor, -1 = pior, 0 = igual ou sem comparação. */
   sinal: q => q.b === undefined || abs(q.v - q.b) < 1e-6 ? 0 : sign((q.v - q.b) * q.s) };
 
 const SETA_CMP = d => `<svg viewBox="0 0 12 12" aria-hidden="true"><path d="${d > 0 ? 'M6 1l5 7H1z' : 'M6 11L1 4h10z'}"/></svg>`;
-Object.assign(Menu, { eq: '', eqTab: 0, eqY: 0, eqm: '',
+Object.assign(Menu, { eq: '', eqs: '', eqTab: 0, eqY: 0, eqm: '',
   /** Abre a ficha de uma arma ou armadura por cima da aba atual. */
-  abrirFicha(id) { const i = ITEMS[id]; if (!i || !(i.propriedades.arma || i.propriedades.armadura)) return; if (!this.eq) this.eqY = $('mbody').scrollTop; this.eq = id; this.eqm = ''; this.eqTab = this.tab; if (this.open) this.draw(); else { this.show(true); this.eqTab = this.tab; } $('mbody').scrollTop = 0; },
+  abrirFicha(id) { const i = ITEMS[id]; if (!i || !(i.propriedades.arma || i.propriedades.armadura || i.propriedades.mascara)) return; this.eqs = ''; if (!this.eq) this.eqY = $('mbody').scrollTop; this.eq = id; this.eqm = ''; this.eqTab = this.tab; if (this.open) this.draw(); else { this.show(true); this.eqTab = this.tab; } $('mbody').scrollTop = 0; },
   /** O que o jogador já pode saber da peça: 'tem', 'liberada', 'revelada' ou '' (não é de fabricar). */
   eqSit(id) { const E = EQUIP_CRIATURAS[id], r = E?.receita || (RECEITAS[id] ? id : ''); return r ? Receitas.deCriatura(RECEITAS[r]) ? Receitas.situacao(r) : Bag.count(id) ? 'tem' : Receitas.has(r) ? 'liberada' : 'revelada' : Bag.count(id) ? 'tem' : ''; },
   receitaDe: id => RECEITAS[EQUIP_CRIATURAS[id]?.receita] || Object.values(RECEITAS).find(r => r.itemProduzido === id && !r.futura) || null,
-  equipamento() { const id = this.eq, i = ITEMS[id], R = RARIDADES[i.raridade], p = i.propriedades, E = EQUIP_CRIATURAS[id], r = this.receitaDe(id), sit = this.eqSit(id), on = this.worn(i), rv = Comparador.emUso(i), T = p.arma ? Tiers.de(p.arma) : CONFIG_ARMOR[p.armadura].tier || 1, q = Comparador.passiva(i), qr = rv && rv !== i ? Comparador.passiva(rv) : null, bt = (a, v, t, o = '') => `<button data-a="${a}" data-v="${v}" ${o}>${t}</button>`;
-    const tab = Comparador.linhas(i, rv).map(k => { const d = Comparador.sinal(k); return `<tr class="${d > 0 ? 'ok' : d < 0 ? 'no' : ''}"><th scope="row">${k.n}</th>${on ? '' : `<td>${k.b === undefined ? '–' : k.t(k.b)}</td>`}<td><b>${k.t(k.v)}</b>${d ? `<i>${SETA_CMP(d > 0 === k.s > 0 ? 1 : -1)}${d > 0 ? 'melhor' : 'pior'}</i>` : ''}</td></tr>`; }).join('');
+  equipamento() { const id = this.eq, i = ITEMS[id], R = RARIDADES[i.raridade], p = i.propriedades, E = EQUIP_CRIATURAS[id], r = this.receitaDe(id), sit = this.eqSit(id), peca = !p.arma, on = p.armadura ? ArmaduraPartes.completo() === p.armadura : this.worn(i), rv = Comparador.emUso(i), T = p.arma ? Tiers.de(p.arma) : p.mascara ? 0 : CONFIG_ARMOR[p.armadura].tier || 1, q = Comparador.passiva(i), qr = rv && rv !== i ? Comparador.passiva(rv) : null, bt = (a, v, t, o = '') => `<button data-a="${a}" data-v="${v}" ${o}>${t}</button>`;
+    const tab = peca ? '' : Comparador.linhas(i, rv).map(k => { const d = Comparador.sinal(k); return `<tr class="${d > 0 ? 'ok' : d < 0 ? 'no' : ''}"><th scope="row">${k.n}</th>${on ? '' : `<td>${k.b === undefined ? '–' : k.t(k.b)}</td>`}<td><b>${k.t(k.v)}</b>${d ? `<i>${SETA_CMP(d > 0 === k.s > 0 ? 1 : -1)}${d > 0 ? 'melhor' : 'pior'}</i>` : ''}</td></tr>`; }).join('');
     const ps = (k, cl, t) => `<div class="eqp ${cl}"><small>${t}</small><b>${k.nome}</b><p>${k.texto}</p>${cl ? '' : `<p class="nu">${[k.recargaInterna ? `Espera entre usos: ${String(k.recargaInterna).replace('.', ',')} s` : '', k.duracao ? `Dura: ${String(k.duracao).replace('.', ',')} s` : '', k.maxAcumulos > 1 ? `Acumula até ${k.maxAcumulos} vezes` : ''].filter(Boolean).join(' · ')}</p>`}</div>`;
     const origem = (E?.criaturas || []).map(c => Bestiario.D[c] ? bt('eqbes', c, `${Bestiario.retrato(c)}<span><small>Criatura de origem</small><b>${CRIATURAS[c].nome}</b></span>`, 'class="eqo"') : `<div class="eqo nao">${Bestiario.retrato(c)}<span><small>Criatura de origem</small><b>Ainda não encontrada</b></span></div>`).join('');
     return `<div class="eqf" style="--r:${R.css}"><div class="eqa"><button data-a="eqvol" class="vol">Voltar para ${this.TABS[this.tab] === 'Bestiário' ? 'o Bestiário' : this.tab === 2 ? 'a Fabricação' : 'o Inventário'}</button>
-      <section class="eqc cab"><header>${i.icone}<div><h3>${i.nome}</h3><p><span class="tr">${CONFIG_TIERS.nomes[T] ? `Tier ${T}, ${CONFIG_TIERS.nomes[T]}` : `Tier ${T}`}</span><span>${CATEGORIAS[i.categoria]}</span><span style="color:var(--r)">${R.nome}</span>${E ? `<span>Conjunto ${CONJUNTOS_CRIATURA[E.conjunto]}</span>` : ''}</p></div></header><p>${i.descricao}</p>${origem}</section>
-      ${q ? ps(q, '', 'Passiva exclusiva') : ''}${qr ? ps(qr, 'perde', `Você deixa de ter, ao tirar ${rv.nome}`) : ''}
+      <section class="eqc cab"><header>${i.icone}<div><h3>${i.nome}</h3><p>${T ? `<span class="tr">${CONFIG_TIERS.nomes[T] ? `Tier ${T}, ${CONFIG_TIERS.nomes[T]}` : `Tier ${T}`}</span>` : ''}<span>${CATEGORIAS[i.categoria]}</span><span style="color:var(--r)">${R.nome}</span>${E ? `<span>Conjunto ${CONJUNTOS_CRIATURA[E.conjunto]}</span>` : ''}</p></div></header><p>${i.descricao}</p>${origem}</section>
+      ${q ? ps(q, '', peca ? 'Passiva do conjunto, só com as 5 peças' : 'Passiva exclusiva') : ''}${qr && !peca ? ps(qr, 'perde', `Você deixa de ter, ao tirar ${rv.nome}`) : ''}
       ${E && (E.vantagens.length || E.desvantagens.length) ? `<section class="eqc"><ul class="eqv">${E.vantagens.map(t => `<li class="ok">${t}</li>`).join('')}${E.desvantagens.map(t => `<li class="no">${t}</li>`).join('')}</ul></section>` : ''}</div>
-      <div class="eqa"><section class="eqc"><h4>${on ? 'Você está usando esta peça' : 'Comparação com o que você usa'}</h4><table class="eqt">${on ? '' : `<thead><tr><td></td><th scope="col">${rv ? rv.nome : p.arma ? 'Sem arma' : 'Sem armadura'}</th><th scope="col">${i.nome}</th></tr></thead>`}<tbody>${tab}</tbody></table>${p.arma ? `<p class="mn">Números das armas sem a Maestria. ${on || !rv ? `Sua ${i.nome} está no LV ${Maestria.nivel(p.arma)}.` : `Níveis de hoje: ${rv.nome} LV ${Maestria.nivel(P.weapon)}, ${i.nome} LV ${Maestria.nivel(p.arma)}.`}</p>` : ''}</section>
+      <div class="eqa">${peca ? this.eqPecas(i) : `<section class="eqc"><h4>${on ? 'Você está usando esta peça' : 'Comparação com o que você usa'}</h4><table class="eqt">${on ? '' : `<thead><tr><td></td><th scope="col">${rv ? rv.nome : p.arma ? 'Sem arma' : 'Sem armadura'}</th><th scope="col">${i.nome}</th></tr></thead>`}<tbody>${tab}</tbody></table>${p.arma ? `<p class="mn">Números das armas sem a Maestria. ${on || !rv ? `Sua ${i.nome} está no LV ${Maestria.nivel(p.arma)}.` : `Níveis de hoje: ${rv.nome} LV ${Maestria.nivel(P.weapon)}, ${i.nome} LV ${Maestria.nivel(p.arma)}.`}</p>` : ''}</section>`}
       ${this.eqReceita(i, r, sit, E)}<div class="fb eqb">${this.eqBotoes(i, p, r, sit, on, bt)}</div></div></div>`; },
+  /** Armaduras: escolhe o espaço, mostra a peça contra a vestida, o herói antes e depois e o conjunto que liga ou desliga. */
+  eqPecas(i) { const m = !!i.propriedades.mascara, Q = Comparador.arranjo(i, this.eqs), nome = p => p === 'golem' ? 'Máscara' : p ? PECAS_ARMADURA[p].curto : 'Nada', L = Comparador.pecas(i, this.eqs), A = Comparador.heroi(Q.atual), N = Comparador.heroi(Q.novo);
+    const linha = (k, b) => { const d = Comparador.sinal({ ...k, b }); return `<tr class="${d > 0 ? 'ok' : d < 0 ? 'no' : ''}"><th scope="row">${k.n}</th><td>${k.t(b)}</td><td><b>${k.t(k.v)}</b>${d ? `<i>${SETA_CMP(d)}${d > 0 ? 'ganha' : 'perde'}</i>` : ''}</td></tr>`; };
+    const tab = (h1, h2, corpo) => `<table class="eqt"><thead><tr><td></td><th scope="col">${h1}</th><th scope="col">${h2}</th></tr></thead><tbody>${corpo}</tbody></table>`;
+    const mudou = A.map((k, n) => [N[n], k.v]).filter(([k, b]) => abs(k.v - b) > 1e-6), c0 = ArmaduraPartes.completo(Q.atual), c1 = ArmaduraPartes.completo(Q.novo), conj = (c, cl, t) => `<div class="eqp ${cl}"><small>${t}</small><b>${PECAS_ARMADURA[c].conjunto.nome}</b><p>${PECAS_ARMADURA[c].conjunto.texto}</p></div>`;
+    const sel = m ? '' : `<div class="invf" role="group" aria-label="Espaço a comparar">${['', ...SLOTS_ARMADURA].map(s => `<button data-a="eqslot" data-v="${s || 'tudo'}" aria-pressed="${s === this.eqs}">${s ? NOME_SLOT_ARMADURA[s] : 'Conjunto'}</button>`).join('')}</div>`;
+    const antes = Q.slot ? nome(Q.atual[Q.slot]) : c0 ? nome(c0) : 'Vestido', depois = m ? 'Máscara' : Q.slot ? nome(i.propriedades.armadura) : nome(i.propriedades.armadura) + ' 5/5';
+    return `<section class="eqc"><h4>${Q.slot ? NOME_SLOT_ARMADURA[Q.slot] : 'Conjunto completo'}</h4>${sel}${tab(antes, depois, L.map(k => linha(k, k.b)).join(''))}</section>
+      <section class="eqc"><h4>No seu personagem</h4>${mudou.length ? tab('Agora', 'Com a troca', mudou.map(([k, b]) => linha(k, b)).join('')) : '<p class="mn">Nada muda: é o que você já usa.</p>'}</section>
+      ${c1 && c1 !== c0 ? conj(c1, '', 'Bônus de conjunto que você ativa') : ''}${c0 && c0 !== c1 ? conj(c0, 'perde', 'Bônus de conjunto que você perde') : ''}`; },
   /** Receita, materiais e custo do Bram. Receita por descobrir mostra só o que falta descobrir. */
   eqReceita(i, r, sit, E) { if (E?.jaExiste) return `<section class="eqc"><h4>Como conseguir</h4><p>Prêmio único por vencer ${CRIATURAS[E.criaturas[0]].nome}. Não é fabricada.</p></section>`; if (!r) return `<section class="eqc"><h4>Como conseguir</h4><p>${i.origem}</p></section>`; const ras = Receitas.rastro;
     if (sit === 'revelada') { if (!Receitas.deCriatura(r)) return `<section class="eqc"><h4>Receita</h4><p>Você ainda não descobriu como fabricar.</p></section>`; const X = Receitas.exige(r), k = 'pi:' + r.id; return `<section class="eqc"><h4>Receita por descobrir</h4>${this.exigencias(r)}<p class="mn">Basta ter cada material uma vez.</p>${X.some(q => !q.ok) ? `<button data-a="eqras" data-v="${k}" class="fra" aria-pressed="${ras === k}">${ras === k ? 'Parar de rastrear' : 'Rastrear o que falta descobrir'}</button>` : ''}</section>`; }
@@ -16418,9 +16472,9 @@ Object.assign(Menu, { eq: '', eqTab: 0, eqY: 0, eqm: '',
   menosMaterial(c, r) { const k = CONFIG_ECONOMIA.economiaBram; return c === 'bram' && Receitas.deCriatura(r) && k > 0 ? `Ele gasta ${Math.round(k * 100)}% menos material que você.` : ''; },
   /** Quem deixa cair este material, só entre as criaturas já encontradas. */
   eqDrop(k) { const L = Bestiario.L.filter(c => Bestiario.D[c]?.d.includes(k)); return L.length ? `<div class="eqd">${L.map(c => `<button data-a="eqbes" data-v="${c}">${Bestiario.retrato(c)}Ver ${CRIATURAS[c].nome}</button>`).join('')}</div>` : ''; },
-  eqBotoes(i, p, r, sit, on, bt) { const L = []; if (sit === 'tem') L.push(p.arma ? bt('wp', p.arma, on ? 'Em uso' : 'Equipar', `class="go" ${on ? 'disabled' : ''}`) : bt('armor', p.armadura, on ? 'Remover' : 'Equipar', on ? '' : 'class="go"')); if (r && sit === 'liberada') L.push(bt('eqfab', r.id, 'Ir para a Fabricação', 'class="go"')); if (p.arma && sit === 'tem') L.push(bt('eqmae', p.arma, 'Ver maestria')); return L.join(''); } });
+  eqBotoes(i, p, r, sit, on, bt) { const L = []; const s = this.eqs, vest = s && ArmaduraPartes.garantir()[s] === p.armadura; if (sit === 'tem') L.push(p.arma ? bt('wp', p.arma, on ? 'Em uso' : 'Equipar', `class="go" ${on ? 'disabled' : ''}`) : p.mascara ? bt('mascara', p.mascara, MascaraGolem.equipada ? 'Remover do Capacete' : 'Equipar no Capacete', MascaraGolem.equipada ? '' : 'class="go"') : s ? bt('apeca', `${s}:${p.armadura}`, vest ? 'Tirar esta peça' : 'Equipar esta peça', vest ? '' : 'class="go"') : bt('armor', p.armadura, on ? 'Remover completa' : 'Equipar completa (5/5)', on ? '' : 'class="go"')); if (r && sit === 'liberada') L.push(bt('eqfab', r.id, 'Ir para a Fabricação', 'class="go"')); if (p.arma && sit === 'tem') L.push(bt('eqmae', p.arma, 'Ver maestria')); return L.join(''); } });
 Object.assign(Menu.act, {
-  eqv(id) { this.abrirFicha(id); }, eqvol() { this.eq = ''; this.eqRola = this.eqY; }, eqmat(k) { this.eqm = this.eqm === k ? '' : k; },
+  eqslot(s) { this.eqs = s === 'tudo' ? '' : s; }, eqv(id) { this.abrirFicha(id); }, eqvol() { this.eq = ''; this.eqRola = this.eqY; }, eqmat(k) { this.eqm = this.eqm === k ? '' : k; },
   eqras(k) { Receitas.track(k); this.toast(Receitas.rastro ? 'O que falta aparece na tela do jogo' : 'Rastreio desligado'); },
   eqfab(id) { this.eq = ''; Menu.act.rec.call(this, id); $('mbody').scrollTop = 0; }, eqmae(k) { this.eq = ''; this.tab = 1; Menu.act.mver.call(this, k); },
   /** Abre a página da criatura no Bestiário, já na seção certa. */
@@ -17633,7 +17687,7 @@ Object.assign(Menu, {
   marca(i) { const p = i.propriedades, id = p.arma && PERFIS_ASCENSAO[p.arma]?.identidade; if (id && ICON[id]) return `<s style="color:${CONFIG_ELEMENTS[id]?.css || '#e7c15a'}">${svg(ICON[id])}</s>`; if ((p.arma || p.armadura) && Comparador.passiva(i)) return `<s style="color:#e7c15a">${svg(COLUNA_BAG.maestria[1])}</s>`; const c = COMIDAS[i.id]; return c ? `<s style="color:${c.tipo === 'bebida' ? '#58c3ee' : '#f0a030'}">${svg(c.tipo === 'bebida' ? 'M12 3c4 5 6.500 8 6.500 11.500a6.500 6.500 0 0 1-13 0C5.500 11 8 8 12 3z' : COLUNA_BAG.consumiveis[1])}</s>` : ''; },
   poder(i, n) { const p = i.propriedades, k = p.armadura ? ArmaduraPartes.contar(p.armadura) : 0; return n > 1 || i.maxStack > 1 ? `<em>${n}</em>` : p.arma ? `<em class="nva">LV ${Maestria.nivel(p.arma)}</em>` : p.armadura ? `<em class="nva">${k ? k + '/5' : Math.round(CONFIG_ARMOR[p.armadura].def * 100) + '%'}</em>` : p.mascara ? `<em class="nva">+${Math.round(MascaraGolem.DEF * 100)}%</em>` : ''; },
   /** Atual ▸ novo, com as mesmas contas da loja. */
-  compara(i, mx = 9) { const A = Loja.atributos(i).slice(0, mx); if (!A.length) return ''; const rv = Loja.rival(i), B = rv && rv !== i ? Loja.atributos(rv) : null; return `<div class="cps">${A.map(([n, v, t, s], k) => { const b = B?.[k]?.[1], d = b === undefined ? 0 : (v - b) * s; return `<span><small>${n}</small>${b === undefined ? '' : `<i>${t(b)}</i><u aria-label="passa para"></u>`}<b class="${d > 1e-6 ? 'ok' : d < -1e-6 ? 'no' : ''}">${t(v)}</b></span>`; }).join('')}</div>`; },
+  compara(i, mx = 9) { const p = i.propriedades; if (p.armadura || p.mascara) { const igual = p.mascara ? MascaraGolem.equipada : ArmaduraPartes.completo() === p.armadura; return `<div class="cps">${Comparador.pecas(i).filter(k => k.v || k.b).sort((a, b) => (abs(b.v - b.b) > 1e-6) - (abs(a.v - a.b) > 1e-6)).slice(0, mx).map(k => { const d = igual ? 0 : Comparador.sinal(k); return `<span><small>${k.n}</small>${igual ? '' : `<i>${k.t(k.b)}</i><u aria-label="passa para"></u>`}<b class="${d > 0 ? 'ok' : d < 0 ? 'no' : ''}">${k.t(k.v)}</b></span>`; }).join('')}</div>`; } const A = Loja.atributos(i).slice(0, mx); if (!A.length) return ''; const rv = Loja.rival(i), B = rv && rv !== i ? Loja.atributos(rv) : null; return `<div class="cps">${A.map(([n, v, t, s], k) => { const b = B?.[k]?.[1], d = b === undefined ? 0 : (v - b) * s; return `<span><small>${n}</small>${b === undefined ? '' : `<i>${t(b)}</i><u aria-label="passa para"></u>`}<b class="${d > 1e-6 ? 'ok' : d < -1e-6 ? 'no' : ''}">${t(v)}</b></span>`; }).join('')}</div>`; },
   efeito(i) { const q = (i.propriedades.arma || i.propriedades.armadura) && Comparador.passiva(i); return q ? `<span class="efp" title="${q.texto}">${svg(COLUNA_BAG.maestria[1])}${q.nome}</span>` : ''; },
   /** Coluna do personagem: estamina, defesa, essência e o que está ativo agora. */
   medidas() { const e = $('est'), mx = +e.getAttribute('aria-valuemax') || 100, v = clamp((+(e.getAttribute('aria-valuenow') ?? mx)) / mx, 0, 1), d = armorDef(), m = (ic, t, c, p, n) => `<span class="ath-ui-medalha" style="--p:${p};--c:${c};color:${c}" title="${n}" role="img" aria-label="${n}">${ic}<em>${t}</em></span>`, L = []; if (Interface.estamina) L.push(m(svg('M12 3c4 5 6.500 8 6.500 11.500a6.500 6.500 0 0 1-13 0C5.500 11 8 8 12 3z'), Math.round(v * 100) + '%', '#34d862', v, 'Estamina'));
@@ -17649,7 +17703,7 @@ Object.assign(Menu, {
   item(i) { const R = RARIDADES[i.raridade], p = i.propriedades, n = Bag.count(i.id), on = this.worn(i), bt = (a, v, t, off, go = 1) => `<button class="${go ? 'go' : ''}" data-a="${a}" data-v="${v}" ${off ? 'disabled' : ''}>${t}</button>`, uso = i.utilizacoes, recs = i.receitasRelacionadas.filter(k => Receitas.has(k) && (RECEITAS[k].ingredientes[i.id] > 0 || RECEITAS[k].grupo?.lista.includes(i.id))), faz = Receitas.has(i.id), full = i.no && P.hp >= STATS.hp;
     const act = p.arma ? bt('wp', p.arma, on ? 'Em uso' : 'Equipar', on) : p.armadura ? bt('armor', p.armadura, ArmaduraPartes.completo() === p.armadura ? 'Remover completa' : 'Equipar completa (5/5)', false, ArmaduraPartes.completo() !== p.armadura) : p.mascara ? bt('mascara', p.mascara, on ? 'Remover do Capacete' : 'Equipar no Capacete', false, !on) : p.runa ? bt('rune', p.runa, on ? 'Remover' : 'Equipar', false, !on) : i.slotRapido ? bt('use', i.id, Consumo.motivo(i.id) || p.rotulo || 'Usar', !!Consumo.motivo(i.id)) : i.use ? bt('use', i.id, full ? i.no() : p.rotulo || 'Usar', full) : '';
     return `<aside class="invd bgd" style="--r:${R.css}"><div class="bgt"><header><b>${i.nome}</b>${estrelas(R)}<small><span>${R.nome}</span> · ${CATEGORIAS[i.categoria]}${i.unico || i.maxStack === 1 ? '' : ` · ${n}`}</small></header><div class="cpl">${this.compara(i, 3)}${this.efeito(i)}</div><p class="ds">${i.descricao}</p>${p.armadura ? ArmaduraPartes.painelItem(p.armadura) : ''}${COMIDAS[i.id] ? Comida.ficha(i) : ''}${Modificadores.nota(i.id)}${i.id === 'elixir' && P.elixir > 0 ? `<p>Ativo: ${Math.ceil(P.elixir)} s restantes.</p>` : ''}${p.arma ? `<button class="maL" data-a="mver" data-v="${p.arma}"><b>LV ${Maestria.nivel(p.arma)}</b>${TelaMaestria.barra(Maestria.ficha(p.arma))}<small>Ver maestria</small></button>` : ''}<dl>${EquipCriaturas.linhas(i)}<dt>Onde achar</dt><dd>${i.origem}</dd><dt>Serve para</dt><dd>${uso.join('. ')}</dd><dt>Valor de venda</dt><dd>${i.podeVender ? `${dinheiro(i.precoVenda)} AC` : 'Não pode ser vendido'}</dd>${i.categoria === 'materiais_criaturas' && i.podeVender ? `<dt>Paga mais</dt><dd>${Loja.especialistas(i).map(c => NPCS[c].nome).join(' e ') || 'Ninguém em especial'}</dd>` : ''}</dl>${recs.length ? `<small>Receitas que usam este item</small><div class="rs">${recs.map(k => `<button data-a="rec" data-v="${k}">${ITEMS[RECEITAS[k].itemProduzido].icone}${RECEITAS[k].nome}</button>`).join('')}</div>` : ''}</div>
-      <div class="bga">${act}${p.arma || p.armadura ? `<button class="fic" data-a="eqv" data-v="${i.id}">Comparar</button>` : ''}${faz ? `<button data-a="rec" data-v="${i.id}">Como fabricar</button>` : ''}${this.btProt(i)}${this.descarta(i) ? `<button data-a="mdesc" data-v="${i.id}" class="dsc">${this.dc === i.id ? 'Confirmar descarte de 1' : 'Descartar 1'}</button>` : ''}</div></aside>`; },
+      <div class="bga">${act}${p.arma || p.armadura || p.mascara ? `<button class="fic" data-a="eqv" data-v="${i.id}">Comparar</button>` : ''}${faz ? `<button data-a="rec" data-v="${i.id}">Como fabricar</button>` : ''}${this.btProt(i)}${this.descarta(i) ? `<button data-a="mdesc" data-v="${i.id}" class="dsc">${this.dc === i.id ? 'Confirmar descarte de 1' : 'Descartar 1'}</button>` : ''}</div></aside>`; },
   dc: '',
   /* ---- loja: lista, item em destaque, cartão e a conversa embaixo ---- */
   negocio(q) { const L = this.loja, { c, aba } = L, i = q.i, R = RARIDADES[i.raridade], am = Loja.amizade(c), M = q.max, d = NPCS[c], C = CONFIG_NPCS[c] || { cor: 0x8a7a9a }; L.n = clamp(Math.floor(L.n) || 1, 1, max(1, M)); L.max = max(1, M); L.u = q.u;
@@ -25074,21 +25128,26 @@ const DevEquip = { c: 'slime_verde', id: 'armadura_3', texto: '',
   naOriginal() { const V = VERSAO_ORIGINAL[this.id]; return !!V && Object.keys(V).every(p => Tune.get(p) === V[p]); },
   /** Dano que passa em 60 s, com um golpe de 100 a cada 2 s, de frente. As mesmas contas do jogo. */
   simular(def, passiva) { let rec = 0, s = 0; const q = passiva && CONFIG_PASSIVAS[passiva]; for (let t = 0; t < 60; t += 2) { let d = Math.round(100 * (1 - min(def, LIMITES_PASSIVAS.defesa))); if (q?.id === 'corpo_elastico' && rec <= t) { d = max(1, Math.round(d * (1 - q.intensidade))); rec = t + q.recargaInterna; } if (q?.id === 'carapaca') d = max(1, Math.round(d * (1 - q.intensidade))); s += max(d, Math.round(100 * (1 - LIMITES_PASSIVAS.defesa))); } return s; },
-  nome(p) { const a = p.split('/'), k = a[a.length - 1]; return a[0] === 'receitas' ? `Receita: ${ITEMS[k]?.nome || k}` : a[0] === 'servicos' ? 'Taxa do Bram' : a[0] === 'drops' || a[0] === 'criaturas' ? `Queda: ${this.drops().find(d => d.p === p)?.k ? ITEMS[this.drops().find(d => d.p === p).k].nome : k}` : a[0] === 'passivas' ? `Passiva: ${{ intensidade: 'intensidade', duracao: 'duração', recargaInterna: 'recarga interna', maxAcumulos: 'acúmulos', ativa: 'ligada' }[k] || k}` : { def: 'Defesa', moveMul: 'Velocidade ao andar', ...BONUS_EQUIP, pira: 'Dano a mais de Pira', mare: 'Dano a mais de Maré', zefiro: 'Dano a mais de Zéfiro', basalto: 'Dano a mais de Basalto' }[k] || tuneName(p); },
+  nome(p) { const a = p.split('/'), k = a[a.length - 1]; return a[0] === 'receitas' ? `Receita: ${ITEMS[k]?.nome || k}` : a[0] === 'servicos' ? 'Taxa do Bram' : a[0] === 'drops' || a[0] === 'criaturas' ? `Queda: ${this.drops().find(d => d.p === p)?.k ? ITEMS[this.drops().find(d => d.p === p).k].nome : k}` : a[0] === 'passivas' ? `Passiva: ${{ intensidade: 'intensidade', duracao: 'duração', recargaInterna: 'recarga interna', maxAcumulos: 'acúmulos', ativa: 'ligada' }[k] || k}` : { def: 'Defesa', moveMul: 'Velocidade ao andar', ...BONUS_ARMADURA, pira: 'Dano a mais de Pira', mare: 'Dano a mais de Maré', zefiro: 'Dano a mais de Zéfiro', basalto: 'Dano a mais de Basalto' }[k] || tuneName(p); },
   /** O que mudou nesta peça, em texto para copiar e mandar. */
   resumo() { const L = this.mudou(); return `${ITEMS[this.id].nome}\n` + (L.length ? L.map(p => `${this.nome(p)}: ${+Tune.orig(p).toFixed(3)} -> ${+Tune.get(p).toFixed(3)}  (${p})`).join('\n') : 'Sem mudanças: números de fábrica.'); },
 
+  /** Peça por peça, sem exigir posse, e os números que saem disso. */
+  combinar() { const A = ArmaduraPartes, ops = s => [[0, 'Nada'], ...Object.entries(PECAS_ARMADURA).map(([k, D]) => [+k, D.curto]), ...(s === 'capacete' && MascaraGolem.tem ? [['golem', 'Máscara do Golem']] : [])], txt = (L, f) => L.filter(f).map(k => `${k.n} ${k.t(k.v)}`).join(', ') || 'Nada', nu = { capacete: 0, peitoral: 0, luvas: 0, calcas: 0, botas: 0 };
+    return [{ t: 'Combinar peças', c: [...SLOTS_ARMADURA.map(s => C.sel('pc:' + s, NOME_SLOT_ARMADURA[s], () => ops(s), () => A.garantir()[s], v => A.por(s, v), { nofav: true, redraw: true })), C.bt('pc:nada', 'Tirar as 5 peças', () => Cust.set('armor', 0, false), { nofav: true }), C.bt('pc:sorte', 'Sortear uma combinação', () => { for (const s of SLOTS_ARMADURA) A.por(s, 1 + Math.floor(random() * 7)); Dev.draw(); }, { nofav: true })] },
+      { t: 'Atributos das armaduras', c: [C.rd('pc:base', 'Sem armadura', () => txt(Comparador.heroi(nu), k => k.v)), C.rd('pc:mod', 'As peças somam', () => A.resumo(A.soma()) || 'Nada'), C.rd('pc:fim', 'Finais', () => txt(Comparador.heroi(A.garantir()), k => k.v)), C.rd('pc:conj', 'Bônus de conjunto', () => { const c = A.completo(); return c ? PECAS_ARMADURA[c].conjunto.nome : 'Nenhum'; }), C.rd('pc:pas', 'Passivas ativas', () => { Passivas.sinc(); return Passivas.L.map(k => k.nome).join(' e ') || 'Nenhuma'; })] }]; },
   linhas() { const i = ITEMS[this.id], p = i.propriedades, E = EQUIP_CRIATURAS[this.id], r = this.receita, A = p.armadura && CONFIG_ARMOR[p.armadura], base = this.base, D = () => DiagCombate.D, V = VERSAO_ORIGINAL[this.id], vg = (v, n = 0) => (+v || 0).toFixed(n).replace('.', ','), pct = v => `${Math.round(v * 100)}%`, diz = (m, bom) => { Dev.say(m || bom); if (m) Sound.playBlocked(); };
     const porc = (path, nome, o) => C.num('ce:' + path, nome, () => Math.round((Tune.get(path) || 0) * 1000) / 10, v => Tune.set(path, v / 100), { def: Math.round((Tune.orig(path) || 0) * 1000) / 10, nofav: true, step: 1, ...o }), dr = this.drops(), um = { min: 0, max: 40, step: 1, inteiro: true, nofav: true };
     const pecas = Object.keys(EQUIP_CRIATURAS).filter(k => EQUIP_CRIATURAS[k].criaturas.includes(this.c)), SIT = { oculta: 'Oculta', revelada: 'Revelada', liberada: 'Receita conhecida', tem: 'Você tem' };
     return [
+      ...this.combinar(),
       { t: 'Peça', c: [C.sel('ce:cria', 'Criatura', () => this.criaturas.map(c => [c, CRIATURAS[c].nome]), () => this.c, v => { this.c = v; if (!EQUIP_CRIATURAS[this.id].criaturas.includes(v)) this.escolher(Object.keys(EQUIP_CRIATURAS).find(k => EQUIP_CRIATURAS[k].criaturas.includes(v))); }, { redraw: true, nofav: true }), C.sel('ce:peca', 'Equipamento', () => pecas.map(k => [k, ITEMS[k].nome]), () => this.id, v => this.escolher(v), { redraw: true, nofav: true }),
         C.rd('ce:sit', 'Situação', () => (r ? SIT[Receitas.situacao(r.id)] : Bag.count(this.id) ? 'Prêmio conquistado' : 'Prêmio da Voltriz') + (this.vestida() ? ', em uso' : '')), C.rd('ce:tier', 'Tier e conjunto', () => `${E.tier}, ${CONJUNTOS_CRIATURA[E.conjunto]}`), ...(r ? [C.rd('ce:tem', 'Materiais', () => { const L = Craft.custo(r); return `${L.filter(([k, n]) => Craft.tem(k) >= n).length} de ${L.length} prontos`; }), C.rd('ce:ac', 'Moedas', () => `${dinheiro(Economia.saldo)} de ${dinheiro(Loja.taxa('bram', r.id))} AC`)] : []),
         C.sw('ce:semac', 'Ignorar AC', () => opt.acInf, v => Dev.opt('acInf', v), { def: false, hint: 'Compras e serviços não descontam' }), C.sw('ce:semmat', 'Ignorar ingredientes', () => opt.craftFree, v => Dev.opt('craftFree', v), { def: false, hint: 'Fabricar não pede nem gasta materiais' }),
         C.bt('ce:veste', this.vestida() ? 'Desequipar' : 'Equipar', () => DevPassivas.vestir(this.id), { go: true, nofav: true }), ...(r ? [C.bt('ce:mat', 'Adicionar materiais', () => { this.materiais(); Dev.say('Materiais desta receita na mochila'); }, { nofav: true }), C.bt('ce:fab', 'Fabricar agora', () => diz(this.fabricar(), `${i.nome}: fabricada`), { nofav: true }), C.bt('ce:bram', 'Pedir ao Bram agora', () => diz(this.fabricar(true), `${i.nome}: feita pelo Bram`), { nofav: true }), C.bt('ce:lib', 'Desbloquear receita', () => { this.liberar(); Dev.say('Receita liberada'); }, { nofav: true, when: () => !Receitas.has(r.id) }), C.bt('ce:ret', 'Tirar da mochila', () => { this.retirar(); Dev.say('Peça retirada. A receita fica'); }, { nofav: true, when: () => Bag.count(this.id) > 0 })] : []),
         C.bt('ce:ficha', 'Abrir a ficha', () => { Dev.show(false); Menu.tab = 1; Menu.abrirFicha(this.id); }, { nofav: true }), C.bt('ce:best', 'Ver no Bestiário', () => { const c = this.c; Bestiario.encontrar(c, true); Dev.show(false); Menu.tab = Menu.TABS.indexOf('Bestiário'); Menu.act.eqbes.call(Menu, c); Menu.show(true); }, { nofav: true })] },
       { t: 'Equipar qualquer item', c: [C.sel('ce:arma', 'Arma', () => [['', 'Desarmado'], ...pairs(CONFIG_WEAPONS)], () => P.weapon || '', v => { if (CONFIG_WEAPONS[v]?.locked && !Reward.on) Reward.set(true); equip({ weapon: v || null }); }, { nofav: true, redraw: true }), C.sel('ce:arm', 'Armadura', () => [[0, 'Sem armadura'], ...pairs(CONFIG_ARMOR)], () => LOOK.armor, v => Cust.set('armor', +v, false, true), { nofav: true, redraw: true }), C.bt('ce:nada', 'Tirar armadura e arma', () => { Cust.set('armor', 0, false); equip({ weapon: null }); }, { nofav: true })] },
-      { t: A ? 'Defesa, vantagens e desvantagens' : 'Ataque, vantagens e desvantagens', c: [...(A ? [porc(base + '/def', 'Defesa (%)', { min: 0, max: 80 })] : [C.tune(base + '/moveMul', 'Velocidade ao andar (vezes)', { nofav: true }), ...(SKILLS[p.arma + '.basic'] ? tuneSplit(`skills/${p.arma}.basic/def`, /\/dmg(\/\d+)?$/)[0] : [])]), ...Object.entries(BONUS_EQUIP).map(([k, n]) => porc(`${base}/bonus/${k}`, k === 'recarga' ? 'Redução de recarga (%)' : `${n} (%)`, k === 'recarga' ? { min: 0, max: 40 } : { min: -50, max: 50, hint: 'Positivo é vantagem, negativo é desvantagem' })), ...(A ? Object.keys(CONFIG_ELEMENTS).map(k => porc(`${base}/vulneravel/${k}`, `Dano a mais de ${CONFIG_ELEMENTS[k].name} (%)`, { min: 0, max: 50 })) : [])] },
+      { t: A ? 'Defesa, vantagens e desvantagens' : 'Ataque, vantagens e desvantagens', c: [...(A ? [porc(base + '/def', 'Defesa (%)', { min: 0, max: 80 })] : [C.tune(base + '/moveMul', 'Velocidade ao andar (vezes)', { nofav: true }), ...(SKILLS[p.arma + '.basic'] ? tuneSplit(`skills/${p.arma}.basic/def`, /\/dmg(\/\d+)?$/)[0] : [])]), ...Object.entries(A ? BONUS_ARMADURA : BONUS_EQUIP).map(([k, n]) => porc(`${base}/bonus/${k}`, k === 'recarga' ? 'Redução de recarga (%)' : `${n} (%)`, k === 'recarga' ? { min: 0, max: 40 } : { min: -50, max: 50, hint: 'Positivo é vantagem, negativo é desvantagem' })), ...(A ? Object.keys(CONFIG_ELEMENTS).map(k => porc(`${base}/vulneravel/${k}`, `Dano a mais de ${CONFIG_ELEMENTS[k].name} (%)`, { min: 0, max: 50 })) : [])] },
       ...DevPassivas.detalhe(),
       ...(r ? [{ t: 'Receita, Bram e quedas', c: [...Object.keys(r.ingredientes).filter(k => r.ingredientes[k] > 0 || Tune.base.has(`receitas/${r.id}/ingredientes/${k}`)).map(k => C.tune(`receitas/${r.id}/ingredientes/${k}`, ITEMS[k].nome, um)), C.sel('ce:mais', 'Incluir ingrediente', () => [['', 'Escolha um item'], ...pairs(CONFIG_ITEMS).filter(([k]) => !(r.ingredientes[k] > 0))], () => '', v => { if (v) Tune.set(`receitas/${r.id}/ingredientes/${v}`, 1); }, { redraw: true, nofav: true }), C.tune(`servicos/bram/${r.id}/taxa`, 'Serviço do Bram (AC)', { min: 1, max: 2000, step: 10, inteiro: true, nofav: true }), porc('economia/economiaBram', 'Material a menos no Bram (%)', { min: 0, max: 75, hint: 'Vale para as 9 peças. Mínimo de 1 de cada item' }), C.rd('ce:pede', 'O Bram pede', () => Loja.custoServico('bram', r).map(([k, n]) => `${n} ${ITEMS[k].nome}`).join(', ')), ...dr.map(d => porc(d.p, `${CRIATURAS[d.c].nome}: ${ITEMS[d.k].nome}, chance (%)`, { min: 0, max: 100, hard: 100, teto: 100 }))] }] : []),
       { t: V ? 'Original x oficial' : 'Fábrica x seus ajustes', c: [...(V ? [C.rd('ce:v1', 'Original', () => `${pct(E.defOriginal)} de defesa, sem passiva. Em 1 min: ${this.simular(E.defOriginal, '')} de dano`), C.rd('ce:v2', 'Oficial', () => `${pct(Tune.orig(base + '/def'))} de defesa e Corpo Elástico. Em 1 min: ${this.simular(Tune.orig(base + '/def'), 'corpo_elastico')} de dano`), C.rd('ce:v3', 'Em teste agora', () => `${pct(A.def)} de defesa${CONFIG_PASSIVAS.corpo_elastico.ativa ? ' e Corpo Elástico' : ', sem passiva'}. Em 1 min: ${this.simular(A.def, CONFIG_PASSIVAS.corpo_elastico.ativa ? 'corpo_elastico' : '')} de dano`), C.rd('ce:v4', 'Como é a conta', () => 'Um golpe de 100 a cada 2 s'), C.bt('ce:orig', 'Testar a original', () => this.versao(true), { nofav: true, on: () => this.naOriginal() }), C.bt('ce:novo', 'Usar a oficial', () => this.versao(false), { nofav: true, on: () => !this.naOriginal() && Object.keys(V).every(p => Tune.get(p) === Tune.orig(p)) })] : []),
