@@ -1837,6 +1837,7 @@ const fmtTempo = s => s >= 3600 ? `${Math.floor(s / 3600)} h ${String(Math.floor
 const fmtData = q => new Date(q).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }).replace(',', ' às');
 /** Deixa a página respirar entre os blocos pesados da montagem. */
 const respira = async (t, k) => { const m = $('loadmsg'), b = document.querySelector('#load u i'); if (m && t && !$('load').dataset.fixo) m.textContent = t; if (b) b.style.width = k + '%'; MenuP.k = k; MenuP.andamento(); await new Promise(r => setTimeout(r, 12)); };
+{ const _erroBoot = msg => { const l = $('load'), m = $('loadmsg'); if (l && m && !l.hidden) m.textContent = 'Erro ao carregar (' + (MenuP.k || 0) + '%): ' + String(msg || 'desconhecido').slice(0, 140); }; addEventListener('error', e => _erroBoot(e.message || e.error?.message)); addEventListener('unhandledrejection', e => _erroBoot(e.reason?.message || e.reason)); }
 /** RETRATOS: foto pequena de cada personagem, feita pela prévia. Fica fora do save e pode ser refeita. A marca diz de que aparência ela é: mudou a roupa ou a arma, a foto velha não aparece. */
 const Retrato = { marca: d => somaDe([d['brumas-look'], d['brumas-kit'], d['athlas-armadura2']].join('|')), chave: s => CofreSave.PRE + s + ':foto',
   ler(s, d) { try { const f = JSON.parse(localStorage.getItem(this.chave(s))); return f?.m === this.marca(d) && /^data:image\//.test(f.u) ? f.u : ''; } catch { return ''; } }, por(s, d, u) { try { localStorage.setItem(this.chave(s), JSON.stringify({ m: this.marca(d), u })); } catch {} } };
@@ -8745,7 +8746,7 @@ class Item {
   /** Pode ir para um slot rápido? Todo consumível que se usa da mochila. */
   get slotRapido() { return this.propriedades.slot ?? (this.categoria === 'consumiveis' && !!this.use); }
   /** Só faz sentido ter um. */
-  get unico() { return this.key || this.categoria === 'ferramentas'; } get teto() { return this.unico ? 1 : MAX_ITEM; }
+  get unico() { return this.key || this.categoria === 'ferramentas' || !!this.propriedades.mascara; } get teto() { return this.unico ? 1 : MAX_ITEM; }
   /** "4 Galhos", "1 Galho". */
   conta(n) { return `${n} ${n > 1 && this.plural || this.nome}`; } }
 function addItem(id, d) { const it = ITEMS[id] = new Item(id, d); if (!it.desenho && ICONS_ITEM[id]) it.desenho = itemSvg(ICONS_ITEM[id]); return it; }
@@ -8914,9 +8915,9 @@ Object.assign(ICONS_ITEM, (() => { const sela = (c, d, x = '') => `=#6b4028 M14 
   sela: sela('#c8703a', '#8a4524'), sela_viagem: sela('#5b8fc9', '#8a4524', '|#f6ead4 M7 31h9v6H7zM32 31h9v6h-9z'), sela_combate: sela('#8f94a2', '#5d3b26', '|-#cfd6e4 M6 18h4v7H6zM38 18h4v7h-4z'), sela_carga: sela('#a9793f', '#6b4028', '|#d9a45a M3 25h11v12H3zM34 25h11v12H34z'), sela_corrida: sela('#d8504a', '#7a2a26', '|-#ffd98a M12 28h24v2H12z'),
   mt_couro_leve: placa('#b07a45', '#d09a62'), mt_couro_reforcado: placa('#7d4a2a', '#a0653c', '|-#ffcf3a M13 19h3v3h-3zM32 19h3v3h-3zM14 31h3v3h-3zM31 31h3v3h-3z'), mt_ferro: placa('#8b94a8', '#cfd6e4', '|=#4a4f5c M8 22h32M9 31h30'), mt_golem_basalto: placa('#3a3548', '#e2b144', '|=#ffdc78 M9 20h30M11 32h26|#a342ff M24 13l5 9-5 9-5-9z'), mt_testeira_couro: testa('#b07a45', '#d09a62'), mt_testeira_ferro: testa('#8b94a8', '#cfd6e4'), mt_caneleiras_couro: cano('#b07a45', '#d09a62'), mt_caneleiras_ferro: cano('#8b94a8', '#cfd6e4'),
   mt_coleira_guizos: '=#8a4524 M8 8c0 32 32 32 32 0|#ffcf3a M12 23a6 6 0 1 0 .01 0z|#ffcf3a M24 29a7 7 0 1 0 .01 0z|#ffcf3a M36 23a6 6 0 1 0 .01 0z|-#8a5a10 M22 37h4v2h-4z', mt_alforjes: '=#6b4028 M12 12c0-8 24-8 24 0|#a8643a M3 13h18v26c0 3-2 4-4 4H7c-2 0-4-1-4-4z|#a8643a M27 13h18v26c0 3-2 4-4 4H31c-2 0-4-1-4-4z|-#c98652 M3 13h18v9H3zM27 13h18v9H27z|-#ffcf3a M10 20h4v6h-4zM34 20h4v6h-4z' }; })());
-for (const [id, nome, plural, slot, descricao, raridade, , cor, , est] of EQUIP_MONTARIA) addItem(id, { nome, plural, descricao, categoria: 'equip_montaria', raridade, maxStack: 5, valorComercial: 1, origem: id === 'sela' ? 'Passagem Secreta, Bancada de Trabalho ou à venda com Marta' : est === 'bigorna' ? 'Bigorna' : 'Bancada de Trabalho', utilizacoes: ['Equipar em uma montaria'], visual: { cor }, propriedades: { equipMontaria: slot } });
+for (const [id, nome, plural, slot, descricao, raridade, , cor, , est] of EQUIP_MONTARIA) addItem(id, { nome, plural, descricao, categoria: 'equip_montaria', raridade, maxStack: 5, valorComercial: 1, origem: id === 'sela' ? 'Passagem Secreta, Bancada de Trabalho ou à venda com Marta' : id === 'mt_golem_basalto' ? 'Baú selado do Golem de Basalto, na Ravina do Basalto' : est === 'bigorna' ? 'Bigorna' : 'Bancada de Trabalho', utilizacoes: ['Equipar em uma montaria'], visual: { cor }, propriedades: { equipMontaria: slot } });
 
-addItem('mascara_golem', { nome: 'Máscara do Golem de Basalto', plural: 'Máscaras do Golem de Basalto', descricao: 'Máscara dourada com chifres do Guardião da Ravina. Concede +15% de armadura e aumenta em +50% (mín. +1 extra) os minérios obtidos ao minerar.', categoria: 'armaduras', raridade: 'lendario', maxStack: 1, unico: true, valorComercial: 0, origem: 'Baú selado do Golem de Basalto, na Ravina do Basalto', utilizacoes: ['Equipar no rosto: +15% de armadura e +50% de minérios na mineração'], propriedades: { mascara: 'golem', def: .15, minerio: .5 } });
+addItem('mascara_golem', { nome: 'Máscara do Golem de Basalto', plural: 'Máscaras do Golem de Basalto', descricao: 'Máscara dourada com chifres do Guardião da Ravina. Concede +15% de armadura e aumenta em +50% (mín. +1 extra) os minérios obtidos ao minerar.', categoria: 'armaduras', raridade: 'lendario', maxStack: 1, valorComercial: 0, origem: 'Baú selado do Golem de Basalto, na Ravina do Basalto', utilizacoes: ['Equipar no rosto: +15% de armadura e +50% de minérios na mineração'], propriedades: { mascara: 'golem', def: .15, minerio: .5 } });
 addItem('kit_montaria', { nome: 'Kit de Primeiros Socorros', plural: 'Kits de Primeiros Socorros', descricao: 'Para montarias. Levanta a que está ferida e recupera uma parte da vida.', categoria: 'consumiveis', raridade: 'incomum', valorComercial: 26, origem: 'Bancada de Trabalho', utilizacoes: ['Socorrer uma montaria'], visual: { cor: '#b5673a' }, propriedades: { montaria: true, usar: () => SaudeMontaria.kit(), bloqueio: () => SaudeMontaria.kitNao() } });
 addItem('ovo_aranha_pedra', { nome: 'Ovo de Aranha de Pedra', plural: 'Ovos de Aranha de Pedra', descricao: 'Rocha escura enrolada em teia de cristal. Bate por dentro, devagar. Choca em 5 dias, só no escuro de uma caverna.', categoria: 'consumiveis', raridade: 'epico', valorComercial: 40, origem: 'Aranha de Pedra, na Câmara Profunda da mina', utilizacoes: ['Chocar dentro de uma caverna'], visual: { cor: '#a24bff' }, propriedades: { montaria: true, rotulo: 'Colocar', usar: () => OvoAranha.por(), bloqueio: () => OvoAranha.nao() } });
 for (const [id, f] of [['kit_montaria', () => `Para montarias. Levanta a que está ferida e recupera ${Math.round(CONFIG_SAUDE_MONTARIA.kit.cura * 100)}% da vida, até o limite de ${Math.round(CONFIG_SAUDE_MONTARIA.kit.teto * 100)}%.`], ['curativo', () => `Recupera ${Math.round(CURATIVO.cura * 100)}% da vida ao longo de ${CURATIVO.tempo} s.`], ['ovo_cozido', () => `Gema macia. Recupera ${Math.round(OVO_COZIDO.cura * 100)}% da vida.`], ['carne_assada', () => `Quente e suculenta. Recupera ${Math.round(ASSADO.cura * 100)}% da vida.`]]) Object.defineProperty(ITEMS[id], 'descricao', { get: f, enumerable: true, configurable: true });
@@ -9222,7 +9223,7 @@ addReceita('madeira_tratada', 'materiais', 'madeira_tratada', { madeira: 2, resi
 addReceita('carvao', 'materiais', 'carvao', { madeira: 2 }, ['fogueira', 'fornalha'], ['madeira'], 1.4);
 addReceita('lingote_ferro', 'materiais', 'lingote_ferro', { minerio_ferro: 3, carvao: 1 }, ['fornalha'], ['minerio_ferro'], 2.4);
 addReceita('frasco_barro', 'materiais', 'frasco_barro', { argila: 2 }, ['fogueira', 'fornalha'], ['argila'], 1.4);
-for (const [id, , , , , , , , ing, est] of EQUIP_MONTARIA) addReceita(id, 'montarias', id, ing, [est], null, 2.4, { condicaoDesbloqueio: { tipo: 'montaria' } });
+for (const [id, , , , , , , , ing, est] of EQUIP_MONTARIA) if (ing && Object.keys(ing).length) addReceita(id, 'montarias', id, ing, [est], null, 2.4, { condicaoDesbloqueio: { tipo: 'montaria' } });
 addReceita('kit_montaria', 'consumiveis', 'kit_montaria', { tecido: 2, erva: 3, corda: 1 }, ['bancada'], null, 1.8, { condicaoDesbloqueio: { tipo: 'montaria' } });
 addReceita('curativo', 'consumiveis', 'curativo', { folha: 2, erva: 1 }, ['manual'], ['folha', 'erva'], .8);
 addReceita('carne_assada', 'consumiveis', 'carne_assada', { carne: 1 }, ['fogueira'], ['carne'], 1.4);
@@ -15185,7 +15186,7 @@ const CREATURES = {
   ...Object.fromEntries(Object.values(CRIATURAS).filter(q => q.nova).map(q => [q.id, { name: q.nome, cfg: q, vida: 'vida', units: () => Respawn.L.flatMap(p => p.fixo ? [] : p.vagas.map(v => v.u).filter(u => u?.tipo === q.id)), make: (x, z) => criaMonstro(q.id, x, z) }])),
   esqueleto: { name: 'Esqueleto', cfg: CONFIG_TOWER.SKELETON, units: () => skeletons, make: (x, z) => { const u = new Skeleton(0); u.spawn(x, z); return u; } },
   boneco: { name: 'Boneco de treino', cfg: RULES, only: ['dummyHp'], units: () => trainers, make: (x, z) => new Dummy(x, z, Object.keys(CONFIG_ELEMENTS)[Invoked.list.length % 4], Invoked.list.length % 2 ? 'shot' : 'circle') },
-  ...Object.fromEntries(Object.entries(BOSSES).map(([id, b]) => [id, { name: b.name, cfg: b.cfg, units: () => [b.unit], boss: b }])) };
+  ...Object.fromEntries(Object.entries(BOSSES).map(([id, b]) => [id, { name: b.name, cfg: b.cfg, units: () => b.unit ? [b.unit] : [], boss: b }])) };
 /** PRÊMIOS PERMANENTES. */
 const PERKS = { presas: { name: 'Presas da Tempestade e bônus da Voltriz', hint: '+15% de velocidade e +20% de ataque', get: () => Reward.on, set: v => Reward.set(v) } };
 
@@ -23219,7 +23220,7 @@ const CorpoGolem = { kit: null, estado: '', erro: '', vivos: new Set(), reserva:
     const C = e.cp = { e, u, t: random() * 20, f: random(), v: 0, passo: e.passo, est: '', te: 0, forca: '', expr: '', rugT: 0, r: { t: random() * 3, e: '', pisca: 2 + random() * 3, b: -1, q: 0 } };
     e.proprio = true; e.animar = f => this.quadro(C, f);
     const solto = e.solto; e.solto = () => { solto?.(); this.vivos.delete(C); this.tirar(C); };
-    this.vivos.add(C); this.iniciar(); this.por(C);
+    this.vivos.add(C); this.por(C);
   },
   por(C) {
     const kit = this.kit; if (!kit) return;
@@ -23502,7 +23503,7 @@ const GolemBasalto = { V: 1, u: null, luta: false, vencido: false, fim: 0, baus:
     if (l < 5.5) P.push = { x: dx / l * 6.5, z: dz / l * 6.5 };
     this.fim = 0; this.luta = true;
     if (this.u.e.cp) { this.u.e.cp.forca = ''; this.u.e.cp.rugT = 1.4; }
-    this.u.e.raiz.visible = true;
+    CorpoGolem.iniciar(); this.u.e.raiz.visible = true;
     Roster.apply(); bossHud();
     addShake(.45); onda(this.casa.x, this.casa.z, 7, 0xb54cff, .7); poeira(this.casa.x, this.casa.z, 2.4, 20, 1.3);
     Sound.playStone(this.casa, 100); Hud.banner('Golem de Basalto, o Guardião da Ravina', 2.8);
@@ -23561,6 +23562,7 @@ const GolemBasalto = { V: 1, u: null, luta: false, vencido: false, fim: 0, baus:
     const vis = !this.vencido && d < 52;
     u.e.raiz.visible = vis;
     if (!vis) return;
+    if (!CorpoGolem.estado) CorpoGolem.iniciar();
     u.pos.set(this.casa.x, 0, this.casa.z);
     u.e.pos.set(this.casa.x, 0, this.casa.z);
     u.e.esc = 1; u.e.alt = 0; u.e.update(dt);
