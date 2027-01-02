@@ -1,0 +1,15 @@
+const J = JSON.stringify, dump = JSON.parse(fs.readFileSync('/home/claude/d06/save06c.json'));
+let p = await open({}, dump.ls); p.on('dialog', d => d.dismiss()); await prep(p);
+let r = await p.ev(() => { const D = DEBUG, L = D.Loja, c = 'armadura_1_capacete', o = {}; o.cofre = D.Cofre.slot; o.rec = JSON.parse(JSON.stringify(L.rec)); o.n = { ...D.Reforco.N }; const q = L.rec.bram[0], a = D.Economia.ac; o.m = L.recomprar('bram', L.chave(q), 1); o.pagou = a - D.Economia.ac; o.nv = D.Reforco.nivel(c); o.tem = D.Posse.peca(c); const i = D.ITEMS[c], b = L.vendaBase('bram', i), u = L.venda('bram', i), a2 = D.Economia.ac; L.vender('bram', c, 1); o.nova = [b, u, D.Economia.ac - a2, L.rec.bram.at(-1).u, L.rec.bram.at(-1).r]; D.adv(1); D.Saves.flush(); return o; });
+console.log(J(r)); ok('save 06C: histórico intacto (30 AC, +3)', r.rec.bram[0].u === 30 && r.rec.bram[0].r === 3 && r.n.armadura_1_peitoral === 5, r.rec); ok('recompra pelo preço antigo e com o nível', !r.m && r.pagou === 30 && r.nv === 3 && r.tem); ok('nova venda já com valorização', r.nova[1] === r.nova[0] + 26 && r.nova[2] === r.nova[1] && r.nova[3] === r.nova[1] && r.nova[4] === 3, r.nova);
+await volta(p); r = await p.ev(() => [DEBUG.Loja.rec.bram.map(q => [q.u, q.r]), DEBUG.Reforco.N]); ok('recarga mantém histórico e níveis', J(r[0].at(-1)) === J([r[0].at(-1)[0], 3]) && r[1].armadura_1_peitoral === 5, r);
+// cinco aventuras
+const est5 = () => p.ev(() => { const D = DEBUG; return JSON.stringify([D.Economia.ac, D.Reforco.N, D.Loja.rec, [...D.Posse.armaduras].sort()]); });
+const marca = [await est5()];
+for (const s of ['2', '3', '4', '5']) { await p.ev(s => { const D = DEBUG; D.Aventuras.criar(s, 'Teste ' + s); D.adv(1); }, s); const vazio = await p.ev(() => [DEBUG.Economia.ac, DEBUG.Reforco.N, DEBUG.Loja.rec]); ok(`aventura ${s} nasce limpa`, J(vazio[1]) === '{}' && J(vazio[2]) === '{}', vazio);
+  await p.ev(s => { const D = DEBUG; D.Historia.pular(); D.Treino.concluir('espada_madeira'); D.adv(.6); D.Economia.ajustar(100 * s); const id = 'armadura_3_peitoral'; D.Loja.receber(D.ITEMS[id], 1); D.Reforco.por(id, +s); D.Treino.store(); if (s > 2) D.Loja.vender('marta', id, 1); D.adv(.5); D.Saves.flush(); }, s); marca.push(await est5()); }
+const voltas = []; for (const s of ['1', '2', '3', '4', '5']) { await p.ev(s => DEBUG.Aventuras.entrar(s), s); voltas.push(await est5()); }
+ok('os cinco saves ficam separados', voltas.every((v, i) => v === marca[i]) && new Set(marca).size === 5, voltas.map((v, i) => v === marca[i]));
+r = await p.ev(() => { const D = DEBUG, i = D.ITEMS.armadura_1_peitoral; D.Saves.newLab(false); D.adv(1); D.Tune.set('economia/valorizacaoReforco', 1); const lab = D.Loja.valorizacao(i, 5); D.Saves.enter(false); const av = [D.LS.lab, D.Loja.valorizacao(i, 5)]; D.CONFIG_ECONOMIA.valorizacaoReforco = .9; av.push(D.Loja.valorizacao(i, 5)); D.CONFIG_ECONOMIA.valorizacaoReforco = .25; return [lab, ...av]; });
+ok('percentual só vale no Laboratório', r[0] === 385 && r[1] === false && r[2] === 96 && r[3] === 96, r);
+console.log(J(await p.ev(() => DEBUG.RegistroDev.secoes('itens/lojas').secoes.map(s => s.t))));
