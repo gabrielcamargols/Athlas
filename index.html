@@ -2330,7 +2330,7 @@ const Estilo = { CH: 'athlas-estilo', p: { ...CONFIG_ESTILO.padrao }, v: new Flo
     v[1] = p.rim * (dentro ? .5 : 1); v[2] = p.bandas; v[3] = lerp(1, p.sat * C.vivo, 1 - fechado * .4);
     c.copy(S.sh); { const m = max(c.r, c.g, c.b, .001); c.multiplyScalar(1 / m).lerp(this.w ||= new THREE.Color(1, 1, 1), .22); pinga(1, c.r, c.g, c.b, C.sombra * p.frio * (dentro ? .5 : 1)); }
     pinga(2, claro.r * f * .62, claro.g * f * .62, claro.b * f * .62, p.expo * lerp(C.brilho, 1, n)); { const k = hemi.intensity * .2; pinga(6, hemi.color.r * k, hemi.color.g * k, hemi.color.b * k, dentro ? 0 : .016);   /* o último = véu leitoso, como tinta com um pouco de branco */ }
-    this.t = (this.t + dt * (.5 + W.wind * .5)) % 1e4; const A = C.aerea, F = scene.fog.color, D = Cine.on && Cine.cur ? Cine.cur.dist : CAM.dist + (Fight.cam || 0) * 3.5 + Cavalgada.cam * CONFIG_CAVALGADA.camera.dist;
+    this.t = (this.t + dt * (.5 + W.wind * .5)) % 1e4; const A = C.aerea, F = scene.fog.color, D = Cine.on && Cine.cur ? Cine.cur.dist : CAM.dist + (Fight.cam || 0) * 3.5 + (Fight.golD || 0) + Cavalgada.cam * CONFIG_CAVALGADA.camera.dist;
     pinga(3, D + A.de, dentro || casa ? 0 : p.nevoa / A.por, A.alto, p.chao && !dentro && !casa ? p.chaoF * min(1, p.nuvens * 2) * (1 - n * .8) * (1 - fechado) : 0); pinga(4, this.t * 1.1, this.t * .6, p.nuvens, .085);
     F.getRGB(this.rgb ||= {}, THREE.SRGBColorSpace); pinga(5, this.rgb.r, this.rgb.g, this.rgb.b, min(.9, A.max * lerp(1, .6, n) * min(1.4, .4 + p.nevoa * .6))); },
 
@@ -12843,7 +12843,7 @@ const Sky = { preso: false, t: .2, run: true, speed: 1, get LEN() { return opt.c
     }
     this.night = WU.uNight.value = C.n; const F = scene.fog; F.color.copy(Zone.tint).lerp(C.fog, C.fk).lerp(c.set(0xdfeaf2).lerp(C.fog, C.n), S.haze * wood).lerp(c.set(0x66747f).multiplyScalar(1 - C.n * .95), min(.8, dk * 1.5)).lerp(c.set(0xc6d2cd).lerp(C.fog, C.n * .96), W.fog * .7).lerp(c.set(0xc9dcff), min(.45, fl * .4)); F.color.multiplyScalar(lerp(1, min(1.6, Noite.sobra), C.n)); scene.background.copy(F.color); Noite.aplicar(Mina.dentro || Interiores.on ? .5 : C.n);
     // névoa: a distância é medida da câmera, que fica a CAM.dist do jogador; ele nunca some dentro dela
-    const D = Cine.on ? Cine.cur.dist : CAM.dist + (Fight.cam || 0) * 3.5 + Cavalgada.cam * CONFIG_CAVALGADA.camera.dist, a = min(1, W.fog + S.haze * .3 * wood); F.near = D - a * 3.5; F.far = D + 20 + (Cine.on ? Cine.longe : 0) - a * 9.5; Mina.luz(); if (Interiores.on) Interiores.luz(); Estilo.sync(dt); } };
+    const D = Cine.on ? Cine.cur.dist : CAM.dist + (Fight.cam || 0) * 3.5 + (Fight.golD || 0) + Cavalgada.cam * CONFIG_CAVALGADA.camera.dist, a = min(1, W.fog + S.haze * .3 * wood); F.near = D - a * 3.5; F.far = D + 20 + (Cine.on ? Cine.longe : 0) - a * 9.5; Mina.luz(); if (Interiores.on) Interiores.luz(); Estilo.sync(dt); } };
 
 /** CLIMA. Cada tipo é só um conjunto de alvos; a tela caminha até eles. rain/snow = quantidade de partículas, dark = céu fechado, wind = vento. */
 const WEATHER = {
@@ -15133,14 +15133,14 @@ CRIATURAS.ferrux = { nome: 'Ferrúx, o Devorador de Ferro', nivel: 9, descricao:
 const CONFIG_FERRUX = { atordoa: 4.5, casco: 5, reduz: .7, pedras: 6, onda: 9, ondaVel: 7, ondaDano: .7, raivaEm: .5, raiva: .8, sai: 27, habilidades: { mineral: 1, escavar: 1, sismo: 1, carapaca: 1, desmorona: 1 } };
 /* ---- GOLEM DE BASALTO (Guardião da Ravina) → src/data/golemBasalto.js ---- */
 CRIATURAS.golem_basalto = { nome: 'Golem de Basalto', nivel: 11, descricao: 'O antigo guardião da Ravina do Basalto. Corpo serpentino de rocha vulcânica, máscara dourada e manoplas colossais carregadas de cristal roxo.', categoria: 'boss', regiao: ['ravina'], elemento: 'basalto', corpo: 'golem_basalto',
-  vida: 2400, dano: 58, defesa: .14, postura: 340, velocidade: 3.1, giro: 3.4, xp: 380, percepcao: 13, perseguicao: 26, distanciaRetorno: 28, comportamento: 'defensivo', tempoRespawn: 900, pesado: 1, tombo: 2.4,
+  vida: 2400, dano: 58, defesa: .14, postura: 340, velocidade: 3.1, giro: 2.4, xp: 380, percepcao: 13, perseguicao: 26, distanciaRetorno: 28, comportamento: 'defensivo', tempoRespawn: 900, pesado: 1, tombo: 2.4,
   ataques: {
-    esmagamento: { nome: 'Esmagamento Sísmico', tipo: 'esmagamento_golem', perto: 0, longe: 6.5, tell: 1.15, rec: 1.45, cd: 6.2, dano: 1.45, peso: 4, empurra: 10, zona: { shape: 'circle', r: 4.4 } },
-    soco:        { nome: 'Soco Cruzado', tipo: 'soco_golem', perto: 0, longe: 4.5, tell: .78, rec: .95, cd: 3.4, dano: 1.1, peso: 5, avanco: 2.4, empurra: 8, zona: { shape: 'cone', r: 4.1, half: 62 } },
-    cristais:    { nome: 'Erupção de Cristais', tipo: 'cristais_golem', perto: 4.2, longe: 18, tell: 1.0, rec: 1.25, cd: 7.5, dano: 1.25, peso: 4, len: 13.5, n: 3, r: 2.1, empurra: 7 },
-    varrida:     { nome: 'Varrida Serpentina', tipo: 'varrida_golem', perto: 0, longe: 5.2, tell: .95, rec: 1.2, cd: 6.8, dano: 1.2, peso: 3, empurra: 12, zona: { shape: 'circle', r: 4.9 } } },
+    esmagamento: { nome: 'Esmagamento Sísmico', tipo: 'esmagamento_golem', perto: 0, longe: 8.8, tell: 1.15, rec: 1.45, cd: 6.2, dano: 1.45, peso: 4, empurra: 10, zona: { shape: 'circle', r: 6 } },
+    soco:        { nome: 'Soco Cruzado', tipo: 'soco_golem', perto: 0, longe: 6.1, tell: .78, rec: .95, cd: 3.4, dano: 1.1, peso: 5, avanco: 2.4, empurra: 8, zona: { shape: 'cone', r: 5.6, half: 62 } },
+    cristais:    { nome: 'Erupção de Cristais', tipo: 'cristais_golem', perto: 5.7, longe: 18, tell: 1.0, rec: 1.25, cd: 7.5, dano: 1.25, peso: 4, len: 13.5, n: 3, r: 2.5, empurra: 7 },
+    varrida:     { nome: 'Varrida Serpentina', tipo: 'varrida_golem', perto: 0, longe: 7, tell: .95, rec: 1.2, cd: 6.8, dano: 1.2, peso: 3, empurra: 12, zona: { shape: 'circle', r: 6.6 } } },
   drops: [queda('carapaca_basalto', 3, 5, 1), queda('cristal', 3, 6, 1), queda('fragmento_mineral', 4, 7, 1)],
-  visual: { cor: 0x383344, faixa: 0xe2b144, altura: 3.2, raio: 1.45, faisca: 0xb54cff }, animacao: { golpe: 'armar' } };
+  visual: { cor: 0x383344, faixa: 0xe2b144, altura: 7.2, raio: 2.5, faisca: 0xb54cff }, animacao: { golpe: 'armar' } };
 /** Hábitos dos monstros em paz. */
 for (const [k, q] of Object.entries({ slime_verde: { terreno: 'umido', rotina: { caminhar: 3, descansar: 3 } }, slime_venenoso: { terreno: 'umido', rotina: { caminhar: 3, descansar: 3 } }, lobo: { rotina: { patrulhar: 6, descansar: 2 }, presas: ['coelho', 'veado'] }, primata_moita: { terreno: 'vegetacao' }, besouro_basalto: { terreno: 'rocha', rotina: { caminhar: 2, descansar: 3 } }, gamba_mimico: { terreno: 'vegetacao', rotina: { caminhar: 3, procurar_alimento: 2, descansar: 2 } } })) Object.assign(CRIATURAS[k], q);
 /** Tempo de volta (s): animais 2 min · Slimes 3 · Lobos 5 · avançadas 8 · elites 15. Múgos (4) e Voltrix (6) ficam em CONFIG_RESPAWN. */
@@ -18039,7 +18039,7 @@ const Saves = {
   /** Junta e grava já. */
   flush() { this.recolher(); return !Salvador.on || Salvador.agora('menu'); },
   /** Encerra o que está em jogo antes de trocar de perfil, sem gravar nada depois. */
-  quiet() { Cofre.giro = (Cofre.giro || 0) + 1; GolemBasalto.parar(); Interiores.largar(); if (Menu.open) Menu.show(false); if (Mini.big) Mini.show(false); $('win').hidden = true; Cavalgada.limpar(); SaudeMontaria.limpar(); Montarias.sumir(); OvoAranha.sumir(); LayoutHud.fechar(); Estamina.zerar(); DevOrdem.cam = false; Monstros.limpar(); Respawn.limpar(); Object.assign(Vespar, { forca: '', exprDev: '', soAsas: false, farejar: true, boca: true }); Vespar.original(false); if (Vespar.plano) Vespar.plano.visible = true; Object.assign(Bombarus, { forca: '', exprDev: '', soAsas: false, farejar: true, mel: true }); Bombarus.original(false); if (Bombarus.plano) Bombarus.plano.visible = true; Entidades.tira('bumblebear'); resetNarrativeState(); Ordem.recuar(); Ordem.encerrar(); DevOrdem.foto = null; Pacto.parar(); Balao.limpar(); Pesca.sair(); Horta.parar(); GuiaVisual.esconder(); Treino.parar(); Treino.devolver(); Craft.stop(); Gather.stop(); cancelCast(); P.dash?.c.teles.forEach(t => t.release(false)); P.dash = null; P.y = 0; for (const s of [...shots]) killShot(s, false); for (const f of fields) f.t = 1e9; Input.queue.length = 0; Input.held = {}; },
+  quiet() { Cofre.giro = (Cofre.giro || 0) + 1; GolemBasalto.parar(); GolemBasalto.oficial(); Interiores.largar(); if (Menu.open) Menu.show(false); if (Mini.big) Mini.show(false); $('win').hidden = true; Cavalgada.limpar(); SaudeMontaria.limpar(); Montarias.sumir(); OvoAranha.sumir(); LayoutHud.fechar(); Estamina.zerar(); DevOrdem.cam = false; Monstros.limpar(); Respawn.limpar(); Object.assign(Vespar, { forca: '', exprDev: '', soAsas: false, farejar: true, boca: true }); Vespar.original(false); if (Vespar.plano) Vespar.plano.visible = true; Object.assign(Bombarus, { forca: '', exprDev: '', soAsas: false, farejar: true, mel: true }); Bombarus.original(false); if (Bombarus.plano) Bombarus.plano.visible = true; Entidades.tira('bumblebear'); resetNarrativeState(); Ordem.recuar(); Ordem.encerrar(); DevOrdem.foto = null; Pacto.parar(); Balao.limpar(); Pesca.sair(); Horta.parar(); GuiaVisual.esconder(); Treino.parar(); Treino.devolver(); Craft.stop(); Gather.stop(); cancelCast(); P.dash?.c.teles.forEach(t => t.release(false)); P.dash = null; P.y = 0; for (const s of [...shots]) killShot(s, false); for (const f of fields) f.t = 1e9; Input.queue.length = 0; Input.held = {}; },
   /** Lê o perfil atual inteiro e põe o jogo no estado dele, sem recarregar a página. Primeiro tudo é lido; só depois algo pode gravar. */
   reload() { const novo = !this.has(LS.lab); Treino.load(novo); Historia.load(novo); NPCs.load(); Encomendas.load(); Horta.load(); Pesca.load(); Jornada.load(); Pacto.load(); Ordem.load(); Portao.load(novo); Tobias.load(); Economia.load(); Estabulo.load(); Montarias.load(); OvoAranha.load(); Guia.load(); Orienta.load(novo); Tutorial.load(novo); Comida.load(); const kit = kitSalvo();
     for (const u of Invoked.list) Invoked.drop(u); Invoked.list = []; Object.assign(opt, OPT_DEFAULT); if (LS.lab) try { const d = JSON.parse(load('athlas-lab-opt')) || {}; for (const k in d) if (typeof d[k] === typeof OPT_DEFAULT[k]) opt[k] = d[k]; } catch {}
@@ -23828,11 +23828,16 @@ class Basalsito extends Monstro {
    + src/combat/Cristalizacao.js + src/armor/MascaraGolem.js */
 const GOLEM_BASALTO_MODEL_URL = './models/Golem_de_basalto.glb';
 const CONFIG_GOLEM = {
-  escala: 1.72, raivaEm: .5, raiva: .78, sai: 29, acorda: 12.5, brilho: 1,
+  escala: 3.8, raivaEm: .5, raiva: .78, sai: 29, acorda: 12.5, brilho: 1,
+  /** LOCOMOÇÃO SERPENTINA. Velocidade e giro são os da ficha (CRIATURAS.golem_basalto).
+      acel e freia em m/s²; amp em radianos por junta; freq em ondas por metro andado; suave = vezes o atraso da cauda; tronco = inclinação na perseguição. */
+  loco: { acel: 4.5, freia: 6, amp: .5, freq: .21, suave: 1, tronco: .17 },
   olhos: { y: 1.535, z: .945, larg: .29, alt: .105, curva: .24, pitch: 0, escala: 1 },
   boca:  { y: 1.405, z: .952, larg: .165, alt: .062, curva: .2,  pitch: 0, escala: 1 }
 }, FABRICA_GOLEM = structuredClone(CONFIG_GOLEM);
 const EXPRESSOES_GOLEM = { stern: 'Guardião (stern)', furious: 'Fúria (furious)', roar: 'Rugido (roar)', hurt: 'Dano (hurt)' };
+/** escala0 = a da 06D, em que o contorno foi acertado. pivo = quanto o tronco fica à frente do centro do arquivo: é ele que anda sobre a posição física, e a cauda vem atrás. */
+const MEDIDAS_GOLEM = { escala0: 1.72, tinta: 1.15, pivo: .42, folga: .7, camDist: 7, camAlto: 1.5 };
 const ESTADOS_GOLEM = { parado: 'Guarda (idle)', deslize: 'Deslize Serpentino', esmagamento: 'Esmagamento Sísmico', soco: 'Soco Cruzado', cristais: 'Erupção de Cristais', varrida: 'Varrida Serpentina', rugido: 'Rugido', dor: 'Dano', queda: 'Derrota' };
 const DEDOS_GOLEM_E = [['Bone_025', 'Bone_024', 'Bone_023'], ['Bone_028', 'Bone_027', 'Bone_026'], ['Bone_031', 'Bone_030', 'Bone_029'], ['Bone_034', 'Bone_033', 'Bone_032'], ['Bone_037', 'Bone_036', 'Bone_035']];
 const DEDOS_GOLEM_D = [['Bone_040', 'Bone_039', 'Bone_038'], ['Bone_043', 'Bone_042', 'Bone_041'], ['Bone_046', 'Bone_045', 'Bone_044'], ['Bone_049', 'Bone_048', 'Bone_047'], ['Bone_052', 'Bone_051', 'Bone_050']];
@@ -24095,6 +24100,52 @@ const RostoGolem = {
 };
 
 /* ---- CORPO 3D (53 OSSOS PROCEDURAIS DO SmartRigArmature) ---- */
+/** TRILHA DO GOLEM: o caminho que o corpo fez de verdade e o rumo de cada segmento da cauda.
+    amostra() roda em todo quadro, com a posição já resolvida pelas colisões; resolve() roda no ritmo da pose (12 FPS). Tudo em vetores de tamanho fixo: andar não cria objeto nenhum. */
+class TrilhaGolem {
+  static N = 96; static PASSO = .12;
+  constructor() { const N = TrilhaGolem.N, n = CAUDA_GOLEM.length; this.px = new Float32Array(N); this.pz = new Float32Array(N); this.th = new Float32Array(n); this.sai = new Float32Array(n); this.jx = new Float32Array(n + 1); this.jz = new Float32Array(n + 1); this.zera(0, 0, 0); }
+  /** Cauda reta atrás do corpo, sem lembrança de onde ele esteve. */
+  zera(x, z, rumo) {
+    const { N, PASSO } = TrilhaGolem, s = sin(rumo), c = cos(rumo);
+    for (let i = 0; i < N; i++) { this.px[i] = x - s * PASSO * (N - 1 - i); this.pz[i] = z - c * PASSO * (N - 1 - i); }
+    this.i = N - 1; this.x = x; this.z = z; this.r0 = rumo; this.resto = this.v = this.mov = this.fase = this.giro = 0; this.th.fill(rumo); this.sai.fill(0);
+  }
+  amostra(x, z, rumo, dt) {
+    const dx = x - this.x, dz = z - this.z, d = hypot(dx, dz); if (!(dt > 0)) return;
+    if (d > 1.5) return this.zera(x, z, rumo);   // teleporte
+    this.giro = damp(this.giro, clamp(angleWrap(rumo - this.r0) / dt, -4, 4), 7, dt); this.r0 = rumo; this.x = x; this.z = z;
+    const frente = dx * sin(rumo) + dz * cos(rumo) > d * .25;
+    if (d > 1e-5 && !frente) for (let i = 0; i < TrilhaGolem.N; i++) { this.px[i] += dx; this.pz[i] += dz; }   // empurrado: a cauda vai junto, não dobra para a frente
+    else if ((this.resto += d) >= TrilhaGolem.PASSO) { this.resto = 0; this.i = (this.i + 1) % TrilhaGolem.N; this.px[this.i] = x; this.pz[this.i] = z; }
+    const v = frente ? d / dt : 0; this.v = damp(this.v, v, 8, dt); const q = clamp(this.v / 1.4, 0, 1); this.mov = damp(this.mov, q, q > this.mov ? 5 : 2.4, dt); if (this.mov < .002) this.mov = 0;
+    if (frente) this.fase = (this.fase + d * CONFIG_GOLEM.loco.freq * 6.28318) % 628.318;
+  }
+  /** Rumo de cada osso da cauda em relação ao corpo (this.sai). len = comprimentos no chão, a0 = do tronco até a primeira junta; f = passo da pose. */
+  resolve(x, z, rumo, len, a0, esc, f, fase, onda, calma, t) {
+    const { N } = TrilhaGolem, L = CONFIG_GOLEM.loco, n = len.length, { px, pz, th, sai, jx, jz } = this, w = smooth(.04, .5, this.mov);
+    let cx = x, cz = z, k = this.i, resta = N, s = 0, alvoS = a0 * esc, ant = rumo, antS = 0;
+    jx[0] = x - sin(rumo) * alvoS; jz[0] = z - cos(rumo) * alvoS;
+    for (let i = 0; i < n; i++) {
+      alvoS += len[i] * esc; let tx = cx, tz = cz;
+      for (;;) { const ex = px[k] - cx, ez = pz[k] - cz, l = hypot(ex, ez), falta = alvoS - s; if (l >= falta) { const q = falta / (l || 1); cx += ex * q; cz += ez * q; s = alvoS; break; } cx = px[k]; cz = pz[k]; s += l; if (--resta < 1) break; k = (k + N - 1) % N; }
+      tx = cx; tz = cz;
+      const ex = jx[i] - tx, ez = jz[i] - tz, cam = hypot(ex, ez) > .02 ? atan2(ex, ez) : th[i], alvo = cam + angleWrap(ant - cam) * (1 - w), taxa = lerp(1.5, 17 / (max(.1, L.suave) * (1 + i * .3)), w);
+      let h = th[i] + angleWrap(alvo - th[i]) * (1 - Math.exp(-taxa * f));
+      h = ant + clamp(angleWrap(h - ant), -.5, .5); h = rumo + clamp(angleWrap(h - rumo), -.5 - i * .25, .5 + i * .25);   // articulação e volta máxima: nunca entra no próprio corpo
+      th[i] = ant = h; jx[i + 1] = jx[i] - sin(h) * len[i] * esc; jz[i + 1] = jz[i] - cos(h) * len[i] * esc;
+      const env = min(1, .32 + i * .2), ph = fase - (alvoS - len[i] * esc * .5) * L.freq * 6.28318;
+      const o = angleWrap(h - rumo) + onda * env * sin(ph) + calma * env * sin(t * 1.1 - i * .95); sai[i] = antS = antS + clamp(o - antS, -.62, .62);
+    }
+    if (this.mov < .03) this.regrava(x, z, n);
+  }
+  /** Parado, o histórico passa a ser a própria cauda: quando ele voltar a andar, ela sai de onde está. */
+  regrava(x, z, n) {
+    const { N, PASSO } = TrilhaGolem, { px, pz, jx, jz } = this; let cx = x, cz = z, j = 0, ux = 0, uz = 0;
+    for (let q = 0; q < N; q++) { const k = (this.i + N - q) % N; px[k] = cx; pz[k] = cz; let falta = PASSO; while (falta > 0) { if (j <= n) { const ex = jx[j] - cx, ez = jz[j] - cz, l = hypot(ex, ez); if (l > 1e-4) { ux = ex / l; uz = ez / l; } if (l <= falta) { cx = jx[j]; cz = jz[j]; falta -= l; j++; continue; } } cx += ux * falta; cz += uz * falta; falta = 0; } }
+    this.resto = 0;
+  }
+}
 const CorpoGolem = { kit: null, estado: '', erro: '', vivos: new Set(), reserva: false, origem: '',
   async iniciar() {
     if (this.estado) return; this.estado = 'lendo';
@@ -24107,16 +24158,23 @@ const CorpoGolem = { kit: null, estado: '', erro: '', vivos: new Set(), reserva:
       const q = RigPet.prepare.call({ config: { ink: 1.15, size: 1, shade: [.66, .64, .82] }, newFace: () => ({ texture: null }), rigNames: () => [] }, g);
       const falta = ['Bone_000', 'Bone_001', 'Bone_015', 'Bone_019', 'Bone_021', 'Bone_012'].filter(n => !q.rest[n]);
       if (falta.length) throw new Error('faltam ossos: ' + falta.join(', '));
-      const kit = { root: q.root, rest: q.rest, lixo: q.trash };
-      RostoGolem.por(kit);
+      const kit = { root: q.root, rest: q.rest, lixo: q.trash, uK: q.uK };
+      this.medirCauda(kit); RostoGolem.por(kit);
       const era = this.kit; this.kit = kit; this.estado = 'pronto'; this.reserva = false;
       for (const C of this.vivos) { this.tirar(C); this.por(C); }
       if (era) { for (const x of era.lixo) x.dispose(); for (const k in era.pec || {}) era.pec[k].m.geometry.dispose(); }
       return '';
     } catch (e) { console.info('golem recusado:', e.message); return /^o arquivo|^faltam/.test(e.message) ? e.message : 'não é um .glb válido'; }
   },
+  /** Comprimento de cada segmento no chão, tirado da pose de repouso do arquivo. */
+  medirCauda(kit) {
+    kit.root.updateWorldMatrix(true, true); const v = new THREE.Vector3(), z = CAUDA_GOLEM.map(n => kit.rest[n] ? kit.rest[n].b.getWorldPosition(v).z : 0);
+    kit.len = Float32Array.from(z, (q, i) => i < z.length - 1 ? max(.03, q - z[i + 1]) : .06); kit.a0 = max(.02, MEDIDAS_GOLEM.pivo - z[0]); kit.desce = kit.len[0] + kit.len[1] + kit.len[2];
+  },
+  /** Escala nova: corpo, contorno, colisão, sombra e indicadores, sempre a partir dos valores de base. */
+  medir() { if (this.kit?.uK) this.kit.uK.value = MEDIDAS_GOLEM.tinta * MEDIDAS_GOLEM.escala0 / CONFIG_GOLEM.escala; for (const C of this.vivos) { C.g?.scale.setScalar(CONFIG_GOLEM.escala); C.u.medidas(); } },
   vestir(e, u) {
-    const C = e.cp = { e, u, t: random() * 20, f: random(), v: 0, passo: e.passo, est: '', te: 0, forca: '', expr: '', rugT: 0, r: { t: random() * 3, e: '', pisca: 2 + random() * 3, b: -1, q: 0 } };
+    const C = e.cp = { e, u, t: random() * 20, f: random(), v: 0, passo: e.passo, ch: new Float32Array(19), de: new Float32Array(19), mist: 9, hy: 0, rp: 0, D0: new THREE.Quaternion(), D1: new THREE.Quaternion(), pronto: false, est: '', te: 0, forca: '', expr: '', rugT: 0, r: { t: random() * 3, e: '', pisca: 2 + random() * 3, b: -1, q: 0 } };
     e.proprio = true; e.animar = f => this.quadro(C, f);
     const solto = e.solto; e.solto = () => { solto?.(); this.vivos.delete(C); this.tirar(C); };
     this.vivos.add(C); this.por(C);
@@ -24124,8 +24182,8 @@ const CorpoGolem = { kit: null, estado: '', erro: '', vivos: new Set(), reserva:
   por(C) {
     const kit = this.kit; if (!kit) return;
     const { root, rest } = ModelosMontaria.copia(kit), g = C.g = new THREE.Group();
-    C.root = root; C.rest = rest; g.add(root); C.e.corpo.add(g);
-    C.e.provisorio.visible = false; C.e.modelo = root;
+    C.root = root; C.rest = rest; root.position.z = -MEDIDAS_GOLEM.pivo; g.add(root); C.e.corpo.add(g);
+    C.e.provisorio.visible = false; C.e.modelo = root; this.medir(); C.u.trilha?.zera(C.e.pos.x, C.e.pos.z, C.e.rumo);
     RostoGolem.vestir(C); this.pose(C, 0); RostoGolem.passo(C, 0);
   },
   tirar(C) {
@@ -24135,11 +24193,19 @@ const CorpoGolem = { kit: null, estado: '', erro: '', vivos: new Set(), reserva:
   },
   quadro(C, f) {
     const e = C.e; if (!C.g) return;
-    const v = CorpoMontaria.naVista(e); e.corpo.visible = v; if (!v) { C.passo = e.passo; return; }
+    let v = CorpoMontaria.naVista(e); if (!v) { const B = CorpoMontaria.fs; B.center.y = e.C.altura * .5; B.radius = e.C.altura * .95; v = CorpoMontaria.fr.intersectsSphere(B); }
+    e.corpo.visible = v; if (!v) { C.passo = e.passo; return; }
     const s = e.passo - C.passo; C.passo = e.passo; C.v = s / max(f, .01);
     this.pose(C, f);
   },
+  Q: { a: new THREE.Quaternion(), b: new THREE.Quaternion(), c: new THREE.Quaternion(), e: new THREE.Euler() },
+  canal(C, i, v, k) { return C.ch[i] = k < 1 ? lerp(C.de[i], v, k) : v; },
+  /** Como RigPet.turn, mas com a rotação já em quaternion. */
+  gira(C, n, q) { const r = C.rest[n]; if (r) r.b.quaternion.copy(r.p).multiply(q).multiply(r.q); },
+  /** Entre duas poses o corpo gira liso; a cauda fica onde está no chão, sem varrer junto. */
+  segura(C) { const Q = this.Q; Q.a.copy(C.D0).invert().multiply(Q.b.setFromEuler(Q.e.set(0, -angleWrap(C.e.rumo - C.rp), 0, 'YXZ'))).multiply(C.D1); this.gira(C, CAUDA_GOLEM[0], Q.a); },
   update(dt) {
+    for (const C of this.vivos) if (C.g && C.pronto && C.e.corpo.visible && C.e.raiz.visible && C.est !== 'queda') this.segura(C);
     for (const C of this.vivos) if (C.faces && C.e.raiz.visible && C.e.corpo.visible && hypot(C.e.pos.x - P.pos.x, C.e.pos.z - P.pos.z) < 42) RostoGolem.passo(C, dt);
   },
   escolher(C) {
@@ -24150,7 +24216,7 @@ const CorpoGolem = { kit: null, estado: '', erro: '', vivos: new Set(), reserva:
     if (C.rugT > 0) return 'rugido';
     if (u.broken > 0 || u.estado === 'TONTO') return 'dor';
     if (a) return a.k;
-    return u.anda > .15 && C.v > .12 ? 'deslize' : 'parado';
+    return u.trilha.mov > .15 ? 'deslize' : 'parado';
   },
   fase(C, tell, go = .35, rec = 1.1) {
     const a = C.u.a;
@@ -24160,21 +24226,24 @@ const CorpoGolem = { kit: null, estado: '', erro: '', vivos: new Set(), reserva:
   },
   pose(C, f) {
     const t = C.t += f, u = C.u, q = this.escolher(C);
-    if (q !== C.est) { C.est = q; C.te = 0; } else C.te += f;
+    const T_ = u.trilha, loc = q === 'deslize' || q === 'parado', L = CONFIG_GOLEM.loco;
+    // trocou de ação: parte da pose em que estava, sem salto. Guarda e deslize já se misturam pela velocidade
+    if (q !== C.est) { if (C.est && !(loc && (C.est === 'deslize' || C.est === 'parado'))) { C.de.set(C.ch); C.mist = 0; } C.est = q; C.te = 0; } else { C.te += f; C.mist += f; }
     const turn = (n, x = 0, y = 0, z = 0, up = 0) => RigPet.turn(C, n, x, y, z, up);
     for (const n in C.rest) turn(n, 0, 0, 0, 0);
-    const resp = sin(t * 1.9), andar = q === 'deslize' ? 1 : 0;
-    const onda = andar ? t * 4.8 : t * 1.6;
+    const resp = sin(t * 1.9), solta = C.forca === 'deslize', mv = solta ? 1 : T_.mov, fase = solta ? C.te * 4.1 : T_.fase, gi = clamp(T_.giro, -2.4, 2.4);
     let tx = .04 * resp, ty = 0, tz = 0, hx = -.03 * resp, hy = .08 * sin(t * .7), hz = 0;
     let aLx = -.08 + .05 * resp, aLy = 0, aLz = .08, eLx = -.12, pLx = 0, punhoL = .25;
     let aRx = -.08 + .05 * resp, aRy = 0, aRz = -.08, eRx = -.12, pRx = 0, punhoR = .25;
-    let gy = 0, gx = 0, gr = 0, gyaw = 0, tailAmp = andar ? .28 : .08;
+    let gy = 0, gx = 0, gr = 0, gyaw = 0, calma = .1, chic = 0;
 
-    if (q === 'deslize') {
-      const s = sin(onda);
-      tx = .14 + .04 * sin(onda * 2); ty = .14 * s; tz = .05 * cos(onda);
-      aLx = -.28 * s - .18; aRx = .28 * s - .18; eLx = -.35; eRx = -.35;
-      hx = -.1; hy = -.12 * s;
+    if (loc) {
+      // guarda (mv = 0) e perseguição (mv = 1). A onda sai da cauda e sobe: quadril, coluna, ombros; nada de passada
+      const s = sin(fase), c = cos(fase), olha = C.forca || P.dead ? 0 : clamp(angleWrap(atan2(P.pos.x - C.e.pos.x, P.pos.z - C.e.pos.z) - C.e.rumo), -.85, .85);
+      tx = lerp(.08 + .04 * resp, L.tronco + .025 * sin(fase * 2), mv); ty = lerp(.03 * sin(t * .8), -.15 * s, mv) + gi * .1; tz = lerp(.02 * sin(t * .95), .085 * c, mv) - gi * .035;
+      C.hy = damp(C.hy, olha, 9, f || 1e-3); hx = -tx * 1.25 - .02 * resp; hy = C.hy - ty * 1.2;
+      aLx = lerp(-.16 + .04 * resp, -.36 - .15 * s, mv); aRx = lerp(-.16 + .04 * resp, -.36 + .15 * s, mv); aLz = lerp(.2 + .03 * resp, .2 + .09 * c, mv); aRz = lerp(-.2 - .03 * resp, -.2 + .09 * c, mv);
+      eLx = lerp(-.34, -.62 + .08 * c, mv); eRx = lerp(-.34, -.62 - .08 * c, mv); punhoL = punhoR = 1.45; calma = .17 * (1 - mv);
     } else if (q === 'rugido') {
       const p = sin(min(1, C.te / 1.1) * PI);
       tx = -.28 * p; hx = -.32 * p;
@@ -24188,13 +24257,13 @@ const CorpoGolem = { kit: null, estado: '', erro: '', vivos: new Set(), reserva:
         tx = -.36 * p; hx = -.24 * p; tz = tr;
         aLx = -2.25 * p; aLz = .32 * p; eLx = -.45 * p; punhoL = 1;
         aRx = -2.25 * p; aRz = -.32 * p; eRx = -.45 * p; punhoR = 1;
-        gy = .14 * p; tailAmp = .04;
+        gy = .1 * p; calma = .04;
       } else {
         const k = fa === 'go' ? smooth(0, .4, x) : 1 - smooth(.25, 1, x);
         tx = lerp(-.36, .62, k); hx = .25 * k;
         aLx = lerp(-2.25, .42, k); aLz = .12 * (1 - k); eLx = -.2 * k; punhoL = 1;
         aRx = lerp(-2.25, .42, k); aRz = -.12 * (1 - k); eRx = -.2 * k; punhoR = 1;
-        gy = -.12 * k;
+        gy = -.05 * k;
       }
     } else if (q === 'soco') {
       const [fa, x] = this.fase(C, .78, .28, .95);
@@ -24223,7 +24292,7 @@ const CorpoGolem = { kit: null, estado: '', erro: '', vivos: new Set(), reserva:
         ty = -.75 * p; aLx = -.75 * p; aLz = .95 * p; aRx = -.75 * p; aRz = -.95 * p; punhoL = punhoR = 1;
       } else if (fa === 'go') {
         gyaw = x * PI * 2;
-        aLx = -.55; aLz = 1.05; aRx = -.55; aRz = -1.05; eLx = -.15; eRx = -.15; punhoL = punhoR = 1; tailAmp = .42;
+        aLx = -.55; aLz = 1.05; aRx = -.55; aRz = -1.05; eLx = -.15; eRx = -.15; punhoL = punhoR = 1; chic = -.3 * sin(x * PI);
       } else {
         const h = 1 - smooth(0, 1, x);
         ty = .35 * h; aLx = -.45 * h; aLz = .45 * h; aRx = -.45 * h; aRz = -.45 * h;
@@ -24234,12 +24303,28 @@ const CorpoGolem = { kit: null, estado: '', erro: '', vivos: new Set(), reserva:
       aLx = -.35; aLz = .42; aRx = -.35; aRz = -.42;
     } else if (q === 'queda') {
       const T = C.forca ? C.te % 3 : u.td, p = smooth(.1, .85, T);
-      gx = .85 * p; gr = .32 * p; gy = -.48 * p;
-      tx = .35 * p; aLx = .45 * p; aRx = .45 * p; aLz = .55 * p; aRz = -.55 * p; tailAmp = .02;
+      gx = .85 * p; gr = .2 * p; gy = -.04 * p;
+      tx = .35 * p; aLx = .45 * p; aRx = .45 * p; aLz = .55 * p; aRz = -.55 * p; calma = 0;
     }
 
-    turn('Bone_000', tx * .25, ty * .25, tz * .3, gy);
-    COLUNA_GOLEM.forEach((n, i) => { const w = .18 + i * .04; turn(n, tx * w, ty * w, tz * w); });
+    { const k = smooth(0, .2, C.mist);   // 0,2 s de passagem entre ações
+      tx = this.canal(C, 0, tx, k); ty = this.canal(C, 1, ty, k); tz = this.canal(C, 2, tz, k); hx = this.canal(C, 3, hx, k); hy = this.canal(C, 4, hy, k); hz = this.canal(C, 5, hz, k); aLx = this.canal(C, 6, aLx, k); aLy = this.canal(C, 7, aLy, k); aLz = this.canal(C, 8, aLz, k); eLx = this.canal(C, 9, eLx, k); punhoL = this.canal(C, 10, punhoL, k); aRx = this.canal(C, 11, aRx, k); aRy = this.canal(C, 12, aRy, k); aRz = this.canal(C, 13, aRz, k); eRx = this.canal(C, 14, eRx, k); punhoR = this.canal(C, 15, punhoR, k); gx = this.canal(C, 16, gx, k); gy = this.canal(C, 17, gy, k); gr = this.canal(C, 18, gr, k); }
+
+    // cauda: cada segmento segue o caminho feito pelo corpo, e a onda corre por cima
+    const K = this.kit, esc = CONFIG_GOLEM.escala, Q = this.Q, sai = T_.sai, ve = .6 + .4 * min(1.3, T_.v / max(.5, u.F.velocidade));
+    if (K) T_.resolve(C.e.pos.x, C.e.pos.z, C.e.rumo, K.len, K.a0, esc, f, fase, L.amp * mv * (solta ? 1 : ve), calma, t);
+    const lag = sai[0] * .4, px0 = tx * .25, py0 = ty * .25 + lag, pz0 = tz * .3;   // o quadril fica entre a cauda e o peito; a coluna desfaz até o peito apontar para a frente
+    turn('Bone_000', px0, py0, pz0, gy);
+    COLUNA_GOLEM.forEach((n, i) => { const w = .18 + i * .04; turn(n, tx * w, ty * w - lag * w / 1.3, tz * w); });
+    if (K) {
+      C.D0.setFromEuler(Q.e.set(px0, py0, pz0, 'YXZ')); Q.a.copy(C.D0);
+      const incl = -Math.asin(clamp(gy / K.desce, -.9, .9)), tomba = q === 'queda' || gx || gr; if (tomba) Q.c.setFromEuler(Q.e.set(gx, 0, gr, 'YXZ')).invert();
+      for (let i = 0; i < CAUDA_GOLEM.length; i++) {   // Q.b = como o segmento fica no corpo; Q.a = como o anterior ficou
+        Q.b.setFromEuler(Q.e.set(i < 3 ? incl : 0, sai[i] + chic * (i + 1) * .5, 0, 'YXZ')); if (tomba) Q.b.premultiply(Q.c); if (!i) C.D1.copy(Q.b);
+        this.gira(C, CAUDA_GOLEM[i], Q.a.invert().multiply(Q.b)); Q.a.copy(Q.b);
+      }
+      C.rp = C.e.rumo; C.pronto = true;
+    }
     turn('Bone_022', hx * .45, hy * .45, hz * .45);
     turn('Bone_021', hx * .55, hy * .55, hz * .55);
     turn('Bone_016', aLx * .2, aLy * .2, aLz * .3);
@@ -24252,9 +24337,7 @@ const CorpoGolem = { kit: null, estado: '', erro: '', vivos: new Set(), reserva:
     turn('Bone_018', eRx, 0, aRz * .15);
     turn('Bone_017', pRx, 0, 0);
     for (const [b1, b2, b3] of DEDOS_GOLEM_D) { turn(b1, punhoR * .65); turn(b2, punhoR * .75); turn(b3, punhoR * .55); }
-    CAUDA_GOLEM.forEach((n, i) => { const ph = onda - i * .62, amp = tailAmp * (1 + i * .16); turn(n, .04 * sin(ph), amp * sin(ph), .03 * cos(ph)); });
-
-    C.g.scale.setScalar(CONFIG_GOLEM.escala);
+    C.g.scale.setScalar(esc);
     C.g.rotation.set(gx, gyaw, gr, 'YXZ');
   }
 };
@@ -24276,8 +24359,10 @@ Object.assign(GOLPES, {
   }),
   soco_golem: Object.assign(Object.create(GOLPES.golpe), {
     arma(m, a, A) { a.z = this.zona(m, a, A); m.tele(a.z, A.tell, 0xe2b144); Sound.playStone(m.pos, 55); },
+    /** Avança com o aviso, mas para antes de encostar. */
+    mira(m, a, A, dt) { if (hypot(P.pos.x - m.pos.x, P.pos.z - m.pos.z) > m.parada) GOLPES.golpe.mira.call(this, m, a, A, dt); },
     bate(m, a, A) {
-      const x = m.pos.x + a.d.x * 2.1, z = m.pos.z + a.d.z * 2.1;
+      const x = m.pos.x + a.d.x * (m.r + 1.2), z = m.pos.z + a.d.z * (m.r + 1.2);
       VFX3D.slash(a.z, 0xb54cff, { edge: 0xffd25a, dur: .24 });
       burst(x, 1.4, z, 0xb54cff, 12, 4, 4.5, { size: 1.1, life: .4 });
       poeira(x, z, 1.2, 8, .7); addShake(.22); Sound.playStone(m.pos, 70);
@@ -24288,7 +24373,7 @@ Object.assign(GOLPES, {
     arma(m, a, A) {
       const n = A.n || 3, step = A.len / n;
       a.pts = Array.from({ length: n }, (_, i) => {
-        const d = 3.2 + i * step, q = fitIn(m.pos.x + a.d.x * d, m.pos.z + a.d.z * d, .6);
+        const d = m.r + 1.9 + i * step, q = fitIn(m.pos.x + a.d.x * d, m.pos.z + a.d.z * d, .6);
         return { x: q.x, z: q.z, r: A.r, dir: { ...a.d }, shape: 'circle', foi: false, em: i * .22 };
       });
       a.pts.forEach(z => m.tele(z, A.tell + z.em, 0xb54cff));
@@ -24329,22 +24414,50 @@ class GolemBicho extends Monstro {
   get name() { return 'Golem de Basalto, o Guardião da Ravina'; }
   get phase() { return this.hp < this.maxHp * CONFIG_GOLEM.raivaEm ? 1 : 0; } set phase(v) {}
   label() { this.el.style.display = 'none'; }
-  nascer() { this.ultK = ''; this.f2aviso = false; super.nascer(); }
+  /** A ficha na escala atual. Na escala oficial é a própria ficha; fora dela (Laboratório), só as medidas mudam, sempre a partir da base. */
+  get F() {
+    const B = CRIATURAS.golem_basalto, k = CONFIG_GOLEM.escala / FABRICA_GOLEM.escala; if (abs(k - 1) < 1e-6) return B;
+    if (this.Fk === k && this.Fv === Tune.ver) return this.Fe;
+    const at = {}; for (const a in B.ataques) { const A = B.ataques[a], q = at[a] = { ...A }; for (const x of ['perto', 'longe', 'r']) if (q[x]) q[x] *= k; if (A.zona) q.zona = { ...A.zona, r: A.zona.r * k }; }
+    this.Fk = k; this.Fv = Tune.ver; return this.Fe = Object.create(B, { ataques: { value: at }, visual: { value: { ...B.visual, raio: B.visual.raio * k, altura: B.visual.altura * k } } });
+  }
+  get barY() { return this.e.C.altura * .84 + this.e.alt; }
+  /** Distância do centro dele ao jogador em que a perseguição para. */
+  get parada() { return this.r + P.r + MEDIDAS_GOLEM.folga + (Cavalgada.on ? .6 : 0); }
+  /** Raio, altura, sombra e cilindro provisório. O guardião tem um tamanho só: o sorteio de porte não vale para ele. */
+  medidas() {
+    const e = this.e, V = CRIATURAS.golem_basalto.visual, k = CONFIG_GOLEM.escala / FABRICA_GOLEM.escala, v = this.variation; if (v) { v.sizeMult = v.heightMult = v.widthMult = 1; v.buildTag = 'normal'; }
+    const b = e.vb ||= { k: 1, raio: 0, altura: 0 }; b.k = 1; b.raio = V.raio * k; b.altura = V.altura * k; CreatureVariationSystem.medir(e); this.r = e.r; e.provisorio.scale.setScalar(k); e.mostra();
+  }
+  nascer() { this.ultK = ''; this.f2aviso = false; this.vAt = 0; this.indo = false; this.trilha ||= new TrilhaGolem(); super.nascer(); this.medidas(); this.aprumar(); }
+  /** Esquece o caminho: a cauda volta reta para trás do corpo. */
+  aprumar() { const e = this.e; e.pos.x = this.pos.x; e.pos.z = this.pos.z; e.rumo = e.quer = atan2(this.dir.x, this.dir.z); this.trilha.zera(this.pos.x, this.pos.z, e.rumo); const C = e.cp; if (C) { C.hy = 0; C.mist = 9; C.est = ''; if (C.g) { e.raiz.rotation.y = e.rumo; CorpoGolem.pose(C, 0); } } e.redo = true; }
+  /** Chamado no fim de update(), com a posição já resolvida: é daqui que sai o histórico da cauda. */
+  corpo(s, dt) { super.corpo(s, dt); this.trilha.amostra(this.pos.x, this.pos.z, this.e.rumo, dt); }
+  /** Vira e anda para onde está virado, ganhando e perdendo velocidade aos poucos. */
+  guiar(dt, x, z, vel) { const L = CONFIG_GOLEM.loco, q = this.virar(x, z, dt), alvo = q < 1.2 ? vel * (1 - .55 * q / 1.2) : 0; this.vAt += clamp(alvo - this.vAt, -L.freia * dt, L.acel * dt); this.guiou = true; if (this.vAt > .02) this.ir(this.dir.x, this.dir.z, this.vAt, dt); }
+  defensivo(dt, x, z, d) { const p = this.parada; this.indo = d > (this.indo ? p : p + .6); this.guiar(dt, x, z, this.indo ? min(this.F.velocidade, .25 + Math.sqrt(2 * CONFIG_GOLEM.loco.freia * max(0, d - p))) : 0); }
+  /** Testes de locomoção da Central, sem ataques. */
+  testar(dt, x, z, d) {
+    const T = GolemBasalto, c = T.casa, R = GOLEM_ARENA.r - 3.5; if (T.teste === 'persegue') return this.defensivo(dt, x, z, d);
+    if (T.teste === 'reta') { T.tt ||= 1; if (hypot(c.x + R * T.tt - this.pos.x, c.z - this.pos.z) < 1) T.tt *= -1; const a = c.x + R * T.tt - this.pos.x, b = c.z - this.pos.z, l = hypot(a, b) || 1; return this.guiar(dt, a / l, b / l, min(this.F.velocidade, .4 + l * 1.5)); }
+    T.tt += this.vAt * dt / 6.2 + (this.vAt < .3 ? dt * .05 : 0); const a = c.x + R * .95 * sin(T.tt + .32) - this.pos.x, b = c.z + R * .62 * sin(2 * (T.tt + .32)) - this.pos.z, l = hypot(a, b) || 1; this.guiar(dt, a / l, b / l, this.F.velocidade * clamp(l / 1.6, .3, 1));
+  }
   update(dt) {
-    delete this.fx.stun;
+    delete this.fx.stun; this.guiou = false;
     if (this.phase && !this.f2aviso && !this.dead) {
       this.f2aviso = true; if (this.e.cp) this.e.cp.rugT = 1.4;
       onda(this.pos.x, this.pos.z, 6.5, 0xb54cff, .65);
-      burst(this.pos.x, 1.8, this.pos.z, 0xc86bff, 24, 6, 6, { size: 1.4, life: .65 });
+      burst(this.pos.x, this.e.C.altura * .55, this.pos.z, 0xc86bff, 24, 6, 6, { size: 1.4, life: .65 });
       addShake(.4); Sound.playStone(this.pos, 100);
       Hud.banner('O Golem de Basalto despertou sua fúria!', 2.4);
     }
-    super.update(dt);
+    super.update(dt); if (!this.guiou) this.vAt = 0;
   }
   NASCE() { this.e.esc = 1; if (this.t < 1.1) return; this.t = 0; this.bravo = true; this.estado = 'PERSEGUE'; this.folga = .35; }
   CALMO() { if (GolemBasalto.luta && !this.e.cp?.forca) { this.estado = 'PERSEGUE'; this.bravo = true; } }
   VOLTA() { this.CALMO(); }
-  PERSEGUE(dt, x, z, d) { if (!this.livrePraVer || this.e.cp?.forca) return; if (this.folga <= 0) { const k = this.escolher(d); if (k) return this.iniciar(k); } this.defensivo(dt, x, z, d); }
+  PERSEGUE(dt, x, z, d) { if (!this.livrePraVer || this.e.cp?.forca) return; if (GolemBasalto.teste && this === GolemBasalto.u) return this.testar(dt, x, z, d); if (this.folga <= 0) { const k = this.escolher(d); if (k) return this.iniciar(k); } this.defensivo(dt, x, z, d); }
   escolher(d) {
     let L = Object.keys(this.F.ataques).filter(k => this.pode(k, d));
     if (L.length > 1) L = L.filter(k => k !== this.ultK);
@@ -24356,10 +24469,20 @@ class GolemBicho extends Monstro {
     if (ok) { this.ultK = k; if (this.phase) this.cds[k] *= CONFIG_GOLEM.raiva; floatText(this.pos, this.barY + .4, this.F.ataques[k].nome, '#e2a8ff', 22); }
     return ok;
   }
-  fall() { floatText(this.pos, 3.4, 'Guardião Derrotado!', '#ffd86b', 30); GolemBasalto.caiu(); }
+  fall() { floatText(this.pos, this.barY, 'Guardião Derrotado!', '#ffd86b', 30); GolemBasalto.caiu(); }
 }
 
 const GolemBasalto = { V: 1, u: null, luta: false, vencido: false, fim: 0, baus: [0, 0, 0], pontas: [], casa: { x: GOLEM_ARENA.x, z: GOLEM_ARENA.z },
+  /** Só no Laboratório: teste = '', 'reta', 'curva' ou 'persegue'; ver = mostrar as colisões. */
+  teste: '', tt: 0, ver: false, aneis: null,
+  limparTeste() { this.teste = ''; this.tt = 0; this.ver = false; this.aneis?.removeFromParent(); this.u?.trilha?.zera(this.u.pos.x, this.u.pos.z, this.u.e.rumo); },
+  /** Escala, locomoção e rosto de fábrica. Roda ao trocar de perfil: nenhum ajuste experimental sai do Laboratório. */
+  oficial() { const G = CONFIG_GOLEM, O = FABRICA_GOLEM; let rosto = false; for (const k in O) if (typeof O[k] === 'object') { for (const q in O[k]) if (G[k][q] !== O[k][q]) { G[k][q] = O[k][q]; rosto ||= k !== 'loco'; } } else G[k] = O[k]; if (rosto) for (const k of ['olhos', 'boca']) RostoGolem.refaz(k); CorpoGolem.medir(); },
+  /** Anéis: corpo (branco, no chão e na altura) e distância de parada (dourado). */
+  mostrarColisoes() {
+    let A = this.aneis; if (!A) { const p = new Float32Array(48 * 3); for (let i = 0; i < 48; i++) { p[i * 3] = cos(i / 48 * 6.28318); p[i * 3 + 2] = sin(i / 48 * 6.28318); } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(p, 3)); A = this.aneis = new THREE.Group(); for (const c of [0xffffff, 0xffffff, 0xffc83a]) { const l = new THREE.LineLoop(g, new THREE.LineBasicMaterial({ color: c, depthTest: false, transparent: true })); l.renderOrder = 9; l.frustumCulled = false; A.add(l); } }
+    if (A.parent !== scene) scene.add(A); const u = this.u, [a, b, c] = A.children; A.position.set(u.pos.x, 0, u.pos.z); a.scale.setScalar(u.r); b.scale.setScalar(u.r); c.scale.setScalar(u.parada); a.position.y = c.position.y = .08; b.position.y = u.e.C.altura;
+  },
   BAUS: [
     { id: 'mt_golem_basalto', rotulo: 'Armadura de Montaria', ac: 'ravina_1', nome: 'Armadura do Guardião de Basalto' },
     { id: 'arma_manopla_golem', rotulo: 'Manoplas do Golem', ac: 'ravina_2', nome: 'Manoplas do Golem de Basalto' },
@@ -24369,7 +24492,7 @@ const GolemBasalto = { V: 1, u: null, luta: false, vencido: false, fim: 0, baus:
   aberto(i) { return !!this.baus[i]; },
   store() { save('athlas-golem', JSON.stringify({ v: this.V, vencido: this.vencido, baus: this.baus, mascara: MascaraGolem.tem, equipada: MascaraGolem.equipada })); },
   load() {
-    this.parar(); this.vencido = false; this.baus = [0, 0, 0];
+    this.parar(); this.u?.medidas(); this.vencido = false; this.baus = [0, 0, 0];
     try {
       const d = JSON.parse(load('athlas-golem'));
       if (d?.v === 1) {
@@ -24395,7 +24518,7 @@ const GolemBasalto = { V: 1, u: null, luta: false, vencido: false, fim: 0, baus:
     this.limparPontas(); this.u.home = { ...this.casa }; this.u.nascer();
     this.u.pos.set(this.casa.x, 0, this.casa.z);
     const dx = P.pos.x - this.casa.x, dz = P.pos.z - this.casa.z, l = hypot(dx, dz) || 1;
-    this.u.dir = { x: dx / l, z: dz / l }; this.u.e.rumo = this.u.e.quer = atan2(dx, dz);
+    this.u.dir = { x: dx / l, z: dz / l }; this.u.aprumar();
     if (l < 5.5) P.push = { x: dx / l * 6.5, z: dz / l * 6.5 };
     this.fim = 0; this.luta = true;
     if (this.u.e.cp) { this.u.e.cp.forca = ''; this.u.e.cp.rugT = 1.4; }
@@ -24405,7 +24528,7 @@ const GolemBasalto = { V: 1, u: null, luta: false, vencido: false, fim: 0, baus:
     Sound.playStone(this.casa, 100); Hud.banner('Golem de Basalto, o Guardião da Ravina', 2.8);
   },
   parar(t) {
-    if (!this.luta) return;
+    this.limparTeste(); if (!this.luta) return;
     this.limparPontas(); this.luta = false; this.fim = 0;
     this.u.cancel(); this.u.home = { ...this.casa }; this.u.nascer();
     Roster.apply(); bossHud();
@@ -24436,7 +24559,7 @@ const GolemBasalto = { V: 1, u: null, luta: false, vencido: false, fim: 0, baus:
       p.g.position.y = y;
       if (p.t >= p.T) { scene.remove(p.g); this.pontas.splice(this.pontas.indexOf(p), 1); }
     }
-    const u = this.u; if (!u) return;
+    const u = this.u; if (!u) return; if (this.ver) this.mostrarColisoes();
     const d = hypot(P.pos.x - this.casa.x, P.pos.z - this.casa.z);
     if (Mina.dentro || Interiores.on || Zone.now === 'arena' || Zone.now === 'templo') {
       if (this.luta) this.parar();
@@ -27725,13 +27848,16 @@ const DevGolem = { expr: '', texto: '',
   irArena(then) { if (Dev.open) Dev.show(false); Zone.teleport('ravina', { x: GOLEM_ARENA.x - 1, z: GOLEM_ARENA.z + 11 }, () => { P.aim = { x: 0, z: -1 }; then?.(); }); },
   alvo() { return GolemBasalto.u; },
   pose(k) { if (this.soLab()) return; const u = this.alvo(); if (!GolemBasalto.luta) GolemBasalto.acordar(true); u.cancel(); if (u.e.cp) u.e.cp.forca = k; Dev.draw(); },
-  golpe(k) { if (this.soLab()) return; const u = this.alvo(); if (!GolemBasalto.luta) GolemBasalto.acordar(true); if (u.e.cp) u.e.cp.forca = ''; u.broken = 0; u.bravo = true; const x = P.pos.x - u.pos.x, z = P.pos.z - u.pos.z, l = hypot(x, z) || 1; u.dir = { x: x / l, z: z / l }; u.iniciar(k); if (Dev.open) Dev.show(false); },
+  /** Liga um teste de locomoção; o mesmo botão desliga. */
+  testar(k) { if (this.soLab()) return; if (GolemBasalto.teste === k) { GolemBasalto.limparTeste(); return Dev.draw(); } this.irArena(() => { const T = GolemBasalto; if (!T.luta) T.acordar(true); const u = T.u; u.cancel(); u.broken = 0; if (u.e.cp) { u.e.cp.forca = ''; u.e.cp.rugT = 0; } u.estado = 'PERSEGUE'; u.bravo = true; T.tt = 0; T.teste = k; }); },
+  colisoes() { if (this.soLab()) return; const T = GolemBasalto; if (T.ver) { T.ver = false; T.aneis?.removeFromParent(); } else T.ver = true; Dev.draw(); },
+  golpe(k) { if (this.soLab()) return; GolemBasalto.teste = ''; const u = this.alvo(); if (!GolemBasalto.luta) GolemBasalto.acordar(true); if (u.e.cp) u.e.cp.forca = ''; u.broken = 0; u.bravo = true; const x = P.pos.x - u.pos.x, z = P.pos.z - u.pos.z, l = hypot(x, z) || 1; u.dir = { x: x / l, z: z / l }; u.iniciar(k); if (Dev.open) Dev.show(false); },
   darTesouros() { if (this.soLab()) return; Prog.give('mt_golem_basalto', 1); Prog.save(); Bag.mark('mt_golem_basalto'); GolpeInicial.ganhar('manopla_golem'); Bag.mark('arma_manopla_golem'); MascaraGolem.ganhar(); Hud.items([['mt_golem_basalto', 1], ['arma_manopla_golem', 1], ['mascara_golem', 1]]); Dev.say('Os 3 tesouros do Golem foram adicionados ao Inventário'); },
   arquivo() { const i = document.createElement('input'); i.type = 'file'; i.accept = '.glb,.gltf'; i.onchange = async () => { const f = i.files[0]; if (!f) return; if (f.size > 60 * 1048576) return Dev.say('Arquivo grande demais: até 60 MB'); const u = URL.createObjectURL(f); let x; try { x = await CorpoGolem.carregar(await (await fetch(u)).blob()); } catch { x = 'não deu para ler'; } finally { URL.revokeObjectURL(u); } if (!x) CorpoGolem.origem = f.name; Dev.say(x ? `Arquivo recusado: ${x}` : `${f.name} em uso nesta sessão`); if (Dev.open) Dev.draw(); }; i.click(); },
-  async copiar() { const r = q => Object.fromEntries(Object.entries(q).map(([k, v]) => [k, +v.toFixed(4)])), G = CONFIG_GOLEM, t = JSON.stringify({ athlas: 'golem_basalto', v: 1, osso: 'Bone_021', escala: +G.escala.toFixed(3), olhos: r(G.olhos), boca: r(G.boca), brilho: G.brilho }, null, 1); let foi = false; try { await navigator.clipboard.writeText(t); foi = true; } catch {} this.texto = foi ? '' : t; Dev.draw(); if (foi) return Dev.say('Calibração do Golem copiada'); const A = document.getElementById('goT'); A?.focus(); A?.select(); Dev.say('Texto selecionado no cartão'); },
-  padrao() { for (const k in FABRICA_GOLEM) if (typeof FABRICA_GOLEM[k] === 'object') Object.assign(CONFIG_GOLEM[k], FABRICA_GOLEM[k]); else CONFIG_GOLEM[k] = FABRICA_GOLEM[k]; for (const k of ['olhos', 'boca']) RostoGolem.refaz(k); Dev.draw(); Dev.say('Golem de Basalto no padrão'); },
+  async copiar() { const r = q => Object.fromEntries(Object.entries(q).map(([k, v]) => [k, +v.toFixed(4)])), G = CONFIG_GOLEM, t = JSON.stringify({ athlas: 'golem_basalto', v: 1, osso: 'Bone_021', escala: +G.escala.toFixed(3), locomocao: { ...r(G.loco), velocidade: CRIATURAS.golem_basalto.velocidade, giro: CRIATURAS.golem_basalto.giro }, colisao: { raio: +this.alvo().r.toFixed(3), altura: +this.alvo().e.C.altura.toFixed(3) }, olhos: r(G.olhos), boca: r(G.boca), brilho: G.brilho }, null, 1); let foi = false; try { await navigator.clipboard.writeText(t); foi = true; } catch {} this.texto = foi ? '' : t; Dev.draw(); if (foi) return Dev.say('Calibração do Golem copiada'); const A = document.getElementById('goT'); A?.focus(); A?.select(); Dev.say('Texto selecionado no cartão'); },
+  padrao() { GolemBasalto.oficial(); for (const k of ['velocidade', 'giro']) Tune.reset('criaturas/golem_basalto/' + k); Dev.draw(); Dev.say('Golem de Basalto no padrão'); },
   linha() { const d = Dev.el('div', 'dvio', '<textarea id="goT" rows="8" readonly spellcheck="false" aria-label="JSON do Golem"></textarea>'), A = d.firstChild; A.value = this.texto; A.onkeydown = e => e.stopPropagation(); A.onfocus = () => A.select(); return d; },
-  secoes() { const nf = { nofav: true }, G = CONFIG_GOLEM, R = (g, k, l, a, b, s, dec = 3) => C.num(`go:${g[0]}${k}`, l, () => G[g][k], v => { G[g][k] = v; RostoGolem.refaz(g); }, { min: a, max: b, step: s, def: FABRICA_GOLEM[g][k], nofav: true, dec }); return [
+  secoes() { const nf = { nofav: true }, G = CONFIG_GOLEM, lo = (k, l, a, b, s) => C.num('go:l_' + k, l, () => G.loco[k], v => { if (!this.soLab()) G.loco[k] = v; }, { min: a, max: b, step: s, def: FABRICA_GOLEM.loco[k], nofav: true, dec: 2 }), tu = (k, l, o) => { const c = C.tune('criaturas/golem_basalto/' + k, l, o), por = c.set; c.set = v => { if (!this.soLab()) por(v); }; return c; }, R = (g, k, l, a, b, s, dec = 3) => C.num(`go:${g[0]}${k}`, l, () => G[g][k], v => { G[g][k] = v; RostoGolem.refaz(g); }, { min: a, max: b, step: s, def: FABRICA_GOLEM[g][k], nofav: true, dec }); return [
     { t: 'Golem de Basalto (Boss da Ravina)', c: [
       C.rd('go:st', 'Estado', () => GolemBasalto.luta ? `Em combate (${Math.round(GolemBasalto.u.hp)}/${GolemBasalto.u.maxHp} HP${GolemBasalto.u.phase ? ' · Fase 2' : ''})` : GolemBasalto.vencido ? 'Derrotado (baús liberados)' : 'Aguardando na Arena da Ravina'),
       C.bt('go:ir', 'Ir à Arena da Ravina', () => this.irArena(), { go: true }),
@@ -27752,6 +27878,15 @@ const DevGolem = { expr: '', texto: '',
       ...Object.entries(ESTADOS_GOLEM).map(([k, lb]) => C.bt('go:p_' + k, lb, () => this.pose(k), { on: () => this.alvo()?.e.cp?.forca === k, nofav: true })),
       C.bt('go:p_', 'Automático (IA)', () => this.pose(''), { go: true, ...nf })
     ] },
+    { t: 'Golem: Locomoção Serpentina', c: [
+      C.num('go:esc', 'Escala do Golem', () => G.escala, v => { if (this.soLab()) return; G.escala = v; CorpoGolem.medir(); }, { min: .8, max: 5, step: .05, def: FABRICA_GOLEM.escala, nofav: true, dec: 2, hint: 'Corpo, contorno, colisão, alcances e câmera acompanham' }),
+      tu('velocidade', 'Velocidade de deslocamento (m/s)', { min: .5, max: 9, step: .1, nofav: true }), lo('acel', 'Aceleração (m/s²)', .5, 20, .5), lo('freia', 'Desaceleração (m/s²)', .5, 20, .5),
+      tu('giro', 'Velocidade de rotação (rad/s)', { min: .5, max: 9, step: .1, nofav: true }), lo('amp', 'Amplitude da ondulação', 0, 1, .02), lo('freq', 'Frequência da ondulação (ondas por metro)', .05, .6, .01), lo('suave', 'Suavização da cauda', .2, 4, .1), lo('tronco', 'Inclinação do tronco', 0, .5, .01),
+      ...[['reta', 'Testar locomoção em linha reta'], ['curva', 'Testar percurso curvo'], ['persegue', 'Testar perseguição real']].map(([k, n]) => C.bt('go:t_' + k, n, () => this.testar(k), { on: () => GolemBasalto.teste === k, hint: 'Sem ataques. O mesmo botão encerra', nofav: true })),
+      C.bt('go:col', 'Inspecionar colisões', () => this.colisoes(), { on: () => GolemBasalto.ver, hint: 'Branco: corpo. Dourado: onde a perseguição para', nofav: true }),
+      C.rd('go:med', 'Medidas agora', () => { const u = this.alvo(); return `raio ${u.r.toFixed(2).replace('.', ',')} m, altura ${u.e.C.altura.toFixed(1).replace('.', ',')} m, para a ${u.parada.toFixed(2).replace('.', ',')} m`; }),
+      C.bt('go:pd', 'Restaurar valores padrão', () => this.padrao(), { hint: 'Escala, locomoção, rosto e brilho', ...nf })
+    ] },
     { t: 'Golem: Olhos e Boca 2D (Bone_021)', c: [
       R('olhos', 'y', 'Olhos Pos Y', 1.35, 1.72, .005), R('olhos', 'z', 'Olhos Pos Z', .82, 1.08, .005), R('olhos', 'larg', 'Olhos Largura', .14, .48, .005), R('olhos', 'alt', 'Olhos Altura', .05, .24, .005), R('olhos', 'curva', 'Olhos Curvatura', 0, 1, .02, 2), R('olhos', 'escala', 'Olhos Escala', .5, 2, .02, 2),
       R('boca', 'y', 'Boca Pos Y', 1.25, 1.55, .005), R('boca', 'z', 'Boca Pos Z', .82, 1.08, .005), R('boca', 'larg', 'Boca Largura', .08, .34, .005), R('boca', 'alt', 'Boca Altura', .03, .16, .005), R('boca', 'curva', 'Boca Curvatura', 0, 1, .02, 2),
@@ -27761,9 +27896,7 @@ const DevGolem = { expr: '', texto: '',
       C.rd('go:m', 'Corpo', () => CorpoGolem.kit ? CorpoGolem.origem || 'Arquivo do projeto' : CorpoGolem.reserva ? 'Provisório (sem .glb)' : 'Carrega ao aproximar da Ravina'),
       C.rd('go:mu', 'Caminho', () => GOLEM_BASALTO_MODEL_URL),
       C.bt('go:u', 'Carregar .glb local do Golem', () => this.arquivo(), { hint: 'Só nesta sessão', ...nf }),
-      C.num('go:esc', 'Escala do Golem', () => G.escala, v => { G.escala = v; }, { min: .8, max: 3, step: .05, def: FABRICA_GOLEM.escala, nofav: true, dec: 2 }),
       C.bt('go:cp', 'Copiar JSON calibrado', () => this.copiar(), nf),
-      C.bt('go:pd', 'Restaurar padrão', () => this.padrao(), nf),
       ...(this.texto ? [{ id: 'go:j', type: 'gojson', label: '', nofav: true }] : [])
     ] }
   ]; }
@@ -28179,10 +28312,10 @@ let now = 0, fps = 60, ratio = min(devicePixelRatio, 2);
 function resize() { const w = innerWidth, h = innerHeight; renderer.setPixelRatio(ratio); renderer.setSize(w, h, false); camera.aspect = w / h; CAM.dist = w / h < .8 ? 33 : w / h < 1.2 ? 30 : 27; camera.far = CAM.dist + 28; camera.updateProjectionMatrix(); }
 addEventListener('resize', resize);
 
-function updateCamera(dt, snap) { if (snap) Mov.corte(); if (Cine.on) return Cine.update(dt); Cust.k = damp(Cust.k, Cust.open ? 1 : 0, 7, dt); const q = Cust.k < .002 ? 0 : Cust.k; let D = lerp(CAM.dist, innerWidth < 720 ? 11.5 : 7.2, q), lead = .7 * (1 - q), B = Fight.state === 'fight' || Fight.state === 'intro'; Fight.cam = damp(Fight.cam || 0, (B && Zone.now === 'ninho') || towerfield.on ? 1 - q : Pacto.luta || Ferrux.luta || GolemBasalto.luta ? (innerWidth < innerHeight ? 1 : .6) * (1 - q) : Porta.perto ? 1 - q : 0, 2.5, dt); if (towerfield.on) Fight.eye = towerfield; else if (Pacto.luta) Fight.eye = Elementalista; else if (Ferrux.luta) Fight.eye = Ferrux.u; else if (GolemBasalto.luta) Fight.eye = GolemBasalto.u; else if (Porta.perto) Fight.eye = Porta.olho; else if (B) Fight.eye = voltriz; const eye = (Fight.eye || voltriz).pos; D += Fight.cam * (Fight.eye === towerfield ? 5 : 3.5) + Cavalgada.cam * (1 - q) * CreatureVariationSystem.camera(); if (Cavalgada.on) lead += hypot(P.vel.x, P.vel.z) * CONFIG_CAVALGADA.camera.adianta * Cavalgada.cam; const bx = clamp((eye.x - P.pos.x) * .38, -4, 4) * Fight.cam, bz = clamp((eye.z - P.pos.z) * .38, -4, 4) * Fight.cam;
+function updateCamera(dt, snap) { if (snap) Mov.corte(); if (Cine.on) return Cine.update(dt); Cust.k = damp(Cust.k, Cust.open ? 1 : 0, 7, dt); const q = Cust.k < .002 ? 0 : Cust.k; let D = lerp(CAM.dist, innerWidth < 720 ? 11.5 : 7.2, q), lead = .7 * (1 - q), B = Fight.state === 'fight' || Fight.state === 'intro'; Fight.cam = damp(Fight.cam || 0, (B && Zone.now === 'ninho') || towerfield.on ? 1 - q : Pacto.luta || Ferrux.luta || GolemBasalto.luta ? (innerWidth < innerHeight ? 1 : .6) * (1 - q) : Porta.perto ? 1 - q : 0, 2.5, dt); if (towerfield.on) Fight.eye = towerfield; else if (Pacto.luta) Fight.eye = Elementalista; else if (Ferrux.luta) Fight.eye = Ferrux.u; else if (GolemBasalto.luta) Fight.eye = GolemBasalto.u; else if (Porta.perto) Fight.eye = Porta.olho; else if (B) Fight.eye = voltriz; const eye = (Fight.eye || voltriz).pos; let gol = Fight.gol = damp(Fight.gol || 0, GolemBasalto.luta ? 1 - q : 0, 2.5, dt); if (gol < .004 && !GolemBasalto.luta) gol = Fight.gol = 0; gol *= CONFIG_GOLEM.escala / FABRICA_GOLEM.escala; D += Fight.golD = gol * MEDIDAS_GOLEM.camDist; D += Fight.cam * (Fight.eye === towerfield ? 5 : 3.5) + Cavalgada.cam * (1 - q) * CreatureVariationSystem.camera(); if (Cavalgada.on) lead += hypot(P.vel.x, P.vel.z) * CONFIG_CAVALGADA.camera.adianta * Cavalgada.cam; const bx = clamp((eye.x - P.pos.x) * (.38 + .14 * gol), -4, 4) * Fight.cam, bz = clamp((eye.z - P.pos.z) * (.38 + .14 * gol), -4, 4) * Fight.cam;
   if (q) { const wide = innerWidth >= 720; camera.setViewOffset(innerWidth, innerHeight, wide ? -182 * q : 0, wide ? 0 : innerHeight * .25 * q, innerWidth, innerHeight); } else if (Dev.open && !Dev.full) Dev.aim(); else if (camera.view?.enabled) camera.clearViewOffset();
   const t = { x: P.pos.x + P.aim.x * lead + bx, z: P.pos.z + P.aim.z * lead + bz }, sala = Interiores.on && !q ? Interiores.vista() : null, k = snap ? 1 : 1 - Math.exp(-6 * dt); if (sala) Object.assign(t, sala); camPos.x = lerp(camPos.x, t.x, k); camPos.z = lerp(camPos.z, t.z, k); shake = max(0, shake - dt * 1.6);
-  const s = shake * shake * 2.4, H = D * cos(CAM.pitch), up = q * .42 + Cavalgada.cam * (1 - q) * CONFIG_CAVALGADA.camera.alto + (sala?.up || 0); camera.position.set(camPos.x + sin(CAM.yaw) * H + (random() - .5) * s, D * sin(CAM.pitch) + up + (random() - .5) * s, camPos.z + cos(CAM.yaw) * H); camera.lookAt(camera.position.x - sin(CAM.yaw) * H, .8 + up, camera.position.z - cos(CAM.yaw) * H); camera.updateMatrixWorld();
+  const s = shake * shake * 2.4, H = D * cos(CAM.pitch), up = q * .42 + Cavalgada.cam * (1 - q) * CONFIG_CAVALGADA.camera.alto + (sala?.up || 0) + gol * MEDIDAS_GOLEM.camAlto; camera.position.set(camPos.x + sin(CAM.yaw) * H + (random() - .5) * s, D * sin(CAM.pitch) + up + (random() - .5) * s, camPos.z + cos(CAM.yaw) * H); camera.lookAt(camera.position.x - sin(CAM.yaw) * H, .8 + up, camera.position.z - cos(CAM.yaw) * H); camera.updateMatrixWorld();
   for (const p of pillars) { const dx = p.x - P.pos.x, dz = p.z - P.pos.z, f = -(dx * FWD.x + dz * FWD.z), r = abs(dx * RIGHT.x + dz * RIGHT.z), o = f > .3 && f < p.h * .85 + 1 && r < 1.7 ? .32 : 1; p.o = damp(p.o, o, 10, dt); for (const m of p.mats) { m.opacity = p.o; m.depthWrite = p.o > .9; } } }
 
 $('pausaB').onclick = () => { $('pausaB').blur(); if (Pausa.pode) Pausa.abrir(); };
