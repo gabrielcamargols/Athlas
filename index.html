@@ -1384,7 +1384,7 @@ const DEG = PI / 180;
    Os dados continuam sendo as mesmas chaves de sempre (brumas-*, athlas-*), sem mudar nome, formato nem IDs: o jogo lê e grava por LS, que é só memória.
    As chaves soltas de antes desta versão são lidas uma vez, viram registro e ficam no aparelho como estavam. */
 /** Preferências do aparelho: gravadas direto, valem em todas as aventuras e não entram em exportação nem em reset. */
-const DEVICE_KEYS = new Set(['athlas-sitio-dev', 'athlas-som', 'athlas-quadros', 'athlas-encaixe3d', 'brumas-map', 'athlas-modo', 'athlas-luz', 'athlas-dev', 'athlas-copia', 'athlas-estamina', 'athlas-teclas', 'athlas-hud', 'athlas-aventuras', 'athlas-salvar', 'athlas-migracao', 'athlas-menu', 'athlas-efeitos-armas', 'athlas-porte-botao', 'athlas-cavalgada', 'athlas-visual-montarias', 'athlas-selas', 'athlas-acessorios', 'athlas-dof', 'athlas-mov', 'athlas-estilo', 'athlas-pintura', 'athlas-contornos', 'athlas-tutorial-visual', 'athlas-protagonista', 'athlas-visual-versao', 'hideElementalPet', 'athlas-vfx', 'athlas-vfx-receitas', 'athlas-vfx-imagens', 'athlas-pira-fogo', 'athlas-pira-exp', 'athlas-pira-exp2', 'athlas-pira-armas']);
+const DEVICE_KEYS = new Set(['athlas-sitio-dev', 'athlas-som', 'athlas-quadros', 'athlas-encaixe3d', 'brumas-map', 'athlas-modo', 'athlas-luz', 'athlas-dev', 'athlas-copia', 'athlas-estamina', 'athlas-teclas', 'athlas-hud', 'athlas-aventuras', 'athlas-salvar', 'athlas-migracao', 'athlas-menu', 'athlas-efeitos-armas', 'athlas-porte-botao', 'athlas-cavalgada', 'athlas-visual-montarias', 'athlas-selas', 'athlas-acessorios', 'athlas-dof', 'athlas-mov', 'athlas-estilo', 'athlas-pintura', 'athlas-contornos', 'athlas-tutorial-visual', 'athlas-protagonista', 'athlas-visual-armaduras', 'athlas-visual-versao', 'hideElementalPet', 'athlas-vfx', 'athlas-vfx-receitas', 'athlas-vfx-imagens', 'athlas-pira-fogo', 'athlas-pira-exp', 'athlas-pira-exp2', 'athlas-pira-armas']);
 /* ---- VISUAL OFICIAL → src/data/visual.js ----
    O padrão de todo ajuste gráfico mora aqui: é com ele que o jogo nasce e é para ele que cada "Restaurar padrão" volta.
    Mudou o padrão? Cole os valores do botão Copiar Preset Visual (Central DEV › Câmera e Gráficos) e suba VISUAL_PRESET_VERSION: cada aparelho recebe o novo visual uma vez e, dali em diante, guarda o que a pessoa ajustar. */
@@ -5393,7 +5393,7 @@ const GlbArmor = { url: ARMOR_GLB_URL, key: 'armadura-glb', slot: 2, label: 'Cri
     if ((Porte.acao || Katana.contato > 0) && !open) for (const [S, p, w] of Porte.contatos(true)) this.alcance(S, p, w, base, palm, set, Katana.cotovelo(S, true), Katana.pronta);
     const two = anim.cur.hold > .02 && armed ? min(1, anim.cur.hold) * (open ? 0 : 1) : 0; if (two) { const hR = r.handR, hL = r.handL, sock = r.weaponSocket; sock.updateMatrix(); T.rel ||= new THREE.Matrix4(); T.rel.compose(hR.position, hR.quaternion, hR.scale).premultiply(fore('R', T.n)).multiply(sock.matrix).invert(); T.rel.multiply(fore('L', T.n)).multiply(T.m.compose(hL.position, hL.quaternion, hL.scale)); }   // onde a esquerda segura, visto da arma
     const mR = wear('R', 1, 'RightHand'); if (two) this.reach(T.rel.premultiply(T.n.copy(mR).multiply(r.weaponSocket.matrix)), two, base, palm, knob, set); wear('L', -1, 'LeftHand');
-    const glove = armed && arma().tipo === 'manopla', swap = glove && c.swapGloves; for (const S of ['L', 'R']) for (const m of K.hands[S]) m.visible = !swap && !(this.slot === 0 && LOOK.pecas.luvas === 1); if (glove && !swap) r.weaponSocket.visible = r.offhandSocket.visible = false; },
+    const glove = armed && arma().tipo === 'manopla', swap = glove && c.swapGloves; this.trocaLuvas = swap; for (const S of ['L', 'R']) for (const m of K.hands[S]) m.visible = !swap && !(this.slot === 0 && LOOK.pecas.luvas === 1 && AjustesArmadura.d['1.luvas']?.visivel !== false); if (glove && !swap) r.weaponSocket.visible = r.offhandSocket.visible = false; },
   /** Sprint com as mãos na katana ou com a arma sacada, por cima do clipe: quadril inclinado e coxa com mais curso. A canela fica como no clipe, então o joelho sobe e dobra mais. T.b = giro do osso no corpo. */
   sprint(o, S, k) { const T = this.T, K = this.kit, z = T.v.set(0, 0, 1); if (o === K.at.Hips) { T.b.premultiply(T.h.setFromAxisAngle(z, -S.inclina * DEG * k)); return; } const c = o === K.at.LeftUpLeg ? K.at.LeftLeg : o === K.at.RightUpLeg ? K.at.RightLeg : null; if (!c) return;
     T.v.copy(c.R.lp).applyQuaternion(T.b); const a = atan2(T.v.x, -T.v.y); T.b.premultiply(T.h.setFromAxisAngle(T.v.set(0, 0, 1), a * k * (a > 0 ? 1.3 * S.joelho - 1 : 1.4 * S.passada - 1))); },
@@ -5765,6 +5765,7 @@ const Protagonista = { ...GlbArmor, url: PLAYER_MODEL_URL, key: 'protagonista-gl
   // 03A. Cada suporte é filho do osso real. inv desfaz a orientação de
   // repouso usada no retarget. Nenhuma peça depende do tempo do AnimationMixer.
   soltarPecas() {
+    AjustesArmadura.limpar();
     for (const a of this.suportes || []) {
       for (const g of [...a.children]) a.origem.add(g);
       a.removeFromParent();
@@ -5850,8 +5851,156 @@ const Protagonista = { ...GlbArmor, url: PLAYER_MODEL_URL, key: 'protagonista-gl
   /* ---- calibração: do aparelho, fora dos saves ---- */
   ler() { let d; try { d = JSON.parse(localStorage.getItem(this.CH)); } catch {} const c = this.cfg, n = (v, a, b, p) => Number.isFinite(v) ? clamp(v, a, b) : p; c.size = n(d?.escala, .7, 1.3, 1); c.giro = d?.giro === true; c.trava = d?.trava !== false; c.rolar = d?.rolar !== false; c.golpe = /^(arma|misto|clipe)$/.test(d?.golpe) ? d.golpe : 'misto'; const P0 = this.pref = { mapa: {}, armas: {} }; for (const k in ESTADOS_HEROI) if (typeof d?.mapa?.[k] === 'string') P0.mapa[k] = d.mapa[k]; for (const k in d?.armas || {}) { const q = d.armas[k], v = L => Array.isArray(L) && L.length === 3 && L.every(Number.isFinite); if (CONFIG_WEAPONS[k] && v(q?.p) && v(q?.r)) P0.armas[k] = { p: q.p, r: q.r, s: n(q.s, .5, 1.5, 1) }; } },
   guardar() { const c = this.cfg; try { localStorage.setItem(this.CH, JSON.stringify({ escala: c.size, giro: c.giro, trava: c.trava, rolar: c.rolar, golpe: c.golpe, ...this.pref })); } catch {} } };
+// 03B. Correções locais sobre o encaixe da 03A. A seleção nunca equipa itens.
+const AjustesArmadura = {
+  chave: 'athlas-visual-armaduras', ativos: new Set(), d: {}, salvo: '', conjunto: '1', slot: 'capacete',
+  padrao: { x: 0, y: 0, z: 0, rx: 0, ry: 0, rz: 0, escala: 1, visivel: true, osso: 'auto' },
+  // Só o segmento indicado muda de osso. Mãos, ombreiras e joelhos continuam articulados.
+  ossos: { peitoral: ['Spine2','Spine1','Spine'], luvas: ['ForeArm','Arm'], calcas: ['Hips','Spine'], botas: ['Foot','Leg'] },
+  get id() { return this.conjunto + '.' + this.slot; },
+  get texto() { return JSON.stringify({ athlas: 'visual-armaduras', v: 1, pecas: this.d }); },
+  valor(k) { return this.d[this.id]?.[k] ?? this.padrao[k]; },
+  normalizar(s, k, v) {
+    if (k === 'osso') return this.ossos[s]?.slice(1).includes(v) ? v : 'auto';
+    if (k === 'visivel') return v !== false;
+    if (!Number.isFinite(v)) return this.padrao[k];
+    return k === 'escala' ? clamp(v, .1, 3) : k.startsWith('r') ? clamp(v, -180, 180) : clamp(v, -1, 1);
+  },
+  ler() {
+    this.d = {};
+    try {
+      const t = JSON.parse(LS.getItem(this.chave));
+      if (t?.athlas === 'visual-armaduras' && t.v === 1) for (const [id, q] of Object.entries(t.pecas)) {
+        if (!/^(?:[1-7]\.(capacete|peitoral|luvas|calcas|botas)|golem\.capacete)$/.test(id)) continue;
+        for (const k of Object.keys(this.padrao)) {
+          const v = this.normalizar(id.split('.')[1], k, q?.[k]);
+          if (v !== this.padrao[k]) (this.d[id] ||= {})[k] = v;
+        }
+      }
+    } catch {}
+    this.salvo = this.texto;
+  },
+  salvar() {
+    const t = this.texto;
+    try {
+      if (Object.keys(this.d).length) LS.setItem(this.chave, t); else LS.removeItem(this.chave);
+      this.salvo = t;
+      Dev.say('Ajustes salvos neste aparelho');
+    } catch { Dev.say('Não foi possível salvar neste aparelho'); }
+  },
+  mudar(k, valor) {
+    const v = this.normalizar(this.slot, k, valor), id = this.id;
+    if (v !== this.padrao[k]) (this.d[id] ||= {})[k] = v;
+    else if (this.d[id]) { delete this.d[id][k]; if (!Object.keys(this.d[id]).length) delete this.d[id]; }
+    this.aplicar(this.slot);
+  },
+  restaurar(todas) {
+    if (todas) this.d = {}; else delete this.d[this.id];
+    this.aplicar(todas ? null : this.slot);
+    Dev.say('Padrão restaurado. Salve para manter.');
+  },
+  // O grupo intermediário mantém intactas as transformações animadas e a visibilidade dos dedos.
+  soltar(g) {
+    const a = g.ajusteVisual;
+    if (a && g.parent === a) { a.origem.add(g); a.removeFromParent(); a.origem = null; this.ativos.delete(g); }
+  },
+  limpar() {
+    for (const g of this.ativos) this.soltar(g);
+  },
+  ajustar(g, q, s) {
+    if (!q) return this.soltar(g);
+    const a = g.ajusteVisual ||= new THREE.Group();
+    if (g.parent !== a) { a.origem = g.parent; a.origem.add(a); a.add(g); this.ativos.add(g); }
+    const base = a.origem, o = a.osso = base.osso;
+    a.visible = q.visivel !== false;
+    a.position.set(q.x ?? 0, q.y ?? 0, q.z ?? 0);
+    a.rotation.set((q.rx || 0)*DEG, (q.ry || 0)*DEG, (q.rz || 0)*DEG);
+    a.scale.setScalar(q.escala ?? 1);
+    // Converte entre os espaços de repouso dos ossos Mixamo, sem capturar a pose atual.
+    const lado = o?.k.match(/^(Left|Right)/)?.[0] || '';
+    const alvo = q.osso && o && o.k === lado + this.ossos[s]?.[0] && Protagonista.kit.at[lado + q.osso];
+    if (alvo) {
+      const inv = alvo.R.q.clone().invert(), fator = Protagonista.k * base.scale.x / base.ajuste.x;
+      const giro = inv.clone().multiply(o.R.q);
+      a.position.multiply(base.scale).applyQuaternion(base.quaternion).add(base.position).applyQuaternion(giro)
+        .add(o.R.p.clone().sub(alvo.R.p).multiplyScalar(fator).applyQuaternion(inv));
+      a.quaternion.premultiply(base.quaternion).premultiply(giro);
+      a.scale.multiply(base.scale);
+    }
+    const pai = alvo ? alvo.b : base;
+    if (a.parent !== pai) pai.add(a);
+  },
+  mascara() {
+    const g = MascaraGolem.g, q = this.d['golem.capacete'] || this.padrao;
+    if (!g) return;
+    g.visible = q.visivel !== false;
+    g.position.set(q.x || 0, q.y || 0, q.z || 0);
+    g.rotation.set((q.rx || 0)*DEG, (q.ry || 0)*DEG, (q.rz || 0)*DEG);
+    g.scale.setScalar(q.escala ?? 1);
+  },
+  aplicar(slot) {
+    if (GlbArmor.on || SlimeArmor.on) return;
+    const p = LOOK.pecas;
+    for (const s of SLOTS_ARMADURA) {
+      if (slot && s !== slot) continue;
+      const id = p[s], q = this.d[id + '.' + s], mostra = q?.visivel !== false;
+      if (id === 'golem') { this.mascara(); continue; }
+      if (!id) continue;
+      const W = id === 1 ? rig.armor : rig.vestes[id];
+      for (const g of W.nodes) if (g.userData.slot === s) this.ajustar(g, q, s);
+      if (s === 'capacete') {
+        rig.hairSocket.visible = !mostra || id !== 3;
+        rig.hairSocket.scale.setScalar(mostra ? .84 : 1);
+      }
+      if (s === 'botas' || s === 'luvas') {
+        const pes = s === 'botas', cobre = mostra && (pes || id === 1);
+        rig.bare.hide.forEach((m, i) => { if ((i % 8 < 2) === pes) m.visible = !cobre; });
+        if (Protagonista.on) for (const m of Protagonista.kit.meshes) {
+          if (pes && m.name === 'glb-pes') m.visible = !cobre;
+          if (!pes && /^glb-[LR]$/.test(m.name)) m.visible = !cobre && !Protagonista.trocaLuvas;
+        }
+      }
+    }
+  },
+  linhas() {
+    const eixos = (r, faixa, passo) => ['x','y','z'].map(e => {
+      const k = r ? 'r'+e : e;
+      return C.num('ajp:'+k, (r ? 'Rotação ' : 'Posição ') + e.toUpperCase() + (r ? ' (graus)' : ' (m)'), () => this.valor(k), v => this.mudar(k,v),
+        { min: -faixa, max: faixa, step: passo, def: 0, nofav: true });
+    });
+    return { t: 'Ajustes visuais das peças', c: [
+      C.sel('ajp:conjunto', 'Conjunto', () => [...Object.entries(PECAS_ARMADURA).map(([id,p]) => [id,p.curto]), ['golem','Máscara do Golem']], () => this.conjunto,
+        v => { this.conjunto = String(v); if (v === 'golem') this.slot = 'capacete'; }, { redraw: true, nofav: true }),
+      C.sel('ajp:slot', 'Espaço', () => SLOTS_ARMADURA.filter(s => this.conjunto !== 'golem' || s === 'capacete').map(s => [s,NOME_SLOT_ARMADURA[s]]),
+        () => this.slot, v => { this.slot = v; }, { redraw: true, nofav: true }),
+      C.rd('ajp:uso', 'Visualização', () => String(LOOK.pecas[this.slot]) !== this.conjunto ? 'Equipe em Combinar peças para visualizar' :
+        GlbArmor.on || SlimeArmor.on ? 'GLB inteiro. Troque outra peça para visualizar' : 'Peça equipada'),
+      C.sw('ajp:visivel', 'Mostrar peça', () => this.valor('visivel'), v => this.mudar('visivel',v), { def: true, nofav: true }),
+      C.sel('ajp:osso', 'Osso de encaixe', () => {
+        const [base, ...op] = this.ossos[this.slot] || ['Head'];
+        return [['auto','Original · '+base], ...op.map(b => [b,b])];
+      }, () => this.valor('osso'), v => this.mudar('osso',v), { nofav: true, hint: 'Apenas o segmento principal no protagonista Mixamo' }),
+      ...eixos(false, 1, .005), ...eixos(true, 180, 1),
+      C.num('ajp:escala', 'Escala', () => this.valor('escala'), v => this.mudar('escala',v), { min: .1, max: 3, step: .01, def: 1, nofav: true }),
+      C.bt('ajp:original', 'Restaurar esta peça', () => this.restaurar(false), { nofav: true }),
+      C.bt('ajp:todas', 'Restaurar todas as peças', () => this.restaurar(true), { nofav: true, ask: true }),
+      C.rd('ajp:estado', 'Neste aparelho', () => this.salvo === this.texto ? 'Tudo salvo' : 'Alterações por salvar'),
+      C.bt('ajp:salvar', 'Salvar ajustes', () => this.salvar(), { go: true, nofav: true }),
+      { id: 'ajp:json', type: 'pecajson', label: 'Exportar JSON', nofav: true }
+    ] };
+  },
+  caixa(c) {
+    const d = Dev.el('div', 'dvio', '<div class="dvr"><button class="dv bt">Exportar JSON</button></div><textarea hidden readonly rows="5" aria-label="JSON dos ajustes das armaduras"></textarea>');
+    const t = d.querySelector('textarea');
+    t.onkeydown = e => e.stopPropagation();
+    c.sync = () => { if (!t.hidden && t.value !== this.texto) t.value = this.texto; };
+    d.querySelector('button').onclick = () => { t.hidden = false; c.sync(); t.focus(); t.select(); };
+    return d;
+  }
+};
+AjustesArmadura.ler();
 const GLB_ARMORS = [GlbArmor, SlimeArmor, Protagonista];
-Rigs.dress = () => { rig.redo = true; GLB_ARMORS.forEach(a => a.undress()); vestirModular(rig); GLB_ARMORS.forEach(a => a.dress()); MascaraGolem.chave = null; MascaraGolem.update?.(); Rigs.depois?.(); }; Rigs.dress();
+Rigs.dress = () => { rig.redo = true; AjustesArmadura.limpar(); GLB_ARMORS.forEach(a => a.undress()); vestirModular(rig); GLB_ARMORS.forEach(a => a.dress()); MascaraGolem.chave = null; MascaraGolem.update?.(); AjustesArmadura.aplicar(); Rigs.depois?.(); }; Rigs.dress();
 
 /** Fita da lança: corrente de 8 pontos com inércia, peso leve e vento. O desenho é uma tira com ponta em V e uma cópia preta maior atrás, que faz o contorno. */
 const Ribbon = { N: 8, LEN: .66, anchor: null, p: null, t: 0,
@@ -23549,9 +23698,7 @@ Object.assign(MascaraGolem, {
     if (!on || !pai) return;
     this.g ||= this.montar();
     pai.add(this.g);
-    this.g.position.set(0, 0, 0);
-    this.g.rotation.set(0, 0, 0);
-    this.g.scale.setScalar(1);
+    AjustesArmadura.mascara();
   }
 });
 
@@ -25260,7 +25407,7 @@ const DevEquip = { c: 'slime_verde', id: 'armadura_3', texto: '',
     const porc = (path, nome, o) => C.num('ce:' + path, nome, () => Math.round((Tune.get(path) || 0) * 1000) / 10, v => Tune.set(path, v / 100), { def: Math.round((Tune.orig(path) || 0) * 1000) / 10, nofav: true, step: 1, ...o }), dr = this.drops(), um = { min: 0, max: 40, step: 1, inteiro: true, nofav: true };
     const pecas = Object.keys(EQUIP_CRIATURAS).filter(k => EQUIP_CRIATURAS[k].criaturas.includes(this.c)), SIT = { oculta: 'Oculta', revelada: 'Revelada', liberada: 'Receita conhecida', tem: 'Você tem' };
     return [
-      ...this.combinar(),
+      ...this.combinar(), AjustesArmadura.linhas(),
       { t: 'Peça', c: [C.sel('ce:cria', 'Criatura', () => this.criaturas.map(c => [c, CRIATURAS[c].nome]), () => this.c, v => { this.c = v; if (!EQUIP_CRIATURAS[this.id].criaturas.includes(v)) this.escolher(Object.keys(EQUIP_CRIATURAS).find(k => EQUIP_CRIATURAS[k].criaturas.includes(v))); }, { redraw: true, nofav: true }), C.sel('ce:peca', 'Equipamento', () => pecas.map(k => [k, ITEMS[k].nome]), () => this.id, v => this.escolher(v), { redraw: true, nofav: true }),
         C.rd('ce:sit', 'Situação', () => (r ? SIT[Receitas.situacao(r.id)] : Bag.count(this.id) ? 'Prêmio conquistado' : 'Prêmio da Voltriz') + (this.vestida() ? ', em uso' : '')), C.rd('ce:tier', 'Tier e conjunto', () => `${E.tier}, ${CONJUNTOS_CRIATURA[E.conjunto]}`), ...(r ? [C.rd('ce:tem', 'Materiais', () => { const L = Craft.custo(r); return `${L.filter(([k, n]) => Craft.tem(k) >= n).length} de ${L.length} prontos`; }), C.rd('ce:ac', 'Moedas', () => `${dinheiro(Economia.saldo)} de ${dinheiro(Loja.taxa('bram', r.id))} AC`)] : []),
         C.sw('ce:semac', 'Ignorar AC', () => opt.acInf, v => Dev.opt('acInf', v), { def: false, hint: 'Compras e serviços não descontam' }), C.sw('ce:semmat', 'Ignorar ingredientes', () => opt.craftFree, v => Dev.opt('craftFree', v), { def: false, hint: 'Fabricar não pede nem gasta materiais' }),
@@ -27581,7 +27728,7 @@ const Dev = { cat: 'personagem', subs: {}, nivel: 0, rola: {}, usa: [], escolhe:
   selRow(c) { if (c.seg) { const d = this.el('div', 'dv seg2', `<div class="cab"><b>${c.label}</b></div><div role="group" aria-label="${c.label}"></div>`), bs = c.list().map(([v, n]) => { const b = this.el('button', '', String(n)); b.dataset.v = v; b.onclick = () => { b.blur(); this.set(c, v); }; d.lastChild.append(b); return [b, v]; }); c.sync = () => { const g = String(c.get()); for (const [b, v] of bs) b.setAttribute('aria-pressed', String(v) === g); d.classList.toggle('mod', c.def !== undefined && String(c.def) !== g); }; return d; }
     const d = this.el('div', 'dv sel', `<div class="cab"><b>${c.label}</b></div><select aria-label="${c.label}"></select>`), s = d.lastChild; for (const [v, n] of c.list()) { const o = document.createElement('option'); o.value = v; o.textContent = n; s.append(o); } s.onchange = () => { const v = s.value; s.blur(); this.set(c, v); }; c.sync = () => { const g = String(c.get()); if (document.activeElement !== s && s.value !== g) s.value = g; d.classList.toggle('mod', c.def !== undefined && String(c.def) !== g); }; return d; },
   btRow(c) { const b = this.el('button', `dv bt${c.go ? ' go' : ''}${c.bad || Restauro.PERIGO.has(c.id) || c.ask && !/^(tudo|pe:vazio)$/.test(c.id) ? ' no' : ''}`, `<span>${c.label}</span>`), sp = b.firstChild; let ask = 0; b.onclick = () => { b.blur(); const need = typeof c.ask === 'function' ? c.ask() : c.ask || Restauro.PERIGO.has(c.id); if (need && !ask) { sp.textContent = 'Toque de novo para confirmar'; b.classList.add('ask'); ask = setTimeout(() => { ask = 0; sp.textContent = c.label; b.classList.remove('ask'); }, 3200); return; } if (ask) { clearTimeout(ask); ask = 0; sp.textContent = c.label; b.classList.remove('ask'); } this.run(c); }; c.sync = () => { b.disabled = !!c.when && !c.when() && !this.pin; if (c.on) b.setAttribute('aria-pressed', c.on()); }; return b; },
-  iconesRow: () => PainelIcones.monta(), arqRow: c => DevArquivos.caixa(c), mtnomeRow: c => DevMontarias.nomeRow(c), eqtxtRow: c => linhaResumo(c), pjsonRow: c => linhaJson(c), avjsonRow: c => linhaVisual(c), bsjsonRow: c => linhaBisao(c), acjsonRow: c => DevAcessorios.linha(c), sljsonRow: c => { c.sync = () => {}; return DevSlime.linha(); }, bajsonRow: c => { c.sync = () => {}; return DevBasalsito.linha(); }, gojsonRow: c => { c.sync = () => {}; return DevGolem.linha(); }, bejsonRow: c => { c.sync = () => {}; return DevEscavador.linha(); }, rtjsonRow: c => { c.sync = () => {}; return DevRato.linha(); }, mrjsonRow: c => { c.sync = () => {}; return DevMorcego.linha(); }, gbjsonRow: c => { c.sync = () => {}; return DevGamba.linha(); }, vxjsonRow: c => { c.sync = () => {}; return DevVFX.linha(); }, ptjsonRow: c => { c.sync = () => {}; return DevPets.linhaJson(); }, pmjsonRow: c => { c.sync = () => {}; return DevPrimata.linha(); }, vpjsonRow: c => { c.sync = () => {}; return PresetVisual.linha(); }, tptextoRow: c => Viagem.texRow(c), tplistaRow: c => Viagem.listaRow(c), tpmeusRow: c => Viagem.meusRow(c), tpmanRow: c => Viagem.manRow(c), tphistRow: c => Viagem.histRow(c), pdjsonRow: c => linhaBisao(c, DevCavalo), cujsonRow: c => linhaBisao(c, DevCoruja), lbjsonRow: c => linhaBisao(c, DevLebre), brjsonRow: c => linhaBisao(c, DevBesouro), selajsonRow: c => { c.sync = () => {}; return DevSela.linha(); }, cvjsonRow: c => { c.sync = () => {}; return DevVariedade.linha(); }, cgjsonRow: c => { c.sync = () => {}; return DevCaracol.linha(); }, arjsonRow: c => { c.sync = () => {}; return DevAranha.linha(); }, lojsonRow: c => { c.sync = () => {}; return DevLobo.linha(); }, brolhoRow: c => { c.sync = () => {}; return DevBesouro.linhaOlhos(); }, corRow: c => linhaCor(c),
+  iconesRow: () => PainelIcones.monta(), arqRow: c => DevArquivos.caixa(c), mtnomeRow: c => DevMontarias.nomeRow(c), eqtxtRow: c => linhaResumo(c), pjsonRow: c => linhaJson(c), pecajsonRow: c => AjustesArmadura.caixa(c), avjsonRow: c => linhaVisual(c), bsjsonRow: c => linhaBisao(c), acjsonRow: c => DevAcessorios.linha(c), sljsonRow: c => { c.sync = () => {}; return DevSlime.linha(); }, bajsonRow: c => { c.sync = () => {}; return DevBasalsito.linha(); }, gojsonRow: c => { c.sync = () => {}; return DevGolem.linha(); }, bejsonRow: c => { c.sync = () => {}; return DevEscavador.linha(); }, rtjsonRow: c => { c.sync = () => {}; return DevRato.linha(); }, mrjsonRow: c => { c.sync = () => {}; return DevMorcego.linha(); }, gbjsonRow: c => { c.sync = () => {}; return DevGamba.linha(); }, vxjsonRow: c => { c.sync = () => {}; return DevVFX.linha(); }, ptjsonRow: c => { c.sync = () => {}; return DevPets.linhaJson(); }, pmjsonRow: c => { c.sync = () => {}; return DevPrimata.linha(); }, vpjsonRow: c => { c.sync = () => {}; return PresetVisual.linha(); }, tptextoRow: c => Viagem.texRow(c), tplistaRow: c => Viagem.listaRow(c), tpmeusRow: c => Viagem.meusRow(c), tpmanRow: c => Viagem.manRow(c), tphistRow: c => Viagem.histRow(c), pdjsonRow: c => linhaBisao(c, DevCavalo), cujsonRow: c => linhaBisao(c, DevCoruja), lbjsonRow: c => linhaBisao(c, DevLebre), brjsonRow: c => linhaBisao(c, DevBesouro), selajsonRow: c => { c.sync = () => {}; return DevSela.linha(); }, cvjsonRow: c => { c.sync = () => {}; return DevVariedade.linha(); }, cgjsonRow: c => { c.sync = () => {}; return DevCaracol.linha(); }, arjsonRow: c => { c.sync = () => {}; return DevAranha.linha(); }, lojsonRow: c => { c.sync = () => {}; return DevLobo.linha(); }, brolhoRow: c => { c.sync = () => {}; return DevBesouro.linhaOlhos(); }, corRow: c => linhaCor(c),
   rdRow(c) { const d = this.el('div', 'dv rd', `<small>${c.label}</small><b></b>`), v = d.lastChild; c.sync = () => { const t = String(c.get()); if (v.textContent !== t) v.textContent = t; }; return d; },
   /** Exportar é por texto, porque a página do jogo não tem permissão de baixar arquivos; importar aceita texto colado ou arquivo. */
   ioRow(c) { const d = this.el('div', 'dvio', `<div class="dvr"><button class="dv bt" id="ioA">Exportar aventura</button><button class="dv bt" id="ioL">Exportar laboratório</button></div><textarea id="ioT" rows="3" spellcheck="false" placeholder="O save aparece aqui em texto. Para importar, cole o texto ou escolha um arquivo." aria-label="Texto do save"></textarea><div class="dvr"><button class="dv bt" id="ioC">Copiar texto</button><label class="dv bt">Escolher arquivo<input type="file" accept=".json,.txt,application/json,text/plain" id="ioF"></label></div><div class="dvr"><button class="dv bt go" id="ioPL">Importar no laboratório</button><button class="dv bt" id="ioPA">Importar na aventura</button></div>`), q = id => d.querySelector('#' + id), T = q('ioT'); T.value = this.io; T.oninput = () => { this.io = T.value; }; T.onkeydown = e => e.stopPropagation();
