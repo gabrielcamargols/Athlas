@@ -1402,10 +1402,95 @@ const CHAVES_VISUAIS = ['athlas-estilo', 'athlas-pintura', 'athlas-contornos', '
 // antes de qualquer sistema ler a própria chave: preferência de versão anterior sai, e o primeiro quadro já é o oficial
 try { if (!(+localStorage.getItem('athlas-visual-versao') >= VISUAL_PRESET_VERSION)) { for (const k of CHAVES_VISUAIS) localStorage.removeItem(k); localStorage.setItem('athlas-visual-versao', VISUAL_PRESET_VERSION); } } catch {}
 /** Versão dos dados. Mudou o formato de alguma chave? Suba o número e escreva em MIGRACOES como levar os dados da versão anterior para esta. Campo novo com valor padrão não precisa de migração. */
-const VERSAO_SAVE = 3, VERSAO_JOGO = '05.5E';
+const VERSAO_SAVE = 4, VERSAO_JOGO = '06A';
 /** 1 = chaves soltas, até a 02.3B. 2 = registro único; o conteúdo é o mesmo. 3 = cinco personagens: a aventura ganha nome, e qualidade dos efeitos e botão de sacar viram configurações do aparelho. */
+// IDs estáveis, disponíveis antes de o Cofre abrir a primeira aventura.
+const SLOTS_ARMADURA = ['capacete', 'peitoral', 'luvas', 'calcas', 'botas'];
+const itemArmadura = (id, slot) => 'armadura_' + id + '_' + slot;
+const itensArmadura = id => SLOTS_ARMADURA.map(slot => itemArmadura(id, slot));
+const RECEITAS_ARMADURA_ANTIGAS = { armadura_sentinela: 3, armadura_lobo: 4, armadura_tempestade: 5, armadura_besouro: 6, armadura_mata: 7 };
+/** Arredondamento pelo maior resto. Ordem fixa em caso de empate. */
+function dividirArmadura(total) {
+  const pesos = [15, 30, 15, 25, 15], valores = pesos.map(p => Math.floor(total * p / 100));
+  const ordem = pesos.map((p, i) => [total * p % 100, i]).sort((a, b) => b[0] - a[0]);
+  const resto = total - valores.reduce((a, b) => a + b, 0);
+  for (let i = 0; i < resto; i++) valores[ordem[i][1]]++;
+  return valores;
+}
+function migrarArmaduras06A(d) {
+  const editar = (k, fn, ausente = false) => {
+    if (d[k] == null && !ausente) return;
+    let q;
+    try { q = JSON.parse(d[k] ?? '{}'); } catch { return; }
+    if (!q || typeof q !== 'object' || Array.isArray(q)) q = {};
+    fn(q);
+    d[k] = JSON.stringify(q);
+  };
+  const lista = a => Array.isArray(a) ? a : [];
+  const antigo = k => /^armadura_([1-7])$/.exec(k)?.[1];
+  const expandir = (a, fn) => [...new Set(lista(a).flatMap(fn))];
+  const itens = k => antigo(k) ? itensArmadura(antigo(k)) : [k];
+  let posse, vendidas;
+  editar('athlas-treino', t => {
+    // O formato anterior usava tudo para Ferro, Cristal e Slime. Slime passa
+    // a exigir posse comprovada por fabricação, registro de aquisição ou uso.
+    if (t.tudo !== false) {
+      t.armaduras = [...lista(t.armaduras), 1, 2];
+    }
+    const venda = k => /^armaduras:([1-7])$/.exec(k);
+    vendidas = new Set(expandir(t.vendidas, k => venda(k) ? itensArmadura(venda(k)[1]).map(i => 'armaduras:' + i) : [k]));
+    posse = new Set(expandir(t.armaduras, k => /^[1-7]$/.test(k) ? itensArmadura(k) : [k]));
+    t.v = 1;
+    t.armaduras = [...posse];
+    t.vendidas = [...vendidas];
+  }, true);
+  if (!posse) return d;
+  const possui = i => !vendidas.has('armaduras:' + i);
+  editar('athlas-itens', b => {
+    if (lista(b.ordem).includes('armadura_3')) for (const i of itensArmadura(3)) posse.add(i);
+    for (const k of ['prot', 'ordem', 'novos']) if (Array.isArray(b[k])) b[k] = expandir(b[k], itens);
+  });
+  const receitas = k => Object.hasOwn(RECEITAS_ARMADURA_ANTIGAS, k) ? itensArmadura(RECEITAS_ARMADURA_ANTIGAS[k]) : [k];
+  editar('athlas-receitas', r => {
+    for (const [k, id] of Object.entries(RECEITAS_ARMADURA_ANTIGAS)) {
+      if (lista(r.feitas).includes(k)) for (const i of itensArmadura(id)) posse.add(i);
+    }
+    for (const k of ['desc', 'novas', 'fav', 'pistas', 'feitas']) if (Array.isArray(r[k])) r[k] = expandir(r[k], receitas);
+    if (typeof r.rastro === 'string') {
+      const pista = r.rastro.startsWith('pi:'), k = pista ? r.rastro.slice(3) : r.rastro;
+      if (Object.hasOwn(RECEITAS_ARMADURA_ANTIGAS, k)) r.rastro = (pista ? 'pi:' : '') + itemArmadura(RECEITAS_ARMADURA_ANTIGAS[k], 'peitoral');
+    }
+  });
+  editar('brumas-look', look => {
+    const p = look.pecas || Object.fromEntries(SLOTS_ARMADURA.map(s => [s, look.armor || 0]));
+    for (const s of SLOTS_ARMADURA) if (/^[1-7]$/.test(p[s])) {
+      const i = itemArmadura(p[s], s);
+      if (possui(i)) posse.add(i);
+      else p[s] = 0;
+    }
+    if (look.pecas || (look.armor && SLOTS_ARMADURA.some(slot => p[slot] !== +look.armor))) {
+      look.pecas = p;
+      look.armor = SLOTS_ARMADURA.every(slot => p[slot] === p.peitoral) ? p.peitoral : 0;
+    }
+  });
+  editar('athlas-treino', t => { t.armaduras = [...posse].filter(possui); });
+  editar('athlas-economia', e => {
+    for (const estoque of Object.values(e.est || {})) for (const k of Object.keys(estoque || {})) {
+      if (!antigo(k)) continue;
+      for (const i of itens(k)) estoque[i] ??= estoque[k];
+      delete estoque[k];
+    }
+    for (const [c, a] of Object.entries(e.rec || {})) e.rec[c] = lista(a).flatMap(q => {
+      if (!antigo(q?.i) || !Number.isSafeInteger(q.u) || q.u < 5) return [q];
+      const valores = dividirArmadura(q.u);
+      return itens(q.i).map((i, n) => ({ ...q, i, u: valores[n] }));
+    });
+  });
+  return d;
+}
 const MIGRACOES = { 2: dados => dados,
-  3: d => { for (const k of ['athlas-efeitos-armas', 'athlas-porte-botao']) if (k in d) { try { if (localStorage.getItem(k) === null) localStorage.setItem(k, d[k]); } catch {} delete d[k]; } d['athlas-heroi'] ||= JSON.stringify({ v: 1, nome: 'Aventureiro' }); return d; } };
+  3: d => { for (const k of ['athlas-efeitos-armas', 'athlas-porte-botao']) if (k in d) { try { if (localStorage.getItem(k) === null) localStorage.setItem(k, d[k]); } catch {} delete d[k]; } d['athlas-heroi'] ||= JSON.stringify({ v: 1, nome: 'Aventureiro' }); return d; },
+  4: migrarArmaduras06A };
 /** entre = segundos entre um backup e outro; marco = o mesmo depois de chefe, Pacto ou missão. limite = o que os navegadores costumam dar a uma página. */
 const CONFIG_COFRE = { aventuras: 5, backups: 3, entre: 600, marco: 90, limite: 5 * 1024 * 1024 };
 /** O que muda sozinho com o jogo parado. Não conta como alteração, mas vai junto em qualquer gravação e ao sair. */
@@ -1463,7 +1548,7 @@ class CofreSave {
   /** Põe uma aventura na memória. estado: novo, ok, migrado, recuperado (veio de um backup), quebrado (nada abriu) ou versao (save de um jogo mais novo). Nos dois últimos nada mais é gravado até o jogador decidir. */
   abrir(slot) { this.limpar(slot); const k = this.chave(slot), main = this.cru(k), r = this.ler(main), id = this.indice().ids[slot];
     if (r.ok) return this.adotar(main, r); if (r.erro === 'versao') { this.preso = 'versao'; return { estado: 'versao', cab: r.cab }; }
-    const todas = this.boas(slot); if (main === null && !todas.length && !this.copias(slot).some(c => c.texto)) { const S = this.pendente(slot), tem = Object.keys(S).length > 0; this.id = novoId(); if (!tem) return { estado: 'novo' }; this.mem = new Map(Object.entries(this.migrar(S, 1))); this.sujo = true; this.tempo = CofreSave.vivido(S); const g = this.salvar('migracao'), q = this.ler(this.cru(k)), certo = g.ok && q.ok && Object.keys(S).every(n => q.dados[n] === S[n] || DEVICE_KEYS.has(n)); if (certo) this.marcar(slot === 'lab' ? 'lab' : 'aventura', slot, this.id); return { estado: 'migrado', chaves: this.mem.size, gravou: certo }; }
+    const todas = this.boas(slot); if (main === null && !todas.length && !this.copias(slot).some(c => c.texto)) { const S = this.pendente(slot), tem = Object.keys(S).length > 0; this.id = novoId(); if (!tem) return { estado: 'novo' }; const convertido = this.migrar(S, 1); this.mem = new Map(Object.entries(convertido)); this.sujo = true; this.tempo = CofreSave.vivido(S); const g = this.salvar('migracao'), q = this.ler(this.cru(k)), certo = g.ok && q.ok && Object.keys(convertido).every(n => q.dados[n] === convertido[n] || DEVICE_KEYS.has(n)); if (certo) this.marcar(slot === 'lab' ? 'lab' : 'aventura', slot, this.id); return { estado: 'migrado', chaves: this.mem.size, gravou: certo }; }
     if (main !== null && this.cru(this.chave(slot, 'ruim')) !== main) try { localStorage.setItem(this.chave(slot, 'ruim'), main); } catch {}
     const c = todas.find(q => !id || q.cab.id === id); if (!c) { this.preso = 'quebrado'; return { estado: 'quebrado', erro: r.erro }; }
     try { this.escrever(k, c.texto, slot); } catch {} const a = this.adotar(c.texto, c); this.bruto = this.cru(k); return a.estado === 'quebrado' ? a : { estado: 'recuperado', erro: r.erro, cab: c.cab }; }
@@ -1807,7 +1892,7 @@ const STATS = { atk: 1, hp: RULES.playerHp, aspd: 1, mspd: 1, elem: 1, crit: 0 }
 const CONFIG_ARMOR = { 1: { name: 'Armadura de Ferro Lisa', def: .4, css: '#c6cdd6', icon: 'M8 3l4 2 4-2 4 3-2 5v8l-6 2-6-2v-8L4 6zM12 5v16M6 14l6 2 6-2', text: 'Placas lisas de ferro, forjadas pelo Bram.' },
   2: { name: 'Vanguarda do Cristal do Vazio', def: .4, css: '#ff2f8a', icon: 'M12 2l5 6-5 6-5-6zM4 10l4 4-1 7-4-5zM20 10l-4 4 1 7 4-5z', text: 'Armadura em 3D do seu arquivo .glb.' },
   // passiva = CONFIG_PASSIVAS | bonus = { hp, recarga… } em partes de 1 | vulneravel = { elemento: dano a mais } (0 = preparado, desligado) | tier = Tier permanente
-  3: { name: 'Armadura Sentinela de Slime', def: .2, tier: 2, passiva: 'corpo_elastico', vulneravel: { pira: 0 }, origem: 'Fabricação, com materiais dos Slimes', css: '#b8ff33', icon: 'M12 3c1-1 3-1 3 1 0 1-1 2-1 2 4 2 6 5 6 9 0 4-3 6-8 6s-8-2-8-6c0-5 4-7 8-12zM8 13c2-2 6-2 8 0-1 4-7 4-8 0', text: 'Gelatina densa que balança quando você corre, pula e freia.' },
+  3: { name: 'Armadura Sentinela de Slime', def: .2, tier: 2, fabricada: true, passiva: 'corpo_elastico', vulneravel: { pira: 0 }, origem: 'Fabricação, com materiais dos Slimes', css: '#b8ff33', icon: 'M12 3c1-1 3-1 3 1 0 1-1 2-1 2 4 2 6 5 6 9 0 4-3 6-8 6s-8-2-8-6c0-5 4-7 8-12zM8 13c2-2 6-2 8 0-1 4-7 4-8 0', text: 'Gelatina densa que balança quando você corre, pula e freia.' },
   4: { name: 'Armadura do Lobo', def: .15, tier: 2, fabricada: true, passiva: 'instinto_caca', raridade: 'raro', css: '#9aa3b8', origem: 'Fabricação, com pelagens de lobo', icon: 'M4 3l4 4h8l4-4-1 9-7 9-7-9zM9 11h1M14 11h1M11 16h2', text: 'Couro costurado e pelo grosso, com a cabeça do lobo no ombro.' },
   5: { name: 'Armadura do Morcego da Tempestade', def: .2, tier: 3, fabricada: true, passiva: 'impulso_voltaico', raridade: 'epico', css: '#a377ea', origem: 'Fabricação, com materiais do Voltrix e da Voltriz', icon: 'M12 6l2-3 1 4 7-2-2 6 1 6-5-2-4 6-4-6-5 2 1-6-2-6 7 2 1-4z', text: 'Escamas de Voltrix em volta de um Núcleo da Tempestade.' },
   6: { name: 'Armadura do Basalsito', def: .45, tier: 3, fabricada: true, passiva: 'carapaca', raridade: 'epico', css: '#b0826a', origem: 'Fabricação, com carapaças do Basalsito', icon: 'M12 3c5 0 7 3 7 8s-3 10-7 10-7-5-7-10 2-8 7-8zM12 6v15M5 11h14M8 4L5 1M16 4l3-3', text: 'Placas de pedra com brasa por dentro.' },
@@ -1823,7 +1908,6 @@ const MascaraGolem = { tem: false, antiga: false, get equipada() { return this.t
 /* ---- ARMADURAS MODULARES (5 PEÇAS + BÔNUS DE CONJUNTO 5/5) → src/armor/ArmaduraPartes.js ----
    Cada armadura (1..7) pode ser usada completa (5/5 = bônus especial de conjunto) ou separada por peça:
    capacete, peitoral, luvas, calcas e botas. A Máscara do Golem ('golem') ocupa o slot capacete. */
-const SLOTS_ARMADURA = ['capacete', 'peitoral', 'luvas', 'calcas', 'botas'];
 const NOME_SLOT_ARMADURA = { capacete: 'Capacete', peitoral: 'Peitoral', luvas: 'Luvas', calcas: 'Calças', botas: 'Botas' };
 const CURTO_SLOT_ARMADURA = { capacete: 'Cap.', peitoral: 'Peit.', luvas: 'Luvas', calcas: 'Calç.', botas: 'Botas' };
 const PECAS_ARMADURA = {
@@ -1924,11 +2008,12 @@ const ArmaduraPartes = {
     Hud?.refresh?.();
   },
   /** O personagem tem esta armadura (ou a máscara)? Tirar (0) sempre pode. */
-  pode: id => !id || (id === 'golem' ? MascaraGolem.tem : !!CONFIG_ARMOR[id] && Posse.armadura(id)),
+  pode: (id, slot) => !id || (id === 'golem' ? slot === 'capacete' && MascaraGolem.tem :
+    slot ? Posse.peca(itemArmadura(id, slot)) : Posse.armadura(id)),
   /** Põe o conjunto id nos 5 slots (0 = tira tudo, máscara incluída). livre = Central DEV, que veste sem ter. */
   vestirConjunto(id, livre = false) {
     const n = CONFIG_ARMOR[+id] ? +id : 0; this.garantir();
-    if (!livre && this.completo() !== n && !this.pode(n)) return false;
+    if (!(livre && LS.lab) && this.completo() !== n && !this.pode(n)) return false;
     for (const s of SLOTS_ARMADURA) LOOK.pecas[s] = n;
     this.salvar(); return true;
   },
@@ -1942,7 +2027,7 @@ const ArmaduraPartes = {
     if (!SLOTS_ARMADURA.includes(slot)) return;
     this.garantir();
     const v = id === 'golem' ? 'golem' : (+id || 0);
-    if (LOOK.pecas[slot] !== v && !this.pode(v)) return false;
+    if (LOOK.pecas[slot] !== v && !this.pode(v, slot)) return false;
     LOOK.pecas[slot] = LOOK.pecas[slot] === v ? 0 : v;
     this.salvar(); return true;
   },
@@ -2003,7 +2088,7 @@ const ArmaduraPartes = {
   /** "+6% Vida máxima · −15% Gasto nas habilidades". semDef = a defesa já está escrita ao lado. */
   resumo(o, semDef) { return Object.entries(ATRIBUTOS).filter(([k]) => !(semDef && k === 'def') && abs(o[k] || 0) > 1e-9).map(([k, A]) => `${A.t(o[k])} ${A.n}`).join(' · '); },
   /** Central DEV: põe uma peça no espaço, sem exigir posse. A máscara continua exigindo. */
-  por(slot, v) { if (!SLOTS_ARMADURA.includes(slot)) return; this.garantir(); LOOK.pecas[slot] = v === 'golem' ? 'golem' : CONFIG_ARMOR[+v] ? +v : 0; this.salvar(); },
+  por(slot, v) { if (!LS.lab || !SLOTS_ARMADURA.includes(slot)) return; this.garantir(); LOOK.pecas[slot] = v === 'golem' ? 'golem' : CONFIG_ARMOR[+v] ? +v : 0; this.salvar(); },
   nomeEm(slot) {
     const v = this.de(slot);
     return v === 'golem' ? 'Máscara' : v ? (PECAS_ARMADURA[v]?.curto || '#' + v) : '—';
@@ -2017,15 +2102,11 @@ const ArmaduraPartes = {
       return `<button class="${on ? 'on' : ''}" data-a="${on ? 'atira' : ''}" data-v="${s}" title="${NOME_SLOT_ARMADURA[s]}: ${on ? this.nomeEm(s) + ' (toque para tirar)' : 'Vazio'}"><b>${CURTO_SLOT_ARMADURA[s]}</b><small>${this.nomeEm(s)}</small></button>`;
     }).join('')}</div>`;
   },
-  /** Painel de 5 peças + bônus de conjunto dentro do cartão de uma Armadura no Inventário. */
+  /** Bônus e progresso do conjunto no cartão de uma peça. */
   painelItem(id) {
     const A = PECAS_ARMADURA[id]; if (!A) return '';
-    const p = this.garantir(), n = this.contar(id), full = n === 5;
-    const botoes = SLOTS_ARMADURA.map(s => {
-      const q = A.pecas[s], on = p[s] === id, outro = p[s] && !on ? ` · usa ${this.nomeEm(s)}` : '';
-      return `<button class="${on ? 'on' : ''}" data-a="apeca" data-v="${s}:${id}"><b><span>${NOME_SLOT_ARMADURA[s]}</span><span>${Math.round((q.def + (q.extraDef || 0)) * 100)}%</span></b><small>${q.texto}${outro}</small></button>`;
-    }).join('');
-    return `<div class="armP"><small>Peças separadas (toque para vestir ou tirar cada uma)</small><div class="armG">${botoes}</div><div class="armB${full ? ' ok' : ''}"><b>Conjunto completo (${n}/5) — ${A.conjunto.nome}</b>${A.conjunto.texto}</div></div>`;
+    const n = this.contar(id);
+    return `<div class="armP"><div class="armB${n === 5 ? ' ok' : ''}"><b>${A.conjunto.nome} (${n}/5)</b>${A.conjunto.texto}</div></div>`;
   }
 };
 
@@ -4107,16 +4188,15 @@ function collide(pos, r, others, only) {
      torso > armL > forearmL > handL > leftWeaponSocket     | idem R > rightWeaponSocket
      pelvis > thighL > shinL > footL                        | idem R */
 /** Escolhas do jogador (só dados, vão para o localStorage). Cabelo, rosto e acessórios esperam as peças 3D. */
-const LOOK_DEFAULT = { gender: 0, height: 1, weight: 1, skin: '#fcc092', eyes: 8, nose: 7, mouth: 0, hair: 3, hairColor: '#7a3f2e', acc: 0, accColor: '#d8483a', armor: 2, pecas: { capacete: 2, peitoral: 2, luvas: 2, calcas: 2, botas: 2 } };   // armor: 0 = sem, 1 = Ferro Lisa, 2 = armadura do .glb
+const LOOK_DEFAULT = { gender: 0, height: 1, weight: 1, skin: '#fcc092', eyes: 8, nose: 7, mouth: 0, hair: 3, hairColor: '#7a3f2e', acc: 0, accColor: '#d8483a', armor: 0, pecas: ArmaduraPartes.vazio() };
 const LOOK = { ...LOOK_DEFAULT, pecas: { ...LOOK_DEFAULT.pecas } };
 /** Lê a aparência do perfil atual. A posse da máscara vem junto e primeiro, para nada do perfil anterior entrar na conta. */
 function loadLook(novo) { MascaraGolem.ler(); Object.assign(LOOK, LOOK_DEFAULT, { pecas: null }); let temPecas = false;
   try { const t = JSON.parse(LS.getItem('brumas-look')) || {}; for (const k in LOOK) if (k !== 'pecas' && typeof t[k] === typeof LOOK[k] && (typeof t[k] === 'number' ? isFinite(t[k]) : /^#[0-9a-f]{6}$/i.test(t[k]))) LOOK[k] = t[k];
     if (t.pecas && typeof t.pecas === 'object') { LOOK.pecas = { ...t.pecas }; temPecas = true; } } catch {}
-  try { if (!LS.getItem('athlas-armadura2')) { LOOK.armor = 2; LOOK.pecas = { capacete: 2, peitoral: 2, luvas: 2, calcas: 2, botas: 2 }; temPecas = true; LS.setItem('athlas-armadura2', '1'); }
-    if (novo) { LOOK.armor = 0; LOOK.pecas = ArmaduraPartes.vazio(); temPecas = true; LS.setItem('brumas-look', JSON.stringify(LOOK)); } } catch {}
+  try { if (novo) { LOOK.armor = 0; LOOK.pecas = ArmaduraPartes.vazio(); temPecas = true; LS.setItem('brumas-look', JSON.stringify(LOOK)); } } catch {}
   if (!temPecas) { const a = CONFIG_ARMOR[LOOK.armor] ? LOOK.armor : 0; LOOK.pecas = { capacete: MascaraGolem.antiga ? 'golem' : a, peitoral: a, luvas: a, calcas: a, botas: a }; }
-  ArmaduraPartes.garantir(); }   // a armadura nova já chega vestida, uma única vez; aventura nova (novo) começa sem armadura
+  ArmaduraPartes.garantir(); }
 loadLook(desdeInicio(PERFIL_NOVO));
 const LIMITS = { height: [.85, 1.15], weight: [.8, 1.35] };
 
@@ -9767,8 +9847,25 @@ const CONFIG_RUNES = {
   olho:   { name: 'Olho da Tempestade', add: { crit: .1 }, text: '+10% Crítico Elemental', css: '#ffb347', icon: 'M2 12c5-8 15-8 20 0-5 8-15 8-20 0zM13 8l-3 4h4l-3 4', cost: { nucleo: 2 } } };
 /* equipamentos no banco: apontam para o CONFIG de cada um. Arma, armadura ou runa nova entra sozinha */
 for (const [k, W] of Object.entries(CONFIG_WEAPONS)) addItem('arma_' + k, { nome: W.name, descricao: W.descricao || `Básico: ${W.basic.name}.`, categoria: 'armas', raridade: W.raridade || 'comum', maxStack: 1, valorComercial: 0, origem: W.origem || (W.locked) ? W.origem || 'Prêmio por vencer a Voltriz' : W.inicial ? 'Bancada de Trabalho' : '', icone: W.inicial ? itemSvg(ICONS_ITEM[k === 'manopla_madeira' ? 'manoplas_madeira' : k]) : '', iconeRegistro: W.fabricada ? 'provisorio' : '', utilizacoes: [W.basic.name, W.golpeB ? `${W.secondary.name} ou ${W.golpeB.name}` : W.secondary.name, W.mobility.name], visual: { cor: W.css || '#f6ecd9' }, propriedades: { arma: k, config: W } });
-for (const [k, A] of Object.entries(CONFIG_ARMOR)) addItem('armadura_' + k, { nome: A.name, descricao: '', categoria: 'armaduras', raridade: A.raridade || ['comum', 'epico', 'raro'][k - 1] || 'raro', maxStack: 1, valorComercial: 0, origem: A.origem || '', iconeRegistro: A.fabricada ? 'provisorio' : '', utilizacoes: [], visual: { cor: A.css }, propriedades: { armadura: +k, config: A } });
-for (const [k, A] of Object.entries(CONFIG_ARMOR)) Object.defineProperties(ITEMS['armadura_' + k], { descricao: { get: () => A.text, enumerable: true, configurable: true }, utilizacoes: { get: () => [`Reduz ${Math.round(A.def * 100)}% do dano recebido com as 5 peças`, ...A.notas], enumerable: true, configurable: true } });
+const ICONES_PECAS_ARMADURA = {
+  capacete: 'M7 25v-4a17 17 0 0 1 34 0v13l-9 8h-7v-9H16v8l-9-7z',
+  luvas: 'M12 43L7 30l-3-7 4-3 6 7V9h5v13h2V5h5v17h2V9h5v15h2V14h5v17l-8 12z',
+  calcas: 'M10 5h28l3 37H27l-3-21-3 21H7z',
+  botas: 'M19 5h19v29l5 4v5H5v-9l14-6z'
+};
+for (const [k, A] of Object.entries(CONFIG_ARMOR)) for (const slot of SLOTS_ARMADURA) {
+  const id = itemArmadura(k, slot), peca = PECAS_ARMADURA[k].pecas[slot];
+  const icone = slot === 'peitoral' ? ICONS_ITEM['armadura_' + k] : A.css + ' ' + ICONES_PECAS_ARMADURA[slot];
+  const item = addItem(id, {
+    nome: NOME_SLOT_ARMADURA[slot] + ' · ' + PECAS_ARMADURA[k].curto,
+    categoria: 'armaduras', raridade: A.raridade || ['comum','epico','raro'][k - 1] || 'raro',
+    maxStack: 1, tier: A.tier || 1, origem: A.origem || (k === '2' ? 'Equipamento de aventuras antigas' : ''),
+    icone: itemSvg(icone), iconeRegistro: 'provisorio', visual: { cor: A.css, conjunto: +k, slot },
+    propriedades: { armadura: +k, espaco: slot, config: A, atributos: peca }
+  });
+  Object.defineProperty(item, 'descricao', { get: () => peca.texto, enumerable: true });
+}
+
 for (const [k, R] of Object.entries(CONFIG_RUNES)) { addItem('runa_' + k, { nome: R.name, descricao: `${R.text} enquanto estiver equipada.`, categoria: 'runas', raridade: R.cost.nucleo ? 'epico' : 'raro', maxStack: 1, valorComercial: 0, origem: 'Forjada em Aprimoramentos', utilizacoes: [R.text], visual: { cor: R.css }, icone: runeSvg(R), iconeRegistro: 'provisorio', propriedades: { runa: k, config: R } }); for (const m in R.cost) ITEMS[m].receitasRelacionadas.push('runa_' + k); }
 
 /** MOCHILA: quantos o jogador tem de cada item do banco, o que é novo e em que ordem chegou. → src/progress/Bag.js */
@@ -9781,7 +9878,7 @@ const Bag = { V: 1, novos: new Set(), ordem: [], prot: new Set(),
   proteger(id) { this.prot[this.prot.has(id) ? 'delete' : 'add'](id); this.store(); },
   clear() { this.novos.clear(); this.prot.clear(); this.ordem = []; save('athlas-itens', null); this.dot(); },
   /** Quantidade de qualquer item do banco, venha ele de onde vier. */
-  count(id) { const p = ITEMS[id].propriedades; return p.arma ? +(Posse.arma(p.arma) || (P.weapon === p.arma && !Treino.prova)) : p.armadura ? +Posse.armadura(p.armadura) : p.mascara ? +MascaraGolem.tem : p.runa ? +Prog.runes.includes(p.runa) : Prog.items[id] || 0; },
+  count(id) { const p = ITEMS[id].propriedades; return p.arma ? +(Posse.arma(p.arma) || (P.weapon === p.arma && !Treino.prova)) : p.armadura ? +Posse.peca(id) : p.mascara ? +MascaraGolem.tem : p.runa ? +Prog.runes.includes(p.runa) : Prog.items[id] || 0; },
   /** Acabou de chegar: vai para o topo da ordem e ganha o ponto de novo. */
   mark(id) { this.novos.add(id); if (this.ordem[0] !== id) this.ordem = [id, ...this.ordem.filter(k => k !== id)]; this.store(); this.dot(); Receitas.check(); },
   seen(id) { if (id ? this.novos.delete(id) : this.novos.size) { if (!id) this.novos.clear(); this.store(); this.dot(); } },
@@ -9862,14 +9959,25 @@ for (const [arma,id] of Object.entries(RECEITA_ARMA)) {
 /* EQUIPAMENTOS DE CRIATURAS. Fabricação pessoal: estacaoExigida (couro, gelatina, fibra e madeira na Bancada; metal e pedra na Bigorna). Serviço do Bram: mesma receita + SERVICOS_PAGOS.
    Desbloqueio: o primeiro material da criatura revela; ter descoberto todos os ingredientes libera. especial = exigências a mais (ver EXIGENCIAS). */
 const receitaCriatura = (id, item, criaturas, ingredientes, estacao, tempo, especial = []) => addReceita(id, 'criaturas', item, ingredientes, [estacao], null, tempo, { condicaoDesbloqueio: { tipo: 'criatura', criaturas, exige: [...especial, ...Object.keys(ingredientes).map(alvo => ({ tipo: 'material', alvo }))] } });
-receitaCriatura('armadura_sentinela', 'armadura_3', ['slime_verde'], { gelatina_slime: 20, nucleo_slime: 1, tecido: 3 }, 'bancada', 5);
+function receitasArmadura(conjunto, criaturas, ingredientes, estacao, tempo, especial = []) {
+  const partes = Object.entries(ingredientes).map(([id, n]) =>
+    [id, n === 1 ? [0, 1, 0, 0, 0] : dividirArmadura(n)]);
+  const exige = [...especial, ...Object.keys(ingredientes).map(alvo => ({ tipo: 'material', alvo }))];
+  SLOTS_ARMADURA.forEach((slot, i) => {
+    const id = itemArmadura(conjunto, slot);
+    const custo = Object.fromEntries(partes.filter(([, n]) => n[i] > 0).map(([k, n]) => [k, n[i]]));
+    addReceita(id, 'criaturas', id, custo, [estacao], null, tempo / 5,
+      { condicaoDesbloqueio: { tipo: 'criatura', criaturas, exige } });
+  });
+}
+receitasArmadura(3, ['slime_verde'], { gelatina_slime: 20, nucleo_slime: 1, tecido: 3 }, 'bancada', 5);
 receitaCriatura('manoplas_slime', 'arma_manopla_slime', ['slime_verde'], { gelatina_slime: 12, nucleo_slime: 1, couro: 2 }, 'bancada', 4);
-receitaCriatura('armadura_lobo', 'armadura_4', ['lobo'], { pelagem_lobo: 12, couro: 6, corda: 4 }, 'bancada', 5);
+receitasArmadura(4, ['lobo'], { pelagem_lobo: 12, couro: 6, corda: 4 }, 'bancada', 5);
 receitaCriatura('adagas_lupinas', 'arma_adagas_lupinas', ['lobo'], { presa: 6, lingote_ferro: 3, couro: 2 }, 'bigorna', 4);
-receitaCriatura('armadura_mata', 'armadura_7', ['primata_moita'], { pelagem_vegetal: 12, fibra_resistente: 8, tecido: 3 }, 'bancada', 5);
+receitasArmadura(7, ['primata_moita'], { pelagem_vegetal: 12, fibra_resistente: 8, tecido: 3 }, 'bancada', 5);
 receitaCriatura('arco_silvestre', 'arma_arco_silvestre', ['primata_moita'], { madeira_tratada: 5, fibra_resistente: 6, tendao: 2 }, 'bancada', 4);
-receitaCriatura('armadura_tempestade', 'armadura_5', ['voltrix', 'voltriz'], { escama: 15, membrana_morcego: 6, nucleo: 1 }, 'bigorna', 6, [{ tipo: 'chefe', alvo: 'voltriz' }]);
-receitaCriatura('armadura_besouro', 'armadura_6', ['besouro_basalto'], { carapaca_basalto: 15, lingote_ferro: 6, couro: 4 }, 'bigorna', 6, [{ tipo: 'derrota', alvo: 'besouro_basalto', n: 1 }]);
+receitasArmadura(5, ['voltrix', 'voltriz'], { escama: 15, membrana_morcego: 6, nucleo: 1 }, 'bigorna', 6, [{ tipo: 'chefe', alvo: 'voltriz' }]);
+receitasArmadura(6, ['besouro_basalto'], { carapaca_basalto: 15, lingote_ferro: 6, couro: 4 }, 'bigorna', 6, [{ tipo: 'derrota', alvo: 'besouro_basalto', n: 1 }]);
 receitaCriatura('manoplas_basalto', 'arma_manopla_basalto', ['besouro_basalto'], { carapaca_basalto: 8, chifre_resistente: 2, lingote_ferro: 4 }, 'bigorna', 5);
 // runas: a receita aponta para o mesmo custo de CONFIG_RUNES, então Aprimoramentos e Fabricação nunca se contradizem
 for (const [k, R] of Object.entries(CONFIG_RUNES)) addReceita('runa_' + k, 'runas', 'runa_' + k, R.cost, ['manual'], null, 0);
@@ -9947,7 +10055,7 @@ const Craft = { job: null,
   update(dt) { const j = this.job; if (!j) return; j.t += dt; let any = false; while (this.job === j && j.t >= j.dur) { j.t -= j.dur; if (!this.make(RECEITAS[j.id])) { this.stop('Faltam materiais'); any = true; break; } any = true; if (++j.feito >= j.n) { this.job = null; this.done(j); break; } if (j.dur) Sound.playCraft(j.est); } if (any && Menu.open) Menu.draw(); else this.bar(); },
   /** A transação. Não há espera nem evento no meio: ou acontece inteira ou não acontece. */
   make(r) { if (this.falta(r)) return false; if (!opt.craftFree && !opt.matInf) for (const [k, n] of this.custo(r)) Prog.items[k] -= n;
-    const p = ITEMS[r.itemProduzido].propriedades; if (p.runa) { Prog.runes.push(p.runa); Bag.mark(r.itemProduzido); } else if (p.arma) { GolpeInicial.ganhar(p.arma); Bag.mark(r.itemProduzido); } else if (p.armadura) { Posse.dar('armaduras', p.armadura); Bag.mark(r.itemProduzido); } else Prog.give(r.itemProduzido, r.quantidadeProduzida); Receitas.fez(r.id); Vivencia.fabricou(r.id); Prog.save(); if (ITEMS[r.itemProduzido].maxStack === 1 && Receitas.rastro === r.id) Receitas.track(r.id); Salvador.pedir('fabricar'); return true; },
+    const p = ITEMS[r.itemProduzido].propriedades; if (p.runa) { Prog.runes.push(p.runa); Bag.mark(r.itemProduzido); } else if (p.arma) { GolpeInicial.ganhar(p.arma); Bag.mark(r.itemProduzido); } else if (p.armadura) Loja.receber(ITEMS[r.itemProduzido], 1); else Prog.give(r.itemProduzido, r.quantidadeProduzida); Receitas.fez(r.id); Vivencia.fabricou(r.id); Prog.save(); if (ITEMS[r.itemProduzido].maxStack === 1 && Receitas.rastro === r.id) Receitas.track(r.id); Salvador.pedir('fabricar'); return true; },
   done(j) { const r = RECEITAS[j.id], n = j.feito * r.quantidadeProduzida; Tutorial.fez('fabricar', j.id); Cozinha.depois(r); Sound.playItem(); Hud.items([[r.itemProduzido, n]]); if (Menu.open) Menu.toast(`+${ITEMS[r.itemProduzido].conta(n)}`); },
   /** Interrompe. O que já saiu fica; a unidade no meio não gastou nada. */
   stop(why) { const j = this.job; if (!j) return; this.job = null; if (j.feito) this.done(j); else if (why && Menu.open) Menu.toast(why); },
@@ -10102,21 +10210,21 @@ const GATILHOS = { basico: 'Acerto do ataque básico', combo: 'Fim do combo', sk
 const CONFIG_PASSIVAS = {
   contragolpe: { id: 'contragolpe', nome: 'Contragolpe', origem: 'arma_adagas_velho_cacador', condicao: 'esquiva', intensidade: .5, duracao: 1.6, recargaInterna: 0, maxAcumulos: 1, indicadorVisual: 'pulso', remocao: 'usar, desequipar ou 1,6 s',
     texto: 'Depois de esquivar, o próximo golpe básico bate 25% mais forte. Se a esquiva foi no meio do golpe de alguém, 50%.' },
-  corpo_elastico: { id: 'corpo_elastico', nome: 'Corpo Elástico', origem: 'armadura_3', condicao: 'dano', intensidade: .5, duracao: 0, recargaInterna: 15, maxAcumulos: 1, indicadorVisual: 'recarga', remocao: 'desequipar', alcance: 2.8, empurra: 7,
+  corpo_elastico: { id: 'corpo_elastico', nome: 'Corpo Elástico', origem: itemArmadura(3, 'peitoral'), condicao: 'dano', intensidade: .5, duracao: 0, recargaInterna: 15, maxAcumulos: 1, indicadorVisual: 'recarga', remocao: 'desequipar', alcance: 2.8, empurra: 7,
     texto: 'A cada 15 s, o próximo golpe tira metade do dano e solta uma onda que afasta os inimigos.' },
   impacto_elastico: { id: 'impacto_elastico', nome: 'Impacto Elástico', origem: 'arma_manopla_slime', condicao: 'combo', intensidade: .4, duracao: 2.5, recargaInterna: 1, maxAcumulos: 1, indicadorVisual: 'pulso', remocao: 'desequipar', alcance: 3.4,
     texto: 'O último soco do combo solta uma onda de gelatina que deixa os inimigos 40% mais lentos por 2,5 s.' },
-  instinto_caca: { id: 'instinto_caca', nome: 'Instinto de Caça', origem: 'armadura_4', condicao: 'basico', intensidade: .04, duracao: 4, recargaInterna: 0, maxAcumulos: 3, indicadorVisual: 'acumulos', remocao: 'desequipar ou 4 s sem acertar',
+  instinto_caca: { id: 'instinto_caca', nome: 'Instinto de Caça', origem: itemArmadura(4, 'peitoral'), condicao: 'basico', intensidade: .04, duracao: 4, recargaInterna: 0, maxAcumulos: 3, indicadorVisual: 'acumulos', remocao: 'desequipar ou 4 s sem acertar',
     texto: 'Cada ataque básico que acerta dá +4% de velocidade de ataque por 4 s, até 3 vezes.' },
   cacador: { id: 'cacador', nome: 'Caçador', origem: 'arma_adagas_lupinas', condicao: 'basico', intensidade: .1, duracao: 0, recargaInterna: 0, maxAcumulos: 1, indicadorVisual: 'pulso', remocao: 'desequipar', limiar: .3,
     texto: '+10% de dano contra inimigos com menos de 30% da vida.' },
-  impulso_voltaico: { id: 'impulso_voltaico', nome: 'Impulso Voltaico', origem: 'armadura_5', condicao: 'esquiva', intensidade: 34, duracao: 5, recargaInterna: 3, maxAcumulos: 1, indicadorVisual: 'carga', remocao: 'desequipar, acertar ou 5 s', choque: 1.5,
+  impulso_voltaico: { id: 'impulso_voltaico', nome: 'Impulso Voltaico', origem: itemArmadura(5, 'peitoral'), condicao: 'esquiva', intensidade: 34, duracao: 5, recargaInterna: 3, maxAcumulos: 1, indicadorVisual: 'carga', remocao: 'desequipar, acertar ou 5 s', choque: 1.5,
     texto: 'Depois de usar a habilidade de movimento, o próximo ataque básico que acerta solta uma descarga elétrica.' },
-  carapaca: { id: 'carapaca', nome: 'Carapaça', origem: 'armadura_6', condicao: 'dano', intensidade: .25, duracao: 3, recargaInterna: 0, maxAcumulos: 1, indicadorVisual: 'guarda', remocao: 'desequipar, proteger de um golpe ou 3 s andando', espera: 2, frente: 65,
+  carapaca: { id: 'carapaca', nome: 'Carapaça', origem: itemArmadura(6, 'peitoral'), condicao: 'dano', intensidade: .25, duracao: 3, recargaInterna: 0, maxAcumulos: 1, indicadorVisual: 'guarda', remocao: 'desequipar, proteger de um golpe ou 3 s andando', espera: 2, frente: 65,
     texto: 'Parado por 2 s, o próximo golpe que vier pela frente tira 25% menos do que passaria da armadura. Pelas costas não protege.' },
   impacto_sismico: { id: 'impacto_sismico', nome: 'Impacto Sísmico', origem: 'arma_manopla_basalto', condicao: 'combo', intensidade: 28, duracao: 0, recargaInterna: 1, maxAcumulos: 1, indicadorVisual: 'pulso', remocao: 'desequipar', alcance: 3.2,
     texto: 'O último soco do combo treme o chão e quebra mais a postura de quem está em volta. Não dá dano a mais.' },
-  agilidade_selvagem: { id: 'agilidade_selvagem', nome: 'Agilidade Selvagem', origem: 'armadura_7', condicao: 'sai', intensidade: .2, duracao: 0, recargaInterna: 0, maxAcumulos: 1, indicadorVisual: 'sprint', remocao: 'desequipar ou entrar em combate', regen: .15,
+  agilidade_selvagem: { id: 'agilidade_selvagem', nome: 'Agilidade Selvagem', origem: itemArmadura(7, 'peitoral'), condicao: 'sai', intensidade: .2, duracao: 0, recargaInterna: 0, maxAcumulos: 1, indicadorVisual: 'sprint', remocao: 'desequipar ou entrar em combate', regen: .15,
     texto: 'Fora de combate, o sprint gasta 20% menos estamina e ela volta 15% mais rápido.' },
   cacador_silvestre: { id: 'cacador_silvestre', nome: 'Caçador Silvestre', origem: 'arma_arco_silvestre', condicao: 'mira', intensidade: .5, duracao: 0, recargaInterna: 0, maxAcumulos: 1, indicadorVisual: 'mira', remocao: 'desequipar ou soltar a corda',
     texto: 'Com a corda puxada, você perde só metade da velocidade que perderia.' },
@@ -10458,11 +10566,18 @@ const ARMAS_INICIAIS = Object.keys(CONFIG_WEAPONS).filter(k => CONFIG_WEAPONS[k]
 /** O que o jogador tem de equipamento. tudo = o conjunto completo que o jogo sempre deu; as listas somam o que foi ganho ou fabricado. */
 const Posse = { tudo: true, armas: new Set(), armaduras: new Set(), essencias: new Set(), vendidas: new Set(),
   arma: k => CONFIG_WEAPONS[k]?.locked ? Reward.on : Posse.vendidas.has('armas:' + k) ? false : Posse.armas.has(k) || (Posse.tudo && !CONFIG_WEAPONS[k]?.inicial && !CONFIG_WEAPONS[k]?.fabricada),
-  armadura: k => !Posse.vendidas.has('armaduras:' + k) && ((Posse.tudo && !CONFIG_ARMOR[k]?.fabricada) || Posse.armaduras.has(+k)),
+  peca: id => Posse.armaduras.has(id) && !Posse.vendidas.has('armaduras:' + id),
+  armadura: k => SLOTS_ARMADURA.every(slot => Posse.peca(itemArmadura(k, slot))),
   essencia: k => Ordem.trava ? k === Ordem.pacto : Posse.tudo || Posse.essencias.has(k),
   /** Dá um equipamento de vez. tipo = 'armas', 'armaduras' ou 'essencias'. É por aqui que história, chefes e fabricação entregam. */
-  dar(tipo, k) { this[tipo].add(tipo === 'armaduras' ? +k : k); this.vendidas.delete(tipo + ':' + k); if (tipo === 'armas') Maestria.ver(k); Treino.store(); Hud.refresh(); Salvador.pedir('recompensa'); },
-  tirar(tipo, k) { this[tipo].delete(tipo === 'armaduras' ? +k : k); this.vendidas.add(tipo + ':' + k); Treino.store(); Hud.refresh(); },
+  dar(tipo, k) { this[tipo].add(k); this.vendidas.delete(tipo + ':' + k); if (tipo === 'armas') Maestria.ver(k); Treino.store(); Hud.refresh(); Salvador.pedir('recompensa'); },
+  tirar(tipo, k) {
+    if (tipo === 'armaduras') {
+      const p = ITEMS[k]?.propriedades;
+      if (!p?.espaco) return;
+      if (ArmaduraPartes.de(p.espaco) === p.armadura) ArmaduraPartes.tirarSlot(p.espaco);
+    }
+    this[tipo].delete(k); this.vendidas.add(tipo + ':' + k); Treino.store(); Hud.refresh(); },
   /** Esta skill pertence a algo que o jogador tem (ou está usando agora)? */
   skill(id) { const d = id.split('.')[0]; if (Identidade.ehEsquiva(id)) return Maestria.usaUniversal(P.weapon) && id === Identidade.idEsquiva(P.weapon); return CONFIG_WEAPONS[d] ? this.arma(d) || P.weapon === d : this.essencia(d) || P.essence === d; },
   /** Arma para pôr na mão quando a atual deixa de existir. */
@@ -10594,7 +10709,7 @@ const Treino = { V: 1, ativo: false, arma: null, quando: 0, prova: null, defesa:
   load(novo) { Interface.sim = Interface.kit = null; Interface.tudo = false; Interface.k = ''; DevInterface.etapa = ''; Mestres.load(); GolpeInicial.load(novo); Object.assign(this, { ativo: false, arma: null, quando: 0, prova: null, defesa: false, fab: null, provas: new Set() }); Posse.tudo = true; for (const k of ['armas', 'armaduras', 'essencias', 'vendidas']) Posse[k].clear();
     if (desdeInicio(novo)) { this.ativo = true; Posse.tudo = false; return this.store(); }
     try { const d = JSON.parse(load('athlas-treino')); if (d?.v !== 1) return; Mestres.load(d.mestres); this.arma = ARMAS_INICIAIS.includes(d.arma) ? d.arma : null; this.ativo = !!d.ativo && !this.arma; this.quando = +d.quando || 0; Posse.tudo = d.tudo !== false; for (const k of Array.isArray(d.provas) ? d.provas : []) if (ARMAS_INICIAIS.includes(k)) this.provas.add(k);
-      for (const [k, ok] of [['armas', q => CONFIG_WEAPONS[q]], ['armaduras', q => CONFIG_ARMOR[q]], ['essencias', q => CONFIG_ELEMENTS[q]]]) for (const q of Array.isArray(d[k]) ? d[k] : []) if (ok(q)) Posse[k].add(q); for (const q of Array.isArray(d.vendidas) ? d.vendidas : []) if (/^(armas|armaduras):\w+$/.test(q)) Posse.vendidas.add(q); if (this.arma && !Posse.vendidas.has('armas:' + this.arma)) Posse.armas.add(this.arma); } catch {} },
+      for (const [k, ok] of [['armas', q => CONFIG_WEAPONS[q]], ['armaduras', q => ITEMS[q]?.propriedades?.espaco], ['essencias', q => CONFIG_ELEMENTS[q]]]) for (const q of Array.isArray(d[k]) ? d[k] : []) if (ok(q)) Posse[k].add(q); for (const q of Array.isArray(d.vendidas) ? d.vendidas : []) if ((typeof q === 'string' && (/^armas:\w+$/.test(q) || /^armaduras:armadura_[1-7]_(capacete|peitoral|luvas|calcas|botas)$/.test(q)))) Posse.vendidas.add(q); if (this.arma && !Posse.vendidas.has('armas:' + this.arma)) Posse.armas.add(this.arma); } catch {} },
   store() { save('athlas-treino', JSON.stringify({ v: this.V, mestres: Mestres.S, ativo: this.ativo, arma: this.arma, quando: this.quando, tudo: Posse.tudo, armas: [...Posse.armas], armaduras: [...Posse.armaduras], essencias: [...Posse.essencias], ...(this.provas.size && { provas: [...this.provas] }), ...(Posse.vendidas.size && { vendidas: [...Posse.vendidas] }) })); },
 
   /* ---- suportes: arma emprestada ---- */
@@ -14504,7 +14619,7 @@ const Menu = { get test() { return Prog.test && LS.lab; }, open: false, tab: 0, 
         : `${um ? '' : `<div class="qt">${bt('qn', -1, '−', `aria-label="Menos" ${n > 1 ? '' : 'disabled'}`)}<output aria-label="Quantidade">${n}</output>${bt('qn', 1, '+', `aria-label="Mais" ${n < mx ? '' : 'disabled'}`)}</div>`}<div class="fb">${bt('fab', r.id, f || (um || n === 1 ? 'Fabricar' : `Fabricar ${n}`), `class="go" ${f ? 'disabled' : ''}`)}${um ? '' : bt('fabmax', r.id, mx > 1 ? `Máximo (${mx})` : 'Máximo', mx > 0 && !f ? '' : 'disabled')}</div>`}
       <div class="fb">${bt('cfav', r.id, fav ? '★ Favorita' : '☆ Favoritar', `aria-pressed="${fav}"`)}${bt('rast', r.id, ras ? 'Parar de rastrear' : 'Rastrear materiais', `aria-pressed="${ras}"`)}</div></aside>`; },
   /** Está em uso agora? */
-  worn(i) { const p = i.propriedades; return p.arma ? P.weapon === p.arma : p.armadura ? ArmaduraPartes.contar(p.armadura) > 0 : p.mascara ? MascaraGolem.equipada : p.runa ? Prog.eq.includes(p.runa) : false; },
+  worn(i) { const p = i.propriedades; return p.arma ? P.weapon === p.arma : p.armadura ? ArmaduraPartes.de(p.espaco) === p.armadura : p.mascara ? MascaraGolem.equipada : p.runa ? Prog.eq.includes(p.runa) : false; },
   icon(d) { return d.vazio ? ICON.vazio : d.icone ? ICON[d.icone] : d.ess ? (d.as === 'ultimate' ? ICON.star : ICON[d.ess]) : d.kind === 'dash' ? ICON.dash : d.kind === 'projectile' ? (d.shot.count ? ICON.fan : ICON.line) : ICON[d.zone.shape]; },
   css: d => d.ess ? CONFIG_ELEMENTS[d.ess].css : d.color ? '#ffe600' : '#f6ecd9',
   /** Cartão de uma skill. Bloqueada continua tocável, só para explicar o motivo. */
@@ -15765,12 +15880,14 @@ const Bestiario = { V: 1, D: {}, qt: 0, sujo: 0,
 
 /* ---- RELAÇÕES FUTURAS: só metadados. Nenhuma receita sai daqui. ---- */
 /** Que equipamento cada criatura e material ajuda a fabricar. item = já existe no jogo (ver EQUIP_CRIATURAS); sem item, fica para um dia. criaturas que ainda não existem no jogo ficam em faltam. */
+const relacoesArmadura = (id, dados) => Object.fromEntries(itensArmadura(id).map(item =>
+  [item, { ...dados, item, nome: ITEMS[item].nome }]));
 const RELACOES_FUTURAS = {
-  armadura_sentinela: { nome: 'Armadura Sentinela de Slime', item: 'armadura_3', criaturas: ['slime_verde'], materiais: ['gelatina_slime', 'nucleo_slime'] }, manoplas_slime: { nome: 'Manoplas de Slime', item: 'arma_manopla_slime', criaturas: ['slime_verde'], materiais: ['gelatina_slime', 'nucleo_slime'] },
-  armadura_lobo: { nome: 'Armadura do Lobo', item: 'armadura_4', criaturas: ['lobo'], materiais: ['pelagem_lobo'] }, adagas_lupinas: { nome: 'Adagas Lupinas', item: 'arma_adagas_lupinas', criaturas: ['lobo'], materiais: ['presa'] },
-  armadura_tempestade: { nome: 'Armadura do Morcego da Tempestade', item: 'armadura_5', criaturas: ['voltrix', 'voltriz'], materiais: ['escama', 'membrana_morcego', 'nucleo'] }, presas_tempestade: { nome: 'Presas da Tempestade', criaturas: ['voltrix', 'voltriz'], materiais: ['presa_sonica', 'fragmento_voltaico', 'nucleo'], item: 'arma_presas', jaExiste: 'arma_presas' },
-  armadura_besouro: { nome: 'Armadura do Basalsito', item: 'armadura_6', criaturas: ['besouro_basalto'], materiais: ['carapaca_basalto'] }, manoplas_basalto: { nome: 'Manoplas de Basalto', item: 'arma_manopla_basalto', criaturas: ['besouro_basalto'], materiais: ['carapaca_basalto', 'chifre_resistente'] },
-  armadura_mata: { nome: 'Armadura da Mata', item: 'armadura_7', criaturas: ['primata_moita'], materiais: ['pelagem_vegetal', 'fibra_resistente'] }, arco_silvestre: { nome: 'Arco Silvestre', item: 'arma_arco_silvestre', criaturas: ['primata_moita'], materiais: ['fibra_resistente'] },
+  ...relacoesArmadura(3, { nome: 'Armadura Sentinela de Slime', criaturas: ['slime_verde'], materiais: ['gelatina_slime', 'nucleo_slime'] }), manoplas_slime: { nome: 'Manoplas de Slime', item: 'arma_manopla_slime', criaturas: ['slime_verde'], materiais: ['gelatina_slime', 'nucleo_slime'] },
+  ...relacoesArmadura(4, { nome: 'Armadura do Lobo', criaturas: ['lobo'], materiais: ['pelagem_lobo'] }), adagas_lupinas: { nome: 'Adagas Lupinas', item: 'arma_adagas_lupinas', criaturas: ['lobo'], materiais: ['presa'] },
+  ...relacoesArmadura(5, { nome: 'Armadura do Morcego da Tempestade', criaturas: ['voltrix', 'voltriz'], materiais: ['escama', 'membrana_morcego', 'nucleo'] }), presas_tempestade: { nome: 'Presas da Tempestade', criaturas: ['voltrix', 'voltriz'], materiais: ['presa_sonica', 'fragmento_voltaico', 'nucleo'], item: 'arma_presas', jaExiste: 'arma_presas' },
+  ...relacoesArmadura(6, { nome: 'Armadura do Basalsito', criaturas: ['besouro_basalto'], materiais: ['carapaca_basalto'] }), manoplas_basalto: { nome: 'Manoplas de Basalto', item: 'arma_manopla_basalto', criaturas: ['besouro_basalto'], materiais: ['carapaca_basalto', 'chifre_resistente'] },
+  ...relacoesArmadura(7, { nome: 'Armadura da Mata', criaturas: ['primata_moita'], materiais: ['pelagem_vegetal', 'fibra_resistente'] }), arco_silvestre: { nome: 'Arco Silvestre', item: 'arma_arco_silvestre', criaturas: ['primata_moita'], materiais: ['fibra_resistente'] },
   // linhas futuras: sem item, sem receita e sem aparecer para o jogador. O motivo do bloqueio é calculado por EquipCriaturas.futuras()
   armadura_pantano: { nome: 'Armadura do Pântano', conjunto: 'pantano', categoria: 'armaduras', criaturas: ['gamba_mimico'], materiais: ['pelagem_pantano', 'cauda_mimica'] }, foice_venenosa: { nome: 'Foice Venenosa', conjunto: 'pantano', categoria: 'armas', tipo: 'foice_combate', criaturas: ['gamba_mimico'], materiais: ['glandula_venenosa', 'cauda_mimica'] },
   armadura_coruja: { nome: 'Armadura da Coruja do Vento', conjunto: 'coruja', categoria: 'armaduras', criaturas: [], materiais: [], faltam: ['Kóru'] }, besta_coruja: { nome: 'Besta da Coruja', conjunto: 'coruja', categoria: 'armas', tipo: 'besta', criaturas: [], materiais: [], faltam: ['Kóru'] },
@@ -16034,7 +16151,7 @@ Object.assign(Menu, { mf: 'principais', ms: '',
   chave(k, n, d) { return `<button class="ec" data-a="orsw" data-v="${k}" role="switch" aria-checked="${Orienta[k]}"><i></i><span>${n}: ${Orienta[k] ? 'ligado' : 'desligado'}<small>${d}</small></span></button>`; },
   dicas() { const L = Object.keys(DICAS_JOGO).filter(k => Orienta.vistas[k]); return `<div class="orc">${this.chave('dicas', 'Mostrar dicas novas', 'Uma vez cada, só em momentos calmos')}${this.chave('auto', 'Seguir a história sozinho', 'Sem escolha sua, a seta vai à próxima missão')}</div><div class="orl">${L.map(k => { const D = DICAS_JOGO[k]; return `<article>${D.icone()}<div><b>${D.nome}</b><p>${D.texto()}</p></div><button data-a="orver" data-v="${k}">${Orienta.fila.includes(k) ? 'Vai aparecer' : 'Ver na tela'}</button></article>`; }).join('') || '<p class="mn">Nenhuma dica ainda. Elas aparecem na primeira vez de cada coisa.</p>'}</div>`; },
   /** O QUE FAZER: só o que ainda falta neste save. */
-  fazer() { const L = Sugestoes.lista(), abre = { obras: 'mobr' }, ico = { obras: () => ICONE_OBRA, horta: () => ITEMS.cenoura.icone, pesca: () => ITEMS.vara_pesca?.icone, amizade: () => ITEMS.fruta.icone, armas: () => ITEMS['arma_' + (P.weapon || 'espada_madeira')].icone, equipar: () => ITEMS.armadura_3.icone, encomendas: () => ITEMS.corda.icone, recursos: () => ITEMS.pedra.icone, regioes: () => svg('M9 4L3 6v14l6-2 6 2 6-2V4l-6 2zM9 4v14M15 6v14') }; return `<p class="orp">${Orienta.capitulo ? 'Você concluiu a história disponível neste capítulo.' : 'A história continua: há missão principal em andamento.'} ${L.length ? 'Por aqui ainda há o que fazer:' : 'Você fez tudo o que existe por enquanto.'}</p><div class="orl">${L.map(q => `<article>${ico[q.id]?.() || ICONE_MISSAO}<div><b>${q.nome}</b><p>${q.texto}</p></div>${abre[q.id] ? `<button data-a="${abre[q.id]}">Ver</button>` : ''}</article>`).join('')}</div>`; },
+  fazer() { const L = Sugestoes.lista(), abre = { obras: 'mobr' }, ico = { obras: () => ICONE_OBRA, horta: () => ITEMS.cenoura.icone, pesca: () => ITEMS.vara_pesca?.icone, amizade: () => ITEMS.fruta.icone, armas: () => ITEMS['arma_' + (P.weapon || 'espada_madeira')].icone, equipar: () => ITEMS[itemArmadura(3, 'peitoral')].icone, encomendas: () => ITEMS.corda.icone, recursos: () => ITEMS.pedra.icone, regioes: () => svg('M9 4L3 6v14l6-2 6 2 6-2V4l-6 2zM9 4v14M15 6v14') }; return `<p class="orp">${Orienta.capitulo ? 'Você concluiu a história disponível neste capítulo.' : 'A história continua: há missão principal em andamento.'} ${L.length ? 'Por aqui ainda há o que fazer:' : 'Você fez tudo o que existe por enquanto.'}</p><div class="orl">${L.map(q => `<article>${ico[q.id]?.() || ICONE_MISSAO}<div><b>${q.nome}</b><p>${q.texto}</p></div>${abre[q.id] ? `<button data-a="${abre[q.id]}">Ver</button>` : ''}</article>`).join('')}</div>`; },
   /** Se esta é a missão focada, diz para onde a seta aponta e oferece o mapa. */
   rumo(m) { if (Guia.foco !== m.id || Guia.segue !== 'missao' || !Guia.pode(m.id)) return Guia.pode(m.id) ? `<button data-a="mseg" data-v="${m.id}">Seguir com a seta</button>` : ''; Guia.mirar(); const a = Guia.alvo; const solta = Guia.man && Orienta.auto ? '<button data-a="mauto">Voltar ao automático</button>' : ''; return !a ? `<p class="navr">Sem um lugar certo: veja os objetivos abaixo.</p>${solta}` : a.oculto ? `<p class="navr">O destino fica numa região ainda não descoberta. A seta dá o rumo.</p>${solta}` : `<p class="navr">Seta em ${a.via || (a.tipo === 'npc' ? a.nome : 'um lugar')}, a ${Math.round(hypot(a.p.x - P.pos.x, a.p.z - P.pos.z))} m</p>${Portao.mapa ? '<button data-a="mver" class="go">Ver no mapa</button>' : ''}${solta}`; },
   /** RECONSTRUÇÃO: as seis construções e o que cada uma ainda precisa. */
@@ -16080,7 +16197,7 @@ const PRECOS = { ...Object.fromEntries(EQUIP_MONTARIA.map(e => [e[0], e[6]])),
   arma_espada: [150, 420], arma_adagas: [160, 450], arma_lanca: [170, 480], arma_katana: [180, 500], arma_foice_combate: [190, 520], arma_manopla: [160, 450], arma_pistola: [220, 620], arma_besta: [220, 620], armadura_1: [200, 580], arma_manopla_slime: [120, 420], arma_adagas_lupinas: [150, 520], armadura_4: [200, 700], armadura_5: [380, 1300], armadura_6: [480, 1700], arma_manopla_basalto: [330, 1150], armadura_7: [220, 760], arma_arco_silvestre: [180, 620],
   runa_lamina: [55, 170], runa_botas: [55, 170], runa_vigor: [70, 210], runa_pulso: [80, 240], runa_voltaico: [200, 600], runa_olho: [320, 950] };
 /** Nunca podem ser vendidos: itens-chave, prêmios únicos e o que a história entrega. */
-const SEM_VENDA = new Set(['mapa_budun', 'arma_katana', 'arma_foice_combate', 'vara_pesca', 'arma_presas', 'armadura_2', 'armadura_3', 'arma_manopla_golem', 'mascara_golem', 'mt_golem_basalto']);
+const SEM_VENDA = new Set(['mapa_budun', 'arma_katana', 'arma_foice_combate', 'vara_pesca', 'arma_presas', ...itensArmadura(2), ...itensArmadura(3), 'arma_manopla_golem', 'mascara_golem', 'mt_golem_basalto']);
 /** Ramo de cada item no comércio. É por ele que cada comerciante diz o que compra e o que valoriza. */
 const RAMOS = {
   metais: ['Metais e minérios', 'pedra', 'silex', 'carvao', 'minerio_ferro', 'lingote_ferro', 'cristal'], madeiras: ['Madeira e construção', 'galho', 'madeira', 'resina', 'tabua', 'madeira_tratada', 'corda', 'cola'], plantas: ['Plantas', 'erva', 'cogumelo', 'folha', 'semente', 'mel', 'fertilizante', ...Object.keys(PLANTACOES).map(k => 'sem_' + k)],
@@ -16094,13 +16211,21 @@ const DESBLOQUEIO = { cristal: [{ obra: 'oficina' }], picareta_silex: [{ missao:
     compra = ramos e categorias que aceita ('tudo' = quase tudo); valoriza = paga mais; expediente = atividades da rotina em que atende. */
 const COMERCIANTES = {
   marta: { obra: 'barraca', expediente: ['vender'], compra: 'tudo', valoriza: [], basico: ['galho', 'pedra', 'fibra', 'folha', 'madeira', 'fruta', 'agua', 'corda', 'tabua', 'carne_assada', 'curativo'], mais: ['semente', 'sem_cenoura', 'sem_trigo', 'sem_batata', 'sem_tomate', 'sem_milho', 'argila', 'mel', 'carne', 'tecido', 'frasco_barro', 'pocao', 'elixir', 'suco_frutas', 'batata_assada', 'pao_mel', 'ensopado_energetico', 'sela'] },
-  bram: { obra: 'oficina', expediente: ['forjar'], compra: ['metais', 'minerais', 'ferramentas', 'armas', 'armaduras', 'equip_montaria'], valoriza: ['metais', 'minerais'], basico: ['pedra', 'silex', 'carvao', 'minerio_ferro', 'lingote_ferro', 'machado_pedra', 'picareta_pedra'], mais: ['cristal', 'picareta_silex', 'arma_espada', 'arma_adagas', 'arma_lanca', 'arma_manopla', 'arma_pistola', 'armadura_1'] },
+  bram: { obra: 'oficina', expediente: ['forjar'], compra: ['metais', 'minerais', 'ferramentas', 'armas', 'armaduras', 'equip_montaria'], valoriza: ['metais', 'minerais'], basico: ['pedra', 'silex', 'carvao', 'minerio_ferro', 'lingote_ferro', 'machado_pedra', 'picareta_pedra'], mais: ['cristal', 'picareta_silex', 'arma_espada', 'arma_adagas', 'arma_lanca', 'arma_manopla', 'arma_pistola', ...itensArmadura(1)] },
   otto: { obra: 'celeiro', expediente: ['serrar'], compra: ['madeiras', 'fibras', 'ferramentas'], valoriza: ['madeiras', 'fibras'], basico: ['madeira', 'tabua', 'corda', 'resina', 'machado_pedra'], mais: ['madeira_tratada', 'cola'] },
   lina: { obra: 'barraca', expediente: ['vender'], compra: ['plantas', 'alquimia', 'remedios', 'alimentos'], valoriza: ['plantas', 'alquimia'], basico: ['erva', 'folha', 'cogumelo', 'frasco_barro', 'curativo', 'antidoto', 'pocao', 'sem_cenoura', 'sem_trigo', 'sem_batata', 'sem_erva'], mais: ['sem_tomate', 'sem_milho', 'sem_abobora', 'sem_morango', 'semente', 'mel', 'agua', 'elixir', 'pocao_estamina', 'tonico_revigorante'] },
   tobias: { obra: 'celeiro', expediente: ['vigiar'], compra: ['caca', 'alquimia', 'minerais', 'fibras', 'armas'], valoriza: ['caca'], basico: ['carne', 'pele', 'osso', 'pena', 'faca_pedra'], mais: ['tendao', 'presa', 'couro', 'arma_besta'] },
   nilo: { obra: 'ponte', expediente: ['pescar'], compra: ['aquaticos', 'plantas', 'diversos'], valoriza: ['aquaticos'], basico: ['agua', 'argila', 'corda', 'fibra', 'massa_farinha', 'cogumelo', 'vara_pesca'], mais: ['vara_tratada', 'vara_reforcada'], previstos: ['alga', 'concha'] } };
 /** Material das construções da vila: nunca fica preso atrás de uma construção quebrada nem tem o estoque reduzido. */
 const MATERIAL_OBRA = new Set(Object.values(OBRAS).flatMap(o => Object.keys(o.custo)));
+
+for (const id of [1, 4, 5, 6, 7]) {
+  const legado = 'armadura_' + id, [venda, compra] = PRECOS[legado].map(dividirArmadura);
+  itensArmadura(id).forEach((item, i) => { PRECOS[item] = [venda[i], compra[i]]; });
+  delete PRECOS[legado];
+}
+for (const item of itensArmadura(1)) DESBLOQUEIO[item] = DESBLOQUEIO.armadura_1;
+delete DESBLOQUEIO.armadura_1;
 
 // ---- campos comerciais em cada item do banco; item novo sem preço fica fora do comércio até ser cadastrado
 { const ramo = {}; for (const [r, [, ...L]] of Object.entries(RAMOS)) for (const id of L) ramo[id] = r;
@@ -16115,6 +16240,11 @@ const SERVICOS_PAGOS = {
   bram: { lingote_ferro: { taxa: 12 }, carvao: { taxa: 3 }, machado_pedra: { taxa: 8 }, picareta_pedra: { taxa: 8 }, picareta_silex: { taxa: 15 }, armadura_sentinela: { taxa: 250 }, manoplas_slime: { taxa: 150 }, armadura_lobo: { taxa: 350 }, adagas_lupinas: { taxa: 220 }, armadura_tempestade: { taxa: 600 }, armadura_besouro: { taxa: 750 }, manoplas_basalto: { taxa: 450 }, armadura_mata: { taxa: 300 }, arco_silvestre: { taxa: 250 } },
   otto: { tabua: { taxa: 4 }, corda: { taxa: 2 }, madeira_tratada: { taxa: 7 }, cola: { taxa: 5 } },
   lina: { curativo: { taxa: 4 }, pocao: { taxa: 9 }, frasco_barro: { taxa: 4 } }, marta: { tecido: { taxa: 4 } }, tobias: { couro: { taxa: 8 }, faca_pedra: { taxa: 6 } } };
+for (const [legado, conjunto] of Object.entries(RECEITAS_ARMADURA_ANTIGAS)) {
+  const taxas = dividirArmadura(SERVICOS_PAGOS.bram[legado].taxa);
+  itensArmadura(conjunto).forEach((id, i) => { SERVICOS_PAGOS.bram[id] = { taxa: taxas[i] }; });
+  delete SERVICOS_PAGOS.bram[legado];
+}
 /** MODELOS DE ENCOMENDA. fato = condição extra (ver Fatos). Só entra no quadro o que o jogador consegue obter hoje; ver Obter. */
 const ENCOMENDAS = {}; for (const [id, npc, item, n, ac, af, o] of [
   ['otto_madeira', 'otto', 'madeira', 10, 45, 4], ['lina_erva', 'lina', 'erva', 5, 38, 4], ['bram_ferro', 'bram', 'minerio_ferro', 8, 96, 6, { fato: 'ferro' }], ['tobias_couro', 'tobias', 'couro', 3, 90, 6], ['marta_corda', 'marta', 'corda', 5, 38, 4], ['mae_fruta', 'mae', 'fruta', 10, 45, 0],
@@ -16150,13 +16280,15 @@ const Economia = { V: 2, ac: 0, ini: 0, seg: 0, unicas: new Set(), hist: [], tot
   load() { this.ac = this.ini = this.seg = 0; this.unicas = new Set(); this.hist = []; this.tot = this.zero(); this.pilha = []; Loja.est = {}; Loja.rec = {}; try { const d = JSON.parse(load('athlas-economia')); if (d?.v !== 1 && d?.v !== 2) return; const n = v => Number.isSafeInteger(v) && v > 0 ? v : 0; this.ac = n(d.ac); this.ini = n(d.ini); this.seg = max(0, +d.seg || 0); for (const k of Array.isArray(d.uni) ? d.uni : []) if (typeof k === 'string') this.unicas.add(k);
       this.hist = (Array.isArray(d.h) ? d.h : []).filter(q => q && typeof q.t === 'string' && Number.isFinite(q.v)).slice(-CONFIG_ECONOMIA.historico); for (const k in this.tot) for (const q in d.tot?.[k] || {}) if (n(d.tot[k][q])) this.tot[k][q] = d.tot[k][q];
       for (const c in d.est || {}) if (COMERCIANTES[c]) for (const i in d.est[c]) { const [g, dia] = d.est[c][i] || []; if (ITEMS[i] && n(g)) (Loja.est[c] ||= {})[i] = [g, min(n(dia), Jornada.dia)]; }
-      for (const c in d.rec || {}) if (COMERCIANTES[c] && Array.isArray(d.rec[c])) Loja.rec[c] = d.rec[c].filter(q => ITEMS[q?.i] && n(q.n) && n(q.u)).slice(-CONFIG_ECONOMIA.recompra).map(({ i, n, u }) => ({ i, n, u })); } catch {} },
+      for (const c in d.rec || {}) if (COMERCIANTES[c] && Array.isArray(d.rec[c])) Loja.rec[c] = d.rec[c].filter(q => ITEMS[q?.i] && n(q.n) && n(q.u)).slice(-CONFIG_ECONOMIA.recompra * 5).map(({ i, n, u }) => ({ i, n, u })); } catch {} },
   dados() { return JSON.stringify({ v: this.V, ac: this.ac, ini: this.ini, seg: Math.round(this.seg), uni: [...this.unicas], h: this.hist, tot: this.tot, est: Loja.est, rec: Loja.rec }); },
   store() { save('athlas-economia', this.dados()); },
   get saldo() { return this.ac; }, pode(n) { return Number.isSafeInteger(n) && n >= 0 && (opt.acInf || this.ac >= n); }, quantos(u) { return opt.acInf || !u ? Infinity : Math.floor(this.ac / u); },
   /** Tudo o que uma transação pode mudar. */
-  foto() { return { S: structuredClone(Missoes.S), ras: [...Missoes.ras], af: { ...Afinidade.P }, desc: [...Receitas.desc], xp: [Prog.lv, Prog.xp, Prog.pts], uni: [...this.unicas], enc: structuredClone(Encomendas.lista), ac: this.ac, hist: [...this.hist], tot: structuredClone(this.tot), est: structuredClone(Loja.est), rec: structuredClone(Loja.rec), items: { ...Prog.items }, runes: [...Prog.runes], eq: [...Prog.eq], armas: [...Posse.armas], armaduras: [...Posse.armaduras], vendidas: [...Posse.vendidas], arma: P.weapon, pecas: { ...ArmaduraPartes.garantir() }, mae: structuredClone(Maestria.S), estb: [Estabulo.nv, Estabulo.lib], mont: Montarias.L.map(m => [m.id, { ...m.eq }, { ...m.carga }]) }; },
-  por(f) { for (const [id, eq, carga] of f.mont || []) { const m = Montarias.pega(id); if (m && JSON.stringify([m.eq, m.carga]) !== JSON.stringify([eq, carga])) { m.eq = { ...eq }; m.carga = { ...carga }; Montarias.mudou(m); Cavalgada.selar(m, Entidades.pega('mt:' + m.id)); Montarias.store(); } } if (f.estb && (Estabulo.nv !== f.estb[0] || Estabulo.lib !== f.estb[1])) { [Estabulo.nv, Estabulo.lib] = f.estb; Estabulo.store(); Estabulo.aplicar(); } Missoes.S = structuredClone(f.S); Missoes.ras = [...f.ras]; Afinidade.P = { ...f.af }; Afinidade.sinc(); Receitas.desc = new Set(f.desc); Receitas.store(); [Prog.lv, Prog.xp, Prog.pts] = f.xp; this.unicas = new Set(f.uni); Encomendas.lista = structuredClone(f.enc); Encomendas.store(); Jornada.store(); this.ac = f.ac; this.hist = [...f.hist]; this.tot = structuredClone(f.tot); Loja.est = structuredClone(f.est); Loja.rec = structuredClone(f.rec); Prog.items = { ...f.items }; Prog.runes = [...f.runes]; Prog.eq = [...f.eq]; for (const k of ['armas', 'armaduras', 'vendidas']) Posse[k] = new Set(f[k]); Treino.store(); ArmaduraPartes.devolver(f.pecas); if (P.weapon !== f.arma) equip({ weapon: f.arma }); Prog.recalc(); this.store(); if (JSON.stringify(f.mae) !== JSON.stringify(Maestria.S)) { Maestria.S = structuredClone(f.mae); Maestria.fila = []; Maestria.store(); Maestria.aplicar(); } },
+  foto() { return { S: structuredClone(Missoes.S), ras: [...Missoes.ras], af: { ...Afinidade.P }, desc: [...Receitas.desc], pistas: [...Receitas.pistas], novas: [...Receitas.novas], fila: [...Receitas.fila],
+    bag: { ordem: [...Bag.ordem], novos: [...Bag.novos], prot: [...Bag.prot] }, xp: [Prog.lv, Prog.xp, Prog.pts], uni: [...this.unicas], enc: structuredClone(Encomendas.lista), ac: this.ac, hist: [...this.hist], tot: structuredClone(this.tot), est: structuredClone(Loja.est), rec: structuredClone(Loja.rec), items: { ...Prog.items }, runes: [...Prog.runes], eq: [...Prog.eq], armas: [...Posse.armas], armaduras: [...Posse.armaduras], vendidas: [...Posse.vendidas], arma: P.weapon, pecas: { ...ArmaduraPartes.garantir() }, mae: structuredClone(Maestria.S), estb: [Estabulo.nv, Estabulo.lib], mont: Montarias.L.map(m => [m.id, { ...m.eq }, { ...m.carga }]) }; },
+  por(f) { for (const [id, eq, carga] of f.mont || []) { const m = Montarias.pega(id); if (m && JSON.stringify([m.eq, m.carga]) !== JSON.stringify([eq, carga])) { m.eq = { ...eq }; m.carga = { ...carga }; Montarias.mudou(m); Cavalgada.selar(m, Entidades.pega('mt:' + m.id)); Montarias.store(); } } if (f.estb && (Estabulo.nv !== f.estb[0] || Estabulo.lib !== f.estb[1])) { [Estabulo.nv, Estabulo.lib] = f.estb; Estabulo.store(); Estabulo.aplicar(); } Missoes.S = structuredClone(f.S); Missoes.ras = [...f.ras]; Afinidade.P = { ...f.af }; Afinidade.sinc(); Receitas.desc = new Set(f.desc); Receitas.pistas = new Set(f.pistas); Receitas.novas = new Set(f.novas); Receitas.fila = [...f.fila]; Receitas.store();
+    Object.assign(Bag, { ordem: [...f.bag.ordem], novos: new Set(f.bag.novos), prot: new Set(f.bag.prot) }); Bag.store(); Bag.dot(); [Prog.lv, Prog.xp, Prog.pts] = f.xp; this.unicas = new Set(f.uni); Encomendas.lista = structuredClone(f.enc); Encomendas.store(); Jornada.store(); this.ac = f.ac; this.hist = [...f.hist]; this.tot = structuredClone(f.tot); Loja.est = structuredClone(f.est); Loja.rec = structuredClone(f.rec); Prog.items = { ...f.items }; Prog.runes = [...f.runes]; Prog.eq = [...f.eq]; for (const k of ['armas', 'armaduras', 'vendidas']) Posse[k] = new Set(f[k]); Treino.store(); ArmaduraPartes.devolver(f.pecas); if (P.weapon !== f.arma) equip({ weapon: f.arma }); Prog.recalc(); this.store(); if (JSON.stringify(f.mae) !== JSON.stringify(Maestria.S)) { Maestria.S = structuredClone(f.mae); Maestria.fila = []; Maestria.store(); Maestria.aplicar(); } },
   /** Grava moedas e mochila e confere se ficou mesmo gravado (navegador sem espaço, por exemplo). */
   gravar() { try { LS.setItem('athlas-economia', this.dados()); Prog.save(); return LS.getItem('athlas-economia') === this.dados() && JSON.stringify(JSON.parse(LS.getItem('brumas-prog')).items) === JSON.stringify(Prog.items); } catch { return false; } },
   transacao(fn) { if (this.ocupado) return false; this.ocupado = true; const f = this.foto(); let ok = false; try { ok = fn() !== false && Number.isSafeInteger(this.ac) && this.ac >= 0 && this.gravar(); } catch (e) { console.error('transação', e); } if (!ok) this.por(f); else if (LS.lab) { this.pilha.push(f); if (this.pilha.length > 20) this.pilha.shift(); } this.ocupado = false; if (ok) Salvador.pedir('moedas'); return ok; },
@@ -16207,16 +16339,16 @@ const Loja = { est: {}, rec: {},
   porEstoque(c, i, v) { (this.est[c] ||= {})[i.id] = [max(0, this.maximo(c, i) - Math.round(v)), Jornada.dia]; if (!this.est[c][i.id][0]) delete this.est[c][i.id]; Economia.store(); },
   equipamento: i => /^(armas|armaduras|runas)$/.test(i.categoria),
   cabe(i) { return max(0, (this.equipamento(i) ? 1 : i.teto) - Bag.count(i.id)); },
-  receber(i, n) { const p = i.propriedades; if (p.arma) { GolpeInicial.ganhar(p.arma); Bag.mark(i.id); } else if (p.armadura) { Posse.dar('armaduras', p.armadura); Bag.mark(i.id); } else if (p.runa) { Prog.runes.push(p.runa); Bag.mark(i.id); } else Prog.give(i.id, n); },
+  receber(i, n) { const p = i.propriedades; if (p.arma) { GolpeInicial.ganhar(p.arma); Bag.mark(i.id); } else if (p.armadura) { Posse.dar('armaduras', i.id); Bag.mark(i.id); } else if (p.runa) { Prog.runes.push(p.runa); Bag.mark(i.id); } else Prog.give(i.id, n); },
   /** Tira do jogador. Equipamento em uso sai do corpo antes. */
-  entregar(i, n) { const p = i.propriedades; if (p.arma) { Posse.tirar('armas', p.arma); if (P.weapon === p.arma) equip({ weapon: this.outraArma(p.arma) }); } else if (p.armadura) { ArmaduraPartes.tirarArmadura(p.armadura); Posse.tirar('armaduras', p.armadura); } else if (p.runa) { Prog.eq = Prog.eq.map(r => r === p.runa ? null : r); Prog.runes = Prog.runes.filter(r => r !== p.runa); Prog.recalc(); } else Prog.items[i.id] -= n; },
+  entregar(i, n) { const p = i.propriedades; if (p.arma) { Posse.tirar('armas', p.arma); if (P.weapon === p.arma) equip({ weapon: this.outraArma(p.arma) }); } else if (p.armadura) Posse.tirar('armaduras', i.id); else if (p.runa) { Prog.eq = Prog.eq.map(r => r === p.runa ? null : r); Prog.runes = Prog.runes.filter(r => r !== p.runa); Prog.recalc(); } else Prog.items[i.id] -= n; },
   outraArma(k) { const L = Object.keys(CONFIG_WEAPONS).filter(q => q !== k && Posse.arma(q)); return L.includes(Treino.arma) ? Treino.arma : L[0]; },
   inteiro: n => Number.isSafeInteger(n) && n > 0,
   /** Cada operação responde '' quando deu certo ou o motivo de não ter acontecido. */
   naoCompra(c, i, n = 1) { if (!this.tem(c) || !i || !this.vende(c, i)) return 'Este item não está à venda aqui'; if (!this.inteiro(n)) return 'Quantidade inválida'; const t = this.trava(c, i); if (t) return t; const e = this.estoque(c, i), d = this.faltam(c, i); if (e < 1) return `Esgotado. Chega mais ${d > 1 ? `em ${d} dias` : 'amanhã'}`; if (n > e) return `Só há ${e} no estoque`; if (this.cabe(i) < n) return i.unico || this.equipamento(i) ? 'Você já tem este item' : 'Não cabe mais na mochila'; return Economia.pode(n * this.compra(c, i)) ? '' : 'Athlas Coins insuficientes'; },
   comprar(c, id, n) { const i = ITEMS[id], m = this.naoCompra(c, i, n); if (m) return m; const v = n * this.compra(c, i); return Economia.transacao(() => { Economia.mover(-v); this.receber(i, n); if (i.estoqueMax >= 0 && !opt.estoqueInf) { const g = this.levado(c, i), q = (this.est[c] ||= {})[id] ||= [0, Jornada.dia]; q[0] = g + n; } Economia.registrar('compra', -v, { i: id, n, c, cat: i.categoriaComercial }); }) ? '' : 'A compra não foi gravada e nada mudou'; },
   naoVende(c, i, n = 1) { if (!this.tem(c) || !i) return 'Item inválido'; if (!i.podeVender) return 'Este item não pode ser vendido'; if (!this.aceita(c, i)) return `${NPCS[c].nome} não compra isto`; if (!this.inteiro(n)) return 'Quantidade inválida'; if (Treino.prova?.arma && i.propriedades.arma === Treino.prova.arma) return 'Arma emprestada do treino'; if (Bag.count(i.id) < n) return 'Você não tem essa quantidade'; if (Bag.prot.has(i.id)) return 'Item protegido. Tire a proteção para vender'; if (i.propriedades.arma && !this.outraArma(i.propriedades.arma)) return 'É sua única arma'; return this.venda(c, i) > 0 ? '' : 'Não tem valor de venda'; },
-  vender(c, id, n) { const i = ITEMS[id], m = this.naoVende(c, i, n); if (m) return m; const u = this.venda(c, i), v = n * u; return Economia.transacao(() => { this.entregar(i, n); Economia.mover(v); const L = this.rec[c] ||= [], q = L.find(q => q.i === id && q.u === u); if (q) { q.n += n; L.push(...L.splice(L.indexOf(q), 1)); } else L.push({ i: id, n, u }); if (L.length > CONFIG_ECONOMIA.recompra) L.shift(); Economia.registrar('venda', v, { i: id, n, c }); }) ? '' : 'A venda não foi gravada e nada mudou'; },
+  vender(c, id, n) { const i = ITEMS[id], m = this.naoVende(c, i, n); if (m) return m; const u = this.venda(c, i), v = n * u; return Economia.transacao(() => { this.entregar(i, n); Economia.mover(v); const L = this.rec[c] ||= [], q = L.find(q => q.i === id && q.u === u); if (q) { q.n += n; L.push(...L.splice(L.indexOf(q), 1)); } else L.push({ i: id, n, u }); while (L.length > CONFIG_ECONOMIA.recompra) L.shift(); Economia.registrar('venda', v, { i: id, n, c }); }) ? '' : 'A venda não foi gravada e nada mudou'; },
   /** Recompra: sempre pelo valor exato que o jogador recebeu, por unidade. chave = item:valor. */
   achar(c, chave) { return (this.rec[c] || []).find(q => `${q.i}:${q.u}` === chave); },
   naoRecompra(c, chave, n = 1) { const q = this.achar(c, chave); if (!this.tem(c) || !q) return 'Não está mais aqui'; if (!this.inteiro(n) || n > q.n) return 'Quantidade inválida'; const i = ITEMS[q.i]; if (this.cabe(i) < n) return i.unico || this.equipamento(i) ? 'Você já tem outro igual' : 'Não cabe mais na mochila'; return Economia.pode(n * q.u) ? '' : 'Athlas Coins insuficientes'; },
@@ -16224,7 +16356,7 @@ const Loja = { est: {}, rec: {},
   /** Avisos que não impedem a venda. */
   usos(id) { const L = [], r = Receitas.alvo; if (r?.ingredientes[id] > 0) L.push(`${r.ferreiro ? 'aprimorar' : 'receita'} ${r.nome}`); for (const k of Missoes.ras) if (Missoes.viva(Missoes.estado(k)) && MISSOES_VILA[k].objetivos.some(o => o.item === id)) L.push(`missão ${MISSOES_VILA[k].nome}`); return L; },
   /** Números que valem a pena comparar: [nome, valor, texto, 1 = maior é melhor / -1 = menor é melhor]. */
-  atributos(i) { const p = i.propriedades, t = (v, d = 0) => v.toFixed(d).replace('.', ','); if (p.armadura || p.mascara) { const o = ArmaduraPartes.soma(p.mascara ? { capacete: 'golem' } : ArmaduraPartes.conjuntoInteiro(p.armadura)); return Object.entries(ATRIBUTOS).filter(([k]) => k === 'def' || o[k]).map(([k, A]) => [A.n, o[k], A.t, 1]); } if (p.ferramenta) return p.ritmo ? [['Golpes a menos', p.menos || 0, v => t(v), 1], ['Segundos por golpe', p.ritmo, v => t(v, 2), -1]] : []; if (!p.arma) return []; const W = CONFIG_WEAPONS[p.arma], b = W.basic, C = b.carga, G = b.combo ? b.combo.map(g => ({ ...b, ...g })) : [b], md = f => G.reduce((s, g) => s + f(g), 0) / G.length, dano = C ? C.dmg[1] : md(g => g.dmg), T = C ? C.max + b.cast + .15 : md(g => max(g.cd, g.cast)), z = b.zone;
+  atributos(i) { const p = i.propriedades, t = (v, d = 0) => v.toFixed(d).replace('.', ','); if (p.armadura || p.mascara) { const o = ArmaduraPartes.soma(p.mascara ? { capacete: 'golem' } : { [p.espaco]: p.armadura }); return Object.entries(ATRIBUTOS).filter(([k]) => k === 'def' || o[k]).map(([k, A]) => [A.n, o[k], A.t, 1]); } if (p.ferramenta) return p.ritmo ? [['Golpes a menos', p.menos || 0, v => t(v), 1], ['Segundos por golpe', p.ritmo, v => t(v, 2), -1]] : []; if (!p.arma) return []; const W = CONFIG_WEAPONS[p.arma], b = W.basic, C = b.carga, G = b.combo ? b.combo.map(g => ({ ...b, ...g })) : [b], md = f => G.reduce((s, g) => s + f(g), 0) / G.length, dano = C ? C.dmg[1] : md(g => g.dmg), T = C ? C.max + b.cast + .15 : md(g => max(g.cd, g.cast)), z = b.zone;
     return [['Dano por golpe', dano, v => t(v), 1], ['Dano por segundo', dano / T, v => t(v), 1], ['Postura', C ? C.poise[1] : md(g => g.poise), v => t(v), 1], ['Alcance (m)', C ? C.range[1] : z ? z.len || z.r : b.shot.range, v => t(v, 1), 1], ['Velocidade ao andar', W.moveMul * 100, v => `${t(v)}%`, 1]]; },
   /** O que está em uso e concorre com este item. */
   rival(i) { const p = i.propriedades; return p.arma ? ITEMS['arma_' + P.weapon] : p.armadura || p.mascara ? Comparador.emUso(i) : p.ferramenta ? Tools.best(p.ferramenta) : null; } };
@@ -16284,7 +16416,21 @@ const Encomendas = { V: 1, dia: -1, serie: 0, lista: [], ontem: [],
 Object.assign(Loja, {
   servicos(c) { return Object.keys(SERVICOS_PAGOS[c] || {}).filter(k => RECEITAS[k] && !RECEITAS[k].futura && ITEMS[RECEITAS[k].itemProduzido] && (!Receitas.deCriatura(RECEITAS[k]) || opt.lojaReq || Receitas.pista(k)) && (Portao.soube || opt.lojaReq || !Portao.semFerro(RECEITAS[k].itemProduzido))); },
   /** Material que o serviço gasta: [[item, n], …]. O Bram aproveita melhor as peças de criatura, mas nunca pede menos de 1 de cada. */
-  custoServico(c, r) { const k = c === 'bram' && Receitas.deCriatura(r) ? clamp(CONFIG_ECONOMIA.economiaBram, 0, .75) : 0; return Craft.custo(r).map(([i, n]) => [i, k ? max(1, Math.round(n * (1 - k))) : n]); },
+  custoServico(c, r) {
+    const desconto = c === 'bram' && Receitas.deCriatura(r) ? clamp(CONFIG_ECONOMIA.economiaBram, 0, .75) : 0;
+    const custo = Craft.custo(r), p = ITEMS[r.itemProduzido].propriedades;
+    if (!desconto) return custo;
+    if (!p.espaco) return custo.map(([id, n]) => [id, max(1, Math.round(n * (1 - desconto)))]);
+    const grupo = itensArmadura(p.armadura).map(id => RECEITAS[id]), indice = grupo.indexOf(r);
+    // Arredonda o desconto no total do conjunto, inclusive para núcleos únicos.
+    return custo.map(([id, n]) => {
+      const quantias = grupo.map(q => q.ingredientes[id] || 0);
+      const total = quantias.reduce((a, b) => a + b, 0);
+      const antes = quantias.slice(0, indice).reduce((a, b) => a + b, 0);
+      const alvo = max(1, Math.round(total * (1 - desconto)));
+      return [id, Math.round((antes + n) * alvo / total) - Math.round(antes * alvo / total)];
+    }).filter(([, n]) => n > 0);
+  },
   taxa(c, k) { return max(1, this.conta(SERVICOS_PAGOS[c][k].taxa, -this.amizade(c).compra)); },
   /** O profissional sabe fabricar, mas não passa por cima do que uma missão ou um diagrama precisa ensinar. */
   travaServico(k) { const q = RECEITAS[k].condicaoDesbloqueio; if (!opt.lojaReq && Portao.semFerro(RECEITAS[k].itemProduzido)) return 'Falta minério, e o da vila acabou'; if (q.tipo === 'criatura' && !opt.lojaReq && !Receitas.has(k)) return 'Descubra a receita primeiro'; if (opt.lojaReq || Receitas.has(k) || !/^(aprendizado|diagrama)$/.test(q.tipo)) return ''; const m = Missoes.todas.find(m => m.recompensas.receita === k); return m ? `Conclua a missão ${m.nome}` : 'Receita ainda não descoberta'; },
@@ -16325,12 +16471,12 @@ const DICAS_ICONE = {
   arma_manopla_slime: ['Par de luvas fechadas de gelatina verde-limão translúcida, bolhas por dentro, brilho molhado e dois espinhos grandes amarelo-claros saindo dos nós dos dedos', 'Verde-limão'],
   arma_adagas_velho_cacador: ['Duas adagas cruzadas de ferro velho, com dentes no fio e pontos de ferrugem, guarda torta, cabo de couro remendado com corda e pomo de osso', 'Ferro gasto e couro escuro'],
   arma_adagas_lupinas: ['Duas adagas cruzadas de presa de lobo curva cor de marfim, dentinhos nas costas da lâmina, guarda de ferro com garras, cabo de couro e tufo de pelo cinza no pomo', 'Marfim e cinza-azulado'],
-  armadura_4: ['Colete de couro costurado com cordas, juba grossa de pelo cinza no pescoço, cabeça de lobo com olhos amarelos num ombro e colar de três presas', 'Cinza-azulado e couro'],
-  armadura_5: ['Peitoral de escamas roxas em camadas, gola alta, barbatanas de asa de morcego nos ombros e um cristal amarelo aceso no peito com dois raios', 'Roxo com amarelo'],
+  [itemArmadura(4, 'peitoral')]: ['Colete de couro costurado com cordas, juba grossa de pelo cinza no pescoço, cabeça de lobo com olhos amarelos num ombro e colar de três presas', 'Cinza-azulado e couro'],
+  [itemArmadura(5, 'peitoral')]: ['Peitoral de escamas roxas em camadas, gola alta, barbatanas de asa de morcego nos ombros e um cristal amarelo aceso no peito com dois raios', 'Roxo com amarelo'],
   arma_manopla_basalto: ['Par de punhos de pedra de basalto facetada marrom-escura, veios de brasa laranja acesos e dois chifres claros de besouro saindo dos nós dos dedos', 'Marrom-pedra com laranja'],
   arma_arco_silvestre: ['Arco curvo de galho vivo com cipó verde enrolado, folhas nas pontas, musgo na empunhadura e corda clara', 'Verde-folha e madeira'],
-  armadura_6: ['Peitoral de placas de pedra marrom partido ao meio como as asas de um besouro, rachaduras de brasa laranja e um chifre curvo em cada ombro', 'Marrom-pedra com laranja'],
-  armadura_7: ['Colete de fibra trançada com manto de folhas verdes nos ombros, cipó cruzando o peito e uma florzinha rosa', 'Verde-folha e palha'],
+  [itemArmadura(6, 'peitoral')]: ['Peitoral de placas de pedra marrom partido ao meio como as asas de um besouro, rachaduras de brasa laranja e um chifre curvo em cada ombro', 'Marrom-pedra com laranja'],
+  [itemArmadura(7, 'peitoral')]: ['Colete de fibra trançada com manto de folhas verdes nos ombros, cipó cruzando o peito e uma florzinha rosa', 'Verde-folha e palha'],
   sem_cenoura: ['Saquinho de pano aberto com sementes finas e riscadas caindo, cenourinha com rama pendurada no laço', 'Laranja'],
   sem_trigo: ['Saquinho de pano aberto cheio de grãos dourados, espiga de trigo presa no laço', 'Dourado'],
   sem_batata: ['Saquinho de pano com batatinhas brotando, um broto verde saindo pela boca do saco', 'Bege terroso'],
@@ -16444,23 +16590,25 @@ const AuditoriaItens = { L: null,
 /* ---- EQUIPAMENTOS DE CRIATURAS → src/data/equipCriaturas.js ----
    Liga cada peça ao conjunto, à criatura e ao Tier permanente dela. Nome, atributos, ícone, receita, taxa e passiva continuam morando no cadastro de cada um: aqui só se aponta para eles.
    defOriginal = defesa que a peça tinha antes desta etapa | jaExiste = prêmio que o jogador já tinha: não pede fabricação nem muda nada nele */
+const equipamentosArmadura = (id, dados) => Object.fromEntries(itensArmadura(id).map(receita =>
+  [receita, Object.defineProperties({ receita }, Object.getOwnPropertyDescriptors(dados))]));
 const EQUIP_CRIATURAS = {
-  armadura_3: { conjunto: 'slime', criaturas: ['slime_verde'], tier: 2, receita: 'armadura_sentinela', defOriginal: .4, vantagens: ['Corta um golpe pela metade a cada 15 s'], desvantagens: ['Defesa menor que a do Ferro'] },
+  ...equipamentosArmadura(3, { conjunto: 'slime', criaturas: ['slime_verde'], tier: 2, defOriginal: .4, vantagens: ['Corta um golpe pela metade a cada 15 s'], desvantagens: ['Defesa menor que a do Ferro'] }),
   arma_manopla_slime: { conjunto: 'slime', criaturas: ['slime_verde'], tier: 2, receita: 'manoplas_slime', vantagens: ['Deixa lento quem está em volta'], desvantagens: ['Só no fim do combo completo'] },
-  armadura_4: { conjunto: 'lobo', criaturas: ['lobo'], tier: 2, receita: 'armadura_lobo', vantagens: ['Ataques cada vez mais rápidos'], desvantagens: ['A menor defesa entre as armaduras'] },
+  ...equipamentosArmadura(4, { conjunto: 'lobo', criaturas: ['lobo'], tier: 2, vantagens: ['Ataques cada vez mais rápidos'], desvantagens: ['A menor defesa entre as armaduras'] }),
   arma_adagas_lupinas: { conjunto: 'lobo', criaturas: ['lobo'], tier: 2, receita: 'adagas_lupinas', vantagens: ['Terminam a luta mais depressa'], desvantagens: ['Nenhum bônus em quem está com a vida alta'] },
-  armadura_5: { conjunto: 'tempestade', criaturas: ['voltrix', 'voltriz'], tier: 3, receita: 'armadura_tempestade', get vantagens() { return [`Habilidades voltam ${pct100(CONFIG_ARMOR[5].bonus.recarga)} mais cedo`, 'Descarga elétrica depois de se mover']; }, get desvantagens() { return [`${pct100(CONFIG_ARMOR[5].bonus.hp)} menos vida máxima`]; } },
-  armadura_6: { conjunto: 'basalto', criaturas: ['besouro_basalto'], tier: 3, receita: 'armadura_besouro', vantagens: ['A maior defesa entre as armaduras', 'Protege mais quem para e encara'], get desvantagens() { return [`Você anda ${pct100(CONFIG_ARMOR[6].bonus.mspd)} mais devagar`]; } },
+  ...equipamentosArmadura(5, { conjunto: 'tempestade', criaturas: ['voltrix', 'voltriz'], tier: 3, get vantagens() { return [`Habilidades voltam ${pct100(CONFIG_ARMOR[5].bonus.recarga)} mais cedo`, 'Descarga elétrica depois de se mover']; }, get desvantagens() { return [`${pct100(CONFIG_ARMOR[5].bonus.hp)} menos vida máxima`]; } }),
+  ...equipamentosArmadura(6, { conjunto: 'basalto', criaturas: ['besouro_basalto'], tier: 3, vantagens: ['A maior defesa entre as armaduras', 'Protege mais quem para e encara'], get desvantagens() { return [`Você anda ${pct100(CONFIG_ARMOR[6].bonus.mspd)} mais devagar`]; } }),
   arma_manopla_basalto: { conjunto: 'basalto', criaturas: ['besouro_basalto'], tier: 3, receita: 'manoplas_basalto', vantagens: ['Quebra a postura de vários de uma vez'], desvantagens: ['Só no fim do combo completo', 'Você anda 3% mais devagar com elas'] },
-  armadura_7: { conjunto: 'mata', criaturas: ['primata_moita'], tier: 2, receita: 'armadura_mata', vantagens: ['Corre mais longe e recupera o fôlego antes'], desvantagens: ['A passiva para durante a luta'] },
+  ...equipamentosArmadura(7, { conjunto: 'mata', criaturas: ['primata_moita'], tier: 2, vantagens: ['Corre mais longe e recupera o fôlego antes'], desvantagens: ['A passiva para durante a luta'] }),
   arma_arco_silvestre: { conjunto: 'mata', criaturas: ['primata_moita'], tier: 2, receita: 'arco_silvestre', vantagens: ['Dá para se mexer enquanto mira'], desvantagens: ['Só ajuda com a corda puxada'] },
   arma_presas: { conjunto: 'tempestade', criaturas: ['voltriz'], tier: 3, jaExiste: true, vantagens: ['Prêmio único da Voltriz, com os golpes dela'], desvantagens: [] } };
 const CONJUNTOS_CRIATURA = { slime: 'Slime', lobo: 'Lobo', tempestade: 'Tempestade', basalto: 'Basalto', mata: 'Mata', pantano: 'Pântano', coruja: 'Coruja do Vento', cordilheira: 'Cordilheira' };
 const EquipCriaturas = {
   /** Tudo sobre uma peça, lido na hora dos cadastros de verdade. */
-  ficha(id) { const E = EQUIP_CRIATURAS[id], i = ITEMS[id]; if (!E || !i) return null; const p = i.propriedades, c = p.config, r = RECEITAS[E.receita]; return { id, nome: i.nome, descricao: i.descricao, categoria: i.categoria, ...E, ingredientes: r?.ingredientes || null, taxa: SERVICOS_PAGOS.bram[E.receita]?.taxa || 0, defesa: c.def || 0, bonus: c.bonus || {}, passiva: CONFIG_PASSIVAS[c.passiva] || null, icone: i.icone, tem: Bag.count(id) > 0 }; },
+  ficha(id) { const E = EQUIP_CRIATURAS[id], i = ITEMS[id]; if (!E || !i) return null; const p = i.propriedades, c = p.config, r = RECEITAS[E.receita]; return { id, nome: i.nome, descricao: i.descricao, categoria: i.categoria, ...E, ingredientes: r?.ingredientes || null, taxa: SERVICOS_PAGOS.bram[E.receita]?.taxa || 0, defesa: p.espaco ? ArmaduraPartes.defesa({ [p.espaco]: p.armadura }) : c.def || 0, bonus: p.espaco ? p.atributos.bonus || {} : c.bonus || {}, passiva: CONFIG_PASSIVAS[c.passiva] || null, icone: i.icone, tem: Bag.count(id) > 0 }; },
   /** Confere o cadastro inteiro. [] = tudo certo. */
-  conferir() { const L = [], vistas = new Set(); for (const id in EQUIP_CRIATURAS) { const F = this.ficha(id), d = t => L.push(`${ITEMS[id]?.nome || id}: ${t}`); if (!F) { d('item não existe'); continue; } for (const c of F.criaturas) if (!CRIATURAS[c]) d(`criatura ${c} não existe`); if (!F.jaExiste) { if (!RECEITAS[F.receita] || RECEITAS[F.receita].itemProduzido !== id) d('receita errada'); if (RECEITAS[F.receita] && !RECEITAS[F.receita].condicaoDesbloqueio.exige?.every(q => EXIGENCIAS[q.tipo])) d('desbloqueio desconhecido'); if (!F.taxa) d('sem serviço do Bram'); if (!F.passiva) d('sem passiva'); else { if (F.passiva.origem !== id) d('a passiva aponta para outro item'); if (vistas.has(F.passiva.id)) d('passiva repetida'); vistas.add(F.passiva.id); if (!EFEITOS_PASSIVA[F.passiva.id]) d('passiva sem efeito'); } } const a = ITEMS[id].propriedades.arma; if (a && Tiers.de(a) !== F.tier) d('Tier diferente do da arma'); if (F.categoria === 'armaduras' && CONFIG_ARMOR[ITEMS[id].propriedades.armadura].tier !== F.tier) d('Tier diferente do da armadura'); for (const k in F.ingredientes) if (!AuditoriaItens.alcance().has(k)) d(`${ITEMS[k].nome} não tem como obter`); } return L; },
+  conferir() { const L = [], vistas = new Set(); for (const id in EQUIP_CRIATURAS) { const F = this.ficha(id), d = t => L.push(`${ITEMS[id]?.nome || id}: ${t}`); if (!F) { d('item não existe'); continue; } for (const c of F.criaturas) if (!CRIATURAS[c]) d(`criatura ${c} não existe`); if (!F.jaExiste) { if (!RECEITAS[F.receita] || RECEITAS[F.receita].itemProduzido !== id) d('receita errada'); if (RECEITAS[F.receita] && !RECEITAS[F.receita].condicaoDesbloqueio.exige?.every(q => EXIGENCIAS[q.tipo])) d('desbloqueio desconhecido'); if (!F.taxa) d('sem serviço do Bram'); if (!F.passiva) d('sem passiva'); else if (!ITEMS[id].propriedades.espaco || ITEMS[id].propriedades.espaco === 'peitoral') { if (F.passiva.origem !== id) d('a passiva aponta para outro item'); if (vistas.has(F.passiva.id)) d('passiva repetida'); vistas.add(F.passiva.id); if (!EFEITOS_PASSIVA[F.passiva.id]) d('passiva sem efeito'); } } const a = ITEMS[id].propriedades.arma; if (a && Tiers.de(a) !== F.tier) d('Tier diferente do da arma'); if (F.categoria === 'armaduras' && CONFIG_ARMOR[ITEMS[id].propriedades.armadura].tier !== F.tier) d('Tier diferente do da armadura'); for (const k in F.ingredientes) if (!AuditoriaItens.alcance().has(k)) d(`${ITEMS[k].nome} não tem como obter`); } return L; },
   /** Linhas da ficha no inventário. */
   linhas(i) { const E = EQUIP_CRIATURAS[i.id], q = CONFIG_PASSIVAS[i.propriedades.config?.passiva]; return (E ? `<dt>Conjunto</dt><dd>${CONJUNTOS_CRIATURA[E.conjunto]}, Tier ${E.tier}</dd>` : '') + (q ? `<dt>Passiva</dt><dd><b>${q.nome}.</b> ${q.texto}</dd>` : '') + (E?.desvantagens.length ? `<dt>Ponto fraco</dt><dd>${E.desvantagens.join('. ')}</dd>` : ''); } };
 /** Linhas futuras e o que falta para cada uma. Para ligar uma: ficha da peça, linha em EQUIP_CRIATURAS, receitaCriatura e item aqui em RELACOES_FUTURAS. */
@@ -16470,7 +16618,10 @@ EquipCriaturas.origens = () => { const T = AuditoriaItens.alcance(), o = {}; for
 /** Peças ligadas a uma criatura. */
 EquipCriaturas.de = c => Object.keys(EQUIP_CRIATURAS).filter(id => EQUIP_CRIATURAS[id].criaturas.includes(c));
 /** Entrega a peça de vez, pelo caminho de sempre (Posse). */
-EquipCriaturas.dar = id => { const p = ITEMS[id].propriedades; if (id === 'arma_presas') return; if (p.arma) Posse.dar('armas', p.arma); else Posse.dar('armaduras', p.armadura); Bag.mark(id); };
+EquipCriaturas.dar = id => { const p = ITEMS[id].propriedades;
+  if (id === 'arma_presas') return;
+  if (p.arma) { Posse.dar('armas', p.arma); Bag.mark(id); }
+  else Loja.receber(ITEMS[id], 1); };
 
 /* ---- TELA DE COMÉRCIO → src/ui/comercio.js ---- */
 const ICONE_CADEADO = '<svg class="cad" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 11V8a5 5 0 0 1 10 0v3M5 11h14v10H5z"/></svg>';
@@ -16682,13 +16833,19 @@ const BONUS_EQUIP = { hp: 'Vida máxima', mspd: 'Velocidade ao andar', recarga: 
 const BONUS_ARMADURA = { ...BONUS_EQUIP, crit: 'Crítico elemental', critF: 'Crítico físico', poise: 'Quebra de postura' };
 const Comparador = {
   /** A peça do mesmo tipo que está em uso agora. null = nenhuma. */
-  emUso(i) { const p = i.propriedades; return (p.arma ? ITEMS['arma_' + P.weapon] : p.armadura || p.mascara ? ITEMS['armadura_' + ArmaduraPartes.completo()] : null) || null; },
+  emUso(i) {
+    const p = i.propriedades;
+    if (p.arma) return ITEMS['arma_' + P.weapon] || null;
+    const slot = p.mascara ? 'capacete' : p.espaco;
+    const id = slot && ArmaduraPartes.de(slot);
+    return id === 'golem' ? ITEMS.mascara_golem : ITEMS[itemArmadura(id, slot)] || null;
+  },
   config: i => i ? i.propriedades.config || {} : {},
   passiva(i) { const q = CONFIG_PASSIVAS[this.config(i).passiva]; return q && q.ativa !== 0 ? q : null; },
   /** Vida máxima do herói se a peça i estivesse no lugar da que ele usa. */
   vida(i) { const dele = this.config(i).bonus?.hp || 0; return Prog.conta(k => k === 'hp' ? max(LIMITES_PASSIVAS.vida - 1, ArmaduraPartes.bonus('hp') + dele) : Passivas.fixo(k)).hp; },
   /** O arranjo vestido e o que ficaria ao pôr a peça. slot '' = o conjunto inteiro; a máscara só tem o capacete. */
-  arranjo(i, slot) { const m = !!i.propriedades.mascara, atual = { ...ArmaduraPartes.garantir() }, s = m ? 'capacete' : slot, id = m ? 'golem' : i.propriedades.armadura; return { slot: s, atual, novo: s ? { ...atual, [s]: id } : ArmaduraPartes.conjuntoInteiro(id) }; },
+  arranjo(i, slot) { const m = !!i.propriedades.mascara, atual = { ...ArmaduraPartes.garantir() }, s = m ? 'capacete' : i.propriedades.espaco || slot, id = m ? 'golem' : i.propriedades.armadura; return { slot: s, atual, novo: s ? { ...atual, [s]: id } : ArmaduraPartes.conjuntoInteiro(id) }; },
   /** Só a peça (ou o conjunto) contra o que está no mesmo lugar. */
   pecas(i, slot = '') { const Q = this.arranjo(i, slot), so = p => Q.slot ? ArmaduraPartes.soma({ [Q.slot]: p[Q.slot] }) : ArmaduraPartes.soma(p), a = so(Q.novo), b = so(Q.atual); return Object.entries(ATRIBUTOS).filter(([k]) => k === 'def' || a[k] || b[k]).map(([k, A]) => ({ n: A.n, v: a[k], b: b[k], t: A.t, s: 1 })); },
   /** Os números finais do herói num arranjo, pelas mesmas contas do jogo (sem acúmulos de passiva). */
@@ -16710,7 +16867,7 @@ Object.assign(Menu, { eq: '', eqs: '', eqTab: 0, eqY: 0, eqm: '',
   /** O que o jogador já pode saber da peça: 'tem', 'liberada', 'revelada' ou '' (não é de fabricar). */
   eqSit(id) { const E = EQUIP_CRIATURAS[id], r = E?.receita || (RECEITAS[id] ? id : ''); return r ? Receitas.deCriatura(RECEITAS[r]) ? Receitas.situacao(r) : Bag.count(id) ? 'tem' : Receitas.has(r) ? 'liberada' : 'revelada' : Bag.count(id) ? 'tem' : ''; },
   receitaDe: id => RECEITAS[EQUIP_CRIATURAS[id]?.receita] || Object.values(RECEITAS).find(r => r.itemProduzido === id && !r.futura) || null,
-  equipamento() { const id = this.eq, i = ITEMS[id], R = RARIDADES[i.raridade], p = i.propriedades, E = EQUIP_CRIATURAS[id], r = this.receitaDe(id), sit = this.eqSit(id), peca = !p.arma, on = p.armadura ? ArmaduraPartes.completo() === p.armadura : this.worn(i), rv = Comparador.emUso(i), T = p.arma ? Tiers.de(p.arma) : p.mascara ? 0 : CONFIG_ARMOR[p.armadura].tier || 1, q = Comparador.passiva(i), qr = rv && rv !== i ? Comparador.passiva(rv) : null, bt = (a, v, t, o = '') => `<button data-a="${a}" data-v="${v}" ${o}>${t}</button>`;
+  equipamento() { const id = this.eq, i = ITEMS[id], R = RARIDADES[i.raridade], p = i.propriedades, E = EQUIP_CRIATURAS[id], r = this.receitaDe(id), sit = this.eqSit(id), peca = !p.arma, on = this.worn(i), rv = Comparador.emUso(i), T = p.arma ? Tiers.de(p.arma) : p.mascara ? 0 : CONFIG_ARMOR[p.armadura].tier || 1, q = Comparador.passiva(i), qr = rv && rv !== i ? Comparador.passiva(rv) : null, bt = (a, v, t, o = '') => `<button data-a="${a}" data-v="${v}" ${o}>${t}</button>`;
     const tab = peca ? '' : Comparador.linhas(i, rv).map(k => { const d = Comparador.sinal(k); return `<tr class="${d > 0 ? 'ok' : d < 0 ? 'no' : ''}"><th scope="row">${k.n}</th>${on ? '' : `<td>${k.b === undefined ? '–' : k.t(k.b)}</td>`}<td><b>${k.t(k.v)}</b>${d ? `<i>${SETA_CMP(d > 0 === k.s > 0 ? 1 : -1)}${d > 0 ? 'melhor' : 'pior'}</i>` : ''}</td></tr>`; }).join('');
     const ps = (k, cl, t) => `<div class="eqp ${cl}"><small>${t}</small><b>${k.nome}</b><p>${k.texto}</p>${cl ? '' : `<p class="nu">${[k.recargaInterna ? `Espera entre usos: ${String(k.recargaInterna).replace('.', ',')} s` : '', k.duracao ? `Dura: ${String(k.duracao).replace('.', ',')} s` : '', k.maxAcumulos > 1 ? `Acumula até ${k.maxAcumulos} vezes` : ''].filter(Boolean).join(' · ')}</p>`}</div>`;
     const origem = (E?.criaturas || []).map(c => Bestiario.D[c] ? bt('eqbes', c, `${Bestiario.retrato(c)}<span><small>Criatura de origem</small><b>${CRIATURAS[c].nome}</b></span>`, 'class="eqo"') : `<div class="eqo nao">${Bestiario.retrato(c)}<span><small>Criatura de origem</small><b>Ainda não encontrada</b></span></div>`).join('');
@@ -16725,9 +16882,9 @@ Object.assign(Menu, { eq: '', eqs: '', eqTab: 0, eqY: 0, eqm: '',
     const linha = (k, b) => { const d = Comparador.sinal({ ...k, b }); return `<tr class="${d > 0 ? 'ok' : d < 0 ? 'no' : ''}"><th scope="row">${k.n}</th><td>${k.t(b)}</td><td><b>${k.t(k.v)}</b>${d ? `<i>${SETA_CMP(d)}${d > 0 ? 'ganha' : 'perde'}</i>` : ''}</td></tr>`; };
     const tab = (h1, h2, corpo) => `<table class="eqt"><thead><tr><td></td><th scope="col">${h1}</th><th scope="col">${h2}</th></tr></thead><tbody>${corpo}</tbody></table>`;
     const mudou = A.map((k, n) => [N[n], k.v]).filter(([k, b]) => abs(k.v - b) > 1e-6), c0 = ArmaduraPartes.completo(Q.atual), c1 = ArmaduraPartes.completo(Q.novo), conj = (c, cl, t) => `<div class="eqp ${cl}"><small>${t}</small><b>${PECAS_ARMADURA[c].conjunto.nome}</b><p>${PECAS_ARMADURA[c].conjunto.texto}</p></div>`;
-    const sel = m ? '' : `<div class="invf" role="group" aria-label="Espaço a comparar">${['', ...SLOTS_ARMADURA].map(s => `<button data-a="eqslot" data-v="${s || 'tudo'}" aria-pressed="${s === this.eqs}">${s ? NOME_SLOT_ARMADURA[s] : 'Conjunto'}</button>`).join('')}</div>`;
+
     const antes = Q.slot ? nome(Q.atual[Q.slot]) : c0 ? nome(c0) : 'Vestido', depois = m ? 'Máscara' : Q.slot ? nome(i.propriedades.armadura) : nome(i.propriedades.armadura) + ' 5/5';
-    return `<section class="eqc"><h4>${Q.slot ? NOME_SLOT_ARMADURA[Q.slot] : 'Conjunto completo'}</h4>${sel}${tab(antes, depois, L.map(k => linha(k, k.b)).join(''))}</section>
+    return `<section class="eqc"><h4>${Q.slot ? NOME_SLOT_ARMADURA[Q.slot] : 'Conjunto completo'}</h4>${tab(antes, depois, L.map(k => linha(k, k.b)).join(''))}</section>
       <section class="eqc"><h4>No seu personagem</h4>${mudou.length ? tab('Agora', 'Com a troca', mudou.map(([k, b]) => linha(k, b)).join('')) : '<p class="mn">Nada muda: é o que você já usa.</p>'}</section>
       ${c1 && c1 !== c0 ? conj(c1, '', 'Bônus de conjunto que você ativa') : ''}${c0 && c0 !== c1 ? conj(c0, 'perde', 'Bônus de conjunto que você perde') : ''}`; },
   /** Receita, materiais e custo do Bram. Receita por descobrir mostra só o que falta descobrir. */
@@ -16740,9 +16897,19 @@ Object.assign(Menu, { eq: '', eqs: '', eqTab: 0, eqY: 0, eqm: '',
   menosMaterial(c, r) { const k = CONFIG_ECONOMIA.economiaBram; return c === 'bram' && Receitas.deCriatura(r) && k > 0 ? `Ele gasta ${Math.round(k * 100)}% menos material que você.` : ''; },
   /** Quem deixa cair este material, só entre as criaturas já encontradas. */
   eqDrop(k) { const L = Bestiario.L.filter(c => Bestiario.D[c]?.d.includes(k)); return L.length ? `<div class="eqd">${L.map(c => `<button data-a="eqbes" data-v="${c}">${Bestiario.retrato(c)}Ver ${CRIATURAS[c].nome}</button>`).join('')}</div>` : ''; },
-  eqBotoes(i, p, r, sit, on, bt) { const L = []; const s = this.eqs, vest = s && ArmaduraPartes.garantir()[s] === p.armadura; if (sit === 'tem') L.push(p.arma ? bt('wp', p.arma, on ? 'Em uso' : 'Equipar', `class="go" ${on ? 'disabled' : ''}`) : p.mascara ? bt('mascara', p.mascara, MascaraGolem.equipada ? 'Remover do Capacete' : 'Equipar no Capacete', MascaraGolem.equipada ? '' : 'class="go"') : s ? bt('apeca', `${s}:${p.armadura}`, vest ? 'Tirar esta peça' : 'Equipar esta peça', vest ? '' : 'class="go"') : bt('armor', p.armadura, on ? 'Remover completa' : 'Equipar completa (5/5)', on ? '' : 'class="go"')); if (r && sit === 'liberada') L.push(bt('eqfab', r.id, 'Ir para a Fabricação', 'class="go"')); if (p.arma && sit === 'tem') L.push(bt('eqmae', p.arma, 'Ver maestria')); return L.join(''); } });
+  eqBotoes(i, p, r, sit, on, bt) {
+    const L = [];
+    if (sit === 'tem') {
+      if (p.arma) L.push(bt('wp', p.arma, on ? 'Em uso' : 'Equipar', `class="go" ${on ? 'disabled' : ''}`));
+      else if (p.mascara) L.push(bt('mascara', p.mascara, on ? 'Remover do Capacete' : 'Equipar no Capacete', on ? '' : 'class="go"'));
+      else L.push(bt('apeca', `${p.espaco}:${p.armadura}`, on ? 'Tirar esta peça' : 'Equipar esta peça', on ? '' : 'class="go"'));
+    }
+    if (r && sit === 'liberada') L.push(bt('eqfab', r.id, 'Ir para a Fabricação', 'class="go"'));
+    if (p.arma && sit === 'tem') L.push(bt('eqmae', p.arma, 'Ver maestria'));
+    return L.join('');
+  } });
 Object.assign(Menu.act, {
-  eqslot(s) { this.eqs = s === 'tudo' ? '' : s; }, eqv(id) { this.abrirFicha(id); }, eqvol() { this.eq = ''; this.eqRola = this.eqY; }, eqmat(k) { this.eqm = this.eqm === k ? '' : k; },
+  eqv(id) { this.abrirFicha(id); }, eqvol() { this.eq = ''; this.eqRola = this.eqY; }, eqmat(k) { this.eqm = this.eqm === k ? '' : k; },
   eqras(k) { Receitas.track(k); this.toast(Receitas.rastro ? 'O que falta aparece na tela do jogo' : 'Rastreio desligado'); },
   eqfab(id) { this.eq = ''; Menu.act.rec.call(this, id); $('mbody').scrollTop = 0; }, eqmae(k) { this.eq = ''; this.tab = 1; Menu.act.mver.call(this, k); },
   /** Abre a página da criatura no Bestiário, já na seção certa. */
@@ -17826,7 +17993,7 @@ const Saves = {
   /** Reinícios separados do Laboratório. */
   PARTS: {
     personagem: ['Personagem', () => { for (const k of ['brumas-look', 'brumas-kit', 'athlas-armadura2']) save(k, null); Object.assign(Prog, { lv: 1, xp: 0, pts: 0, skills: {}, st: Object.fromEntries(Object.keys(CONFIG_STATS).map(k => [k, 0])) }); Prog.save(); }],
-    inventario: ['Inventário', () => { const { lv, xp, pts, st, skills } = Prog; Prog.blank(); Object.assign(Prog, { lv, xp, pts, st, skills }); Prog.save(); save('brumas-boss', null); save('athlas-itens', null); for (const k of [...Posse.armas]) if (k !== Treino.arma) Posse.armas.delete(k); for (const k of [...Posse.armaduras]) if (CONFIG_ARMOR[k]?.fabricada) { ArmaduraPartes.tirarArmadura(k); Posse.armaduras.delete(k); } Treino.store(); }],
+    inventario: ['Inventário', () => { const { lv, xp, pts, st, skills } = Prog; Prog.blank(); Object.assign(Prog, { lv, xp, pts, st, skills }); Prog.save(); save('brumas-boss', null); save('athlas-itens', null); for (const k of [...Posse.armas]) if (k !== Treino.arma) Posse.armas.delete(k); for (const k of [...Posse.armaduras]) if (ITEMS[k]?.propriedades.config.fabricada) { const p = ITEMS[k].propriedades; if (ArmaduraPartes.de(p.espaco) === p.armadura) ArmaduraPartes.tirarSlot(p.espaco); Posse.armaduras.delete(k); } Treino.store(); }],
     mundo: ['Mundo', () => { for (const k of ['athlas-fog', 'athlas-found', 'athlas-secret', 'athlas-nevoas', 'athlas-cp', 'brumas-season', 'athlas-clima', 'athlas-ciclo', 'athlas-recursos', 'athlas-fog-vila', 'athlas-mina']) save(k, null); Mini.dirty = Mina.sujo = false; Object.assign(Amora, { saida: !Treino.ativo, estado: 'pacifica', ponto: '', amb: { ...AMB_PADRAO } }); Amora.store(); }],
     criaturas: ['Criaturas', () => { Tune.reset('criaturas/'); Tune.reset('respawn/'); save('brumas-arena', null); save('athlas-respawn', null); for (const k of ['ai', 'aggr', 'drops', 'autoBoss', 'respawn', 'attack']) opt[k] = OPT_DEFAULT[k]; Dev.saveOpt(); }],
     bestiario: ['Bestiário', () => save('athlas-bestiario', '{"v":1,"c":{}}')],
@@ -17953,9 +18120,9 @@ Object.assign(Menu, {
   coluna() { const L = Object.keys(COLUNA_BAG).filter(k => k === 'todos' || k === 'colecao' || (k === 'maestria' ? Interface.maestria : this.pilhas(k).length)); if (this.fil === 'equipamentos') this.fil = L.find(k => COLUNA_BAG[k][3] && this.pilhas(k).some(([i]) => i.id === this.it)) || 'todos'; if (!L.includes(this.fil)) this.fil = 'todos'; return L.map(k => `<button data-a="fil" data-v="${k}" aria-pressed="${k === this.fil}" aria-label="${COLUNA_BAG[k][0]}" title="${COLUNA_BAG[k][0]}">${svg(COLUNA_BAG[k][1])}</button>`).join(''); },
   /** Símbolo do canto do slot: elemento da arma, passiva exclusiva, comida, bebida ou item rápido. */
   marca(i) { const p = i.propriedades, id = p.arma && PERFIS_ASCENSAO[p.arma]?.identidade; if (id && ICON[id]) return `<s style="color:${CONFIG_ELEMENTS[id]?.css || '#e7c15a'}">${svg(ICON[id])}</s>`; if ((p.arma || p.armadura) && Comparador.passiva(i)) return `<s style="color:#e7c15a">${svg(COLUNA_BAG.maestria[1])}</s>`; const c = COMIDAS[i.id]; return c ? `<s style="color:${c.tipo === 'bebida' ? '#58c3ee' : '#f0a030'}">${svg(c.tipo === 'bebida' ? 'M12 3c4 5 6.500 8 6.500 11.500a6.500 6.500 0 0 1-13 0C5.500 11 8 8 12 3z' : COLUNA_BAG.consumiveis[1])}</s>` : ''; },
-  poder(i, n) { const p = i.propriedades, k = p.armadura ? ArmaduraPartes.contar(p.armadura) : 0; return n > 1 || i.maxStack > 1 ? `<em>${n}</em>` : p.arma ? `<em class="nva">LV ${Maestria.nivel(p.arma)}</em>` : p.armadura ? `<em class="nva">${k ? k + '/5' : Math.round(CONFIG_ARMOR[p.armadura].def * 100) + '%'}</em>` : p.mascara ? `<em class="nva">+${Math.round(MascaraGolem.DEF * 100)}%</em>` : ''; },
+  poder(i, n) { const p = i.propriedades; return n > 1 || i.maxStack > 1 ? `<em>${n}</em>` : p.arma ? `<em class="nva">LV ${Maestria.nivel(p.arma)}</em>` : p.armadura ? `<em class="nva">${pct100(ArmaduraPartes.defesa({ [p.espaco]: p.armadura }))}</em>` : p.mascara ? `<em class="nva">+${Math.round(MascaraGolem.DEF * 100)}%</em>` : ''; },
   /** Atual ▸ novo, com as mesmas contas da loja. */
-  compara(i, mx = 9) { const p = i.propriedades; if (p.armadura || p.mascara) { const igual = p.mascara ? MascaraGolem.equipada : ArmaduraPartes.completo() === p.armadura; return `<div class="cps">${Comparador.pecas(i).filter(k => k.v || k.b).sort((a, b) => (abs(b.v - b.b) > 1e-6) - (abs(a.v - a.b) > 1e-6)).slice(0, mx).map(k => { const d = igual ? 0 : Comparador.sinal(k); return `<span><small>${k.n}</small>${igual ? '' : `<i>${k.t(k.b)}</i><u aria-label="passa para"></u>`}<b class="${d > 0 ? 'ok' : d < 0 ? 'no' : ''}">${k.t(k.v)}</b></span>`; }).join('')}</div>`; } const A = Loja.atributos(i).slice(0, mx); if (!A.length) return ''; const rv = Loja.rival(i), B = rv && rv !== i ? Loja.atributos(rv) : null; return `<div class="cps">${A.map(([n, v, t, s], k) => { const b = B?.[k]?.[1], d = b === undefined ? 0 : (v - b) * s; return `<span><small>${n}</small>${b === undefined ? '' : `<i>${t(b)}</i><u aria-label="passa para"></u>`}<b class="${d > 1e-6 ? 'ok' : d < -1e-6 ? 'no' : ''}">${t(v)}</b></span>`; }).join('')}</div>`; },
+  compara(i, mx = 9) { const p = i.propriedades; if (p.armadura || p.mascara) { const igual = p.mascara ? MascaraGolem.equipada : this.worn(i); return `<div class="cps">${Comparador.pecas(i).filter(k => k.v || k.b).sort((a, b) => (abs(b.v - b.b) > 1e-6) - (abs(a.v - a.b) > 1e-6)).slice(0, mx).map(k => { const d = igual ? 0 : Comparador.sinal(k); return `<span><small>${k.n}</small>${igual ? '' : `<i>${k.t(k.b)}</i><u aria-label="passa para"></u>`}<b class="${d > 0 ? 'ok' : d < 0 ? 'no' : ''}">${k.t(k.v)}</b></span>`; }).join('')}</div>`; } const A = Loja.atributos(i).slice(0, mx); if (!A.length) return ''; const rv = Loja.rival(i), B = rv && rv !== i ? Loja.atributos(rv) : null; return `<div class="cps">${A.map(([n, v, t, s], k) => { const b = B?.[k]?.[1], d = b === undefined ? 0 : (v - b) * s; return `<span><small>${n}</small>${b === undefined ? '' : `<i>${t(b)}</i><u aria-label="passa para"></u>`}<b class="${d > 1e-6 ? 'ok' : d < -1e-6 ? 'no' : ''}">${t(v)}</b></span>`; }).join('')}</div>`; },
   efeito(i) { const q = (i.propriedades.arma || i.propriedades.armadura) && Comparador.passiva(i); return q ? `<span class="efp" title="${q.texto}">${svg(COLUNA_BAG.maestria[1])}${q.nome}</span>` : ''; },
   /** Coluna do personagem: estamina, defesa, essência e o que está ativo agora. */
   medidas() { const e = $('est'), mx = +e.getAttribute('aria-valuemax') || 100, v = clamp((+(e.getAttribute('aria-valuenow') ?? mx)) / mx, 0, 1), d = armorDef(), m = (ic, t, c, p, n) => `<span class="ath-ui-medalha" style="--p:${p};--c:${c};color:${c}" title="${n}" role="img" aria-label="${n}">${ic}<em>${t}</em></span>`, L = []; if (Interface.estamina) L.push(m(svg('M12 3c4 5 6.500 8 6.500 11.500a6.500 6.500 0 0 1-13 0C5.500 11 8 8 12 3z'), Math.round(v * 100) + '%', '#34d862', v, 'Estamina'));
@@ -17969,7 +18136,7 @@ Object.assign(Menu, {
   /** Só o que pode sumir sem fazer falta: pilhas comuns, sem proteção e que não são de missão. */
   descarta: i => !i.unico && i.maxStack > 1 && i.categoria !== 'itens_chave' && !Bag.prot.has(i.id) && Prog.items[i.id] > 0,
   item(i) { const R = RARIDADES[i.raridade], p = i.propriedades, n = Bag.count(i.id), on = this.worn(i), bt = (a, v, t, off, go = 1) => `<button class="${go ? 'go' : ''}" data-a="${a}" data-v="${v}" ${off ? 'disabled' : ''}>${t}</button>`, uso = i.utilizacoes, recs = i.receitasRelacionadas.filter(k => Receitas.has(k) && (RECEITAS[k].ingredientes[i.id] > 0 || RECEITAS[k].grupo?.lista.includes(i.id))), faz = Receitas.has(i.id), full = i.no && P.hp >= STATS.hp;
-    const act = p.arma ? bt('wp', p.arma, on ? 'Em uso' : 'Equipar', on) : p.armadura ? bt('armor', p.armadura, ArmaduraPartes.completo() === p.armadura ? 'Remover completa' : 'Equipar completa (5/5)', false, ArmaduraPartes.completo() !== p.armadura) : p.mascara ? bt('mascara', p.mascara, on ? 'Remover do Capacete' : 'Equipar no Capacete', false, !on) : p.runa ? bt('rune', p.runa, on ? 'Remover' : 'Equipar', false, !on) : i.slotRapido ? bt('use', i.id, Consumo.motivo(i.id) || p.rotulo || 'Usar', !!Consumo.motivo(i.id)) : i.use ? bt('use', i.id, full ? i.no() : p.rotulo || 'Usar', full) : '';
+    const act = p.arma ? bt('wp', p.arma, on ? 'Em uso' : 'Equipar', on) : p.armadura ? bt('apeca', `${p.espaco}:${p.armadura}`, on ? 'Tirar esta peça' : 'Equipar esta peça', false, !on) : p.mascara ? bt('mascara', p.mascara, on ? 'Remover do Capacete' : 'Equipar no Capacete', false, !on) : p.runa ? bt('rune', p.runa, on ? 'Remover' : 'Equipar', false, !on) : i.slotRapido ? bt('use', i.id, Consumo.motivo(i.id) || p.rotulo || 'Usar', !!Consumo.motivo(i.id)) : i.use ? bt('use', i.id, full ? i.no() : p.rotulo || 'Usar', full) : '';
     return `<aside class="invd bgd" style="--r:${R.css}"><div class="bgt"><header><b>${i.nome}</b>${estrelas(R)}<small><span>${R.nome}</span> · ${CATEGORIAS[i.categoria]}${i.unico || i.maxStack === 1 ? '' : ` · ${n}`}</small></header><div class="cpl">${this.compara(i, 3)}${this.efeito(i)}</div><p class="ds">${i.descricao}</p>${p.armadura ? ArmaduraPartes.painelItem(p.armadura) : ''}${COMIDAS[i.id] ? Comida.ficha(i) : ''}${Modificadores.nota(i.id)}${i.id === 'elixir' && P.elixir > 0 ? `<p>Ativo: ${Math.ceil(P.elixir)} s restantes.</p>` : ''}${p.arma ? `<button class="maL" data-a="mver" data-v="${p.arma}"><b>LV ${Maestria.nivel(p.arma)}</b>${TelaMaestria.barra(Maestria.ficha(p.arma))}<small>Ver maestria</small></button>` : ''}<dl>${EquipCriaturas.linhas(i)}<dt>Onde achar</dt><dd>${i.origem}</dd><dt>Serve para</dt><dd>${uso.join('. ')}</dd><dt>Valor de venda</dt><dd>${i.podeVender ? `${dinheiro(i.precoVenda)} AC` : 'Não pode ser vendido'}</dd>${i.categoria === 'materiais_criaturas' && i.podeVender ? `<dt>Paga mais</dt><dd>${Loja.especialistas(i).map(c => NPCS[c].nome).join(' e ') || 'Ninguém em especial'}</dd>` : ''}</dl>${recs.length ? `<small>Receitas que usam este item</small><div class="rs">${recs.map(k => `<button data-a="rec" data-v="${k}">${ITEMS[RECEITAS[k].itemProduzido].icone}${RECEITAS[k].nome}</button>`).join('')}</div>` : ''}</div>
       <div class="bga">${act}${p.arma || p.armadura || p.mascara ? `<button class="fic" data-a="eqv" data-v="${i.id}">Comparar</button>` : ''}${faz ? `<button data-a="rec" data-v="${i.id}">Como fabricar</button>` : ''}${this.btProt(i)}${this.descarta(i) ? `<button data-a="mdesc" data-v="${i.id}" class="dsc">${this.dc === i.id ? 'Confirmar descarte de 1' : 'Descartar 1'}</button>` : ''}</div></aside>`; },
   dc: '',
@@ -18033,7 +18200,7 @@ addEventListener('keydown', e => { if (e.code === 'Escape' && !e.repeat && !e.de
 const DevMenu = { n: 3, ruim: false,
   /** Personagens de mentira: existem só na memória do menu. */
   lista() { const A = Object.keys(CONFIG_WEAPONS).filter(w => ['espada_madeira', 'arco_madeira', 'adagas_madeira', 'espada', 'manopla_madeira'].includes(w)), E = [null, 'pira', 'mare', 'zefiro', 'basalto'], pele = Cust.pals.skin, cab = Cust.pals.hairColor; return Array.from({ length: 5 }, (_, i) => { const slot = 's' + (i + 1); if (i >= this.n) return { slot, estado: 'vazio' }; const w = A[i % A.length], es = E[i], mal = this.ruim && i === this.n - 1; return { slot, estado: mal ? 'recuperar' : 'ocupado', nome: `Simulado ${i + 1}`, tempo: 700 + i * 5400, quando: new Date(Date.now() - i * 864e5).toISOString(), resumo: { lv: 1 + i * 6, arma: w, essencia: es || '', lugar: ZONES[['amora', 'mata', 'torre', 'vila', 'mina'][i]].name },
-      dados: { 'brumas-look': JSON.stringify({ ...LOOK_DEFAULT, skin: pele[(i * 2) % pele.length], hair: i % 4, hairColor: cab[(i * 3) % cab.length], height: 1 + (i - 2) * .02, armor: [0, 0, 1, 3, 0][i] }), 'athlas-armadura2': '1', 'brumas-kit': JSON.stringify([w, es]), 'athlas-treino': JSON.stringify({ v: 1, ativo: false, arma: w, quando: 1, tudo: false, armas: [w], armaduras: [1, 3], essencias: es ? [es] : [] }), ...(es && { 'athlas-ordem': JSON.stringify({ v: 1, pacto_confirmado: es }) }), 'brumas-prog': JSON.stringify({ lv: 1 + i * 6, xp: 0 }) } }; }); },
+      dados: { 'brumas-look': JSON.stringify({ ...LOOK_DEFAULT, skin: pele[(i * 2) % pele.length], hair: i % 4, hairColor: cab[(i * 3) % cab.length], height: 1 + (i - 2) * .02, armor: [0, 0, 1, 3, 0][i], pecas: ArmaduraPartes.conjuntoInteiro([0, 0, 1, 3, 0][i]) }), 'athlas-armadura2': '1', 'brumas-kit': JSON.stringify([w, es]), 'athlas-treino': JSON.stringify({ v: 1, ativo: false, arma: w, quando: 1, tudo: false, armas: [w], armaduras: [...itensArmadura(1), ...itensArmadura(3)], essencias: es ? [es] : [] }), ...(es && { 'athlas-ordem': JSON.stringify({ v: 1, pacto_confirmado: es }) }), 'brumas-prog': JSON.stringify({ lv: 1 + i * 6, xp: 0 }) } }; }); },
   simular(vista) { if (!LS.lab) return; const L = this.lista(); this.casa = Cofre.slot; Pausa.menu(vista, { sim: L }); },
   /** Fecha o menu de teste e devolve o Laboratório onde estava. */
   voltar() { MenuP.fechar(); LS.lab = true; Cofre.preso = ''; const c = this.casa; this.casa = ''; Saves.go(true, c && Cofre.vaga(c).estado !== 'vazio' ? c : 'lab'); Dev.tab = 'personagens'; Dev.show(true); },
@@ -18893,7 +19060,7 @@ Object.assign(DESENHO_TUTORIAL, (() => { const d = b => `<svg class="cen" viewBo
   alcance: () => d(`${heroi(34, 44)}${alvo(92, 44)}<ellipse class="on t" cx="34" cy="62" rx="62" ry="10"/>`), recarga: () => d('<circle cx="40" cy="38" r="22"/><path class="on" d="M40 38V16a22 22 0 0 1 19 33z"/><path d="M72 38h12M79 33l5 5-5 5"/><circle class="on" cx="108" cy="38" r="17"/>'),
   estamina: () => d(`${heroi(24, 40)}<path d="M8 26h8M6 36h8M8 46h8"/><rect x="46" y="26" width="76" height="13" rx="6"/><rect class="v" x="48" y="28" width="46" height="9" rx="4"/><path class="on" d="M96 52H60M66 47l-6 5 6 5"/>`), fadiga: () => d('<rect x="22" y="30" width="88" height="15" rx="7"/><rect class="r" x="24" y="32" width="16" height="11" rx="5"/><path class="on" d="M46 22v31"/><path d="M58 60h30M82 55l6 5-6 5"/>'),
   agricultura: () => L('sem_cenoura', 'vai', 'regador_madeira', 'vai', 'cenoura'), pesca: () => d(`<path class="az" d="M0 52c11-6 22-6 33 0s22 6 33 0 22-6 33 0 22 6 33 0v24H0z"/><path d="M8 46L46 8M46 8c22 2 26 18 26 34"/><circle class="on" cx="72" cy="46" r="6"/><path class="r" d="M96 62c8-8 18-6 22 0-4 6-14 8-22 0zM96 62l-7-5v10z"/>`),
-  atributos: () => d('<path d="M20 20h50M20 38h50M20 56h50"/><path class="v2" d="M20 20h38M20 38h22M20 56h30"/><circle class="on" cx="98" cy="38" r="15"/><path class="on" d="M98 30v16M90 38h16"/>'), equipar: () => L('arma_espada_madeira', 'vai', 'armadura_3'),
+  atributos: () => d('<path d="M20 20h50M20 38h50M20 56h50"/><path class="v2" d="M20 20h38M20 38h22M20 56h30"/><circle class="on" cx="98" cy="38" r="15"/><path class="on" d="M98 30v16M90 38h16"/>'), equipar: () => L('arma_espada_madeira', 'vai', itemArmadura(3, 'peitoral')),
   maestria: () => `<div class="tFx">${ITEMS['arma_' + (P.weapon || 'espada_madeira')]?.icone || ITEMS.arma_espada_madeira.icone}</div>${d('<path d="M10 66h26V50h30V34h30V18h26"/><path class="on" d="M108 6l3 6 7 1-5 4 1 7-6-3-6 3 1-7-5-4 7-1z"/>')}`, ferreiro: () => L('lingote_ferro', 'mais', 'AC', 'vai', 'arma_' + (P.weapon || 'espada_madeira')),
   reconstrucao: () => d('<path d="M10 64V38l16-14 6 6M32 64V46M10 64h26M22 40l-6 10M34 22l8 6"/><path d="M50 42h14M58 36l6 6-6 6"/><path class="on" d="M76 64V38l22-20 22 20v26z"/><path d="M92 64V48h12v16"/>'), mapa: () => d('<path d="M14 18l26-8 28 8 26-8v50l-26 8-28-8-26 8zM40 10v50M68 18v50"/><circle class="on" cx="82" cy="32" r="6"/><path class="on" d="M82 38v10"/><path class="t" d="M24 48c12-12 24 4 40-10"/>'),
   pacto: () => d(`${el('pira', 34, 18)}${el('zefiro', 98, 18)}${el('basalto', 98, 58)}${el('mare', 34, 58)}<path d="M54 18h22M71 13l5 5-5 5M98 34v8M93 38l5 5 5-5M78 58H56M61 53l-5 5 5 5M34 42v-8M29 38l5-5 5 5"/>`), montaria: () => d('<g class="p"><path d="M24 60V42c0-8 8-12 18-12h30l14-16 12 4-4 8 8 6-4 6-12-2-4 10v14M36 60V48M74 60V48"/></g><path class="on" d="M44 30h22l-4 8H48z"/>'),
@@ -19067,7 +19234,7 @@ const SUGESTOES = [
   { id: 'pesca', nome: 'Pescar', falta: () => Object.keys(PEIXES).filter(k => !Colecao.D[k] && !PEIXES[k].clima && PontosPesca.L.some(p => p.especies.includes(k))).length, texto: n => `${n} ${n > 1 ? 'espécies que você ainda não pegou' : 'espécie que você ainda não pegou'}.` },
   { id: 'amizade', nome: 'Conhecer melhor os habitantes', falta: () => Object.keys(NPCS).filter(k => Afinidade.vale(k) && Afinidade.get(k) < 100).length, texto: n => `${n} ${n > 1 ? 'amizades podem' : 'amizade pode'} crescer com missões e presentes.` },
   { id: 'armas', nome: 'Evoluir suas armas', falta: () => Object.keys(CONFIG_WEAPONS).filter(k => Posse.arma(k) && Maestria.nivel(k) < CONFIG_MAESTRIA.max).length, texto: n => `${n} ${n > 1 ? 'das suas armas ainda sobem' : 'das suas armas ainda sobe'} de nível.` },
-  { id: 'equipar', nome: 'Fabricar equipamentos', falta: () => { const A = AuditoriaItens.alcance(); return Object.entries(EQUIP_CRIATURAS).filter(([id, E]) => { const p = ITEMS[id]?.propriedades, r = RECEITAS[E.receita]; return !E.jaExiste && p && r && Receitas.has(E.receita) && !(p.arma ? Posse.arma(p.arma) : p.armadura ? Posse.armadura(p.armadura) : p.runa ? Prog.runes.includes(p.runa) : true) && Object.keys(r.ingredientes).every(k => A.has(k)); }).length; }, texto: n => `${n} ${n > 1 ? 'peças de criaturas que você já sabe fazer' : 'peça de criatura que você já sabe fazer'}.` },
+  { id: 'equipar', nome: 'Fabricar equipamentos', falta: () => { const A = AuditoriaItens.alcance(); return Object.entries(EQUIP_CRIATURAS).filter(([id, E]) => { const p = ITEMS[id]?.propriedades, r = RECEITAS[E.receita]; return !E.jaExiste && p && r && Receitas.has(E.receita) && !(p.arma ? Posse.arma(p.arma) : p.armadura ? Posse.peca(id) : p.runa ? Prog.runes.includes(p.runa) : true) && Object.keys(r.ingredientes).every(k => A.has(k)); }).length; }, texto: n => `${n} ${n > 1 ? 'peças de criaturas que você já sabe fazer' : 'peça de criatura que você já sabe fazer'}.` },
   { id: 'regioes', nome: 'Explorar', falta: () => Found.all.filter(k => !Found.has(k) && Gates.near(k) && k !== 'templo').length, texto: n => `${n} ${n > 1 ? 'lugares' : 'lugar'} do mapa ainda por descobrir.` },
   { id: 'bestiario', nome: 'Completar o Bestiário', falta: () => Bestiario.L.filter(k => !Bestiario.completa(k)).length, texto: n => `${n} de ${Bestiario.L.length} páginas ainda incompletas.` },
   { id: 'encomendas', nome: 'Encomendas da praça', falta: () => Encomendas.lista.filter(q => q.estado !== 'concluida').length, texto: n => `${n} no quadro de avisos hoje.` },
@@ -25331,7 +25498,7 @@ const DevDisparo = { laco: false, a: 0, t: 0,
       ...(tem ? [C.sw('di:laco', 'Atirar em 360°', () => this.laco, v => { this.laco = v; this.t = 0; }, { def: false, nofav: true, hint: 'Um tiro a cada 45 graus' }), C.bt('di:hab', 'Usar a habilidade', () => { this.a += PI / 4; this.tiro('secondary'); }, { nofav: true }), n(t + '/frente', 'Ponto mais à frente (m)'), n(t + '/alto', 'Ponto mais alto (m)'), n(t + '/recuo', 'Projétil recuado ao nascer (m)', { min: 0, max: .6 })] : []),
       n('desce', 'Desce até a altura do combate em (m)', { min: 1, max: 12, step: .5 }), ...(t === 'besta' ? [n('virote', 'Tamanho do virote (vezes)', { min: .5, max: 2.5, step: .05 })] : []), C.bt('di:padrao', 'Restaurar disparos', () => { Tune.reset('disparo/'); Dev.draw(); Dev.say('Origem dos disparos de fábrica'); }, { nofav: true, when: () => Tune.count('disparo/') > 0 })] }; } };
 /** Descoberta e linhas futuras na Central. */
-const DevDescoberta = { r: 'armadura_besouro',
+const DevDescoberta = { r: itemArmadura(6, 'peitoral'),
   linhas() { const r = RECEITAS[this.r], N = { oculta: 'Oculta', revelada: 'Revelada', liberada: 'Receita conhecida', tem: 'Você tem' };
     return [{ t: 'Descoberta de equipamentos', c: [C.sel('dc:r', 'Peça', () => Receitas.todas.filter(Receitas.deCriatura).map(q => [q.id, q.nome]), () => this.r, v => { this.r = v; }, { redraw: true, nofav: true }), C.rd('dc:s', 'Situação', () => N[Receitas.situacao(this.r)] + (Receitas.feitas.has(this.r) ? ', já fabricada' : '')), ...Receitas.exige(r).map((q, i) => C.rd('dc:e' + i, q.texto, () => EXIGENCIAS[q.tipo].ok(q) ? 'Descoberto' : 'Falta')),
       C.bt('dc:um', 'Dar o que falta (1 de cada)', () => { for (const q of r.condicaoDesbloqueio.exige) if (!EXIGENCIAS[q.tipo].ok(q)) { if (q.tipo === 'material') Bag.give([[q.alvo, 1]]); else if (q.tipo === 'derrota' || q.tipo === 'chefe') { const d = Bestiario.encontrar(q.alvo, true); if (d) d.n = max(d.n, q.n || 1); } else Receitas.sinal(q.tipo === 'npc' ? 'aprendizado' : q.tipo, q.alvo); } Receitas.criaturas(); }, { nofav: true }), C.bt('dc:mat', 'Dar todos os materiais', () => Bag.give(Object.entries(r.ingredientes)), { nofav: true }),
@@ -25342,8 +25509,8 @@ const DevPassivas = { q: 'corpo_elastico',
   /** Um golpe de 100 de verdade: k = 1 pela frente, -1 pelas costas. */
   golpe(k) { P.iframes = 0; const f = Passivas.olhar(); hurtPlayer(100, null, { x: P.pos.x + f.x * 2 * k, z: P.pos.z + f.z * 2 * k }); },
   detalhe() { return [this.linhas()[1]]; }, todas() { return [this.linhas()[0]]; },
-  vestir(id) { const p = ITEMS[id].propriedades; if (p.arma) { if (p.arma === 'presas' && !Reward.on) Reward.set(true); equip({ weapon: P.weapon === p.arma ? 'espada' : p.arma }); } else Cust.set('armor', LOOK.armor === p.armadura ? 0 : p.armadura, false, true); },
-  usa: id => { const p = ITEMS[id].propriedades; return p.arma ? P.weapon === p.arma : LOOK.armor === p.armadura; },
+  vestir(id) { const p = ITEMS[id].propriedades; if (p.arma) { if (p.arma === 'presas' && !Reward.on) Reward.set(true); equip({ weapon: P.weapon === p.arma ? 'espada' : p.arma }); } else if (LS.lab) ArmaduraPartes.por(p.espaco, ArmaduraPartes.de(p.espaco) === p.armadura ? 0 : p.armadura); },
+  usa: id => { const p = ITEMS[id].propriedades; return p.arma ? P.weapon === p.arma : ArmaduraPartes.de(p.espaco) === p.armadura; },
   linhas() { const q = CONFIG_PASSIVAS[this.q], n = (k, r, o) => C.num('ps:' + q.id + k, r, () => q[k], v => Tune.set(`passivas/${q.id}/${k}`, v), { def: Tune.orig(`passivas/${q.id}/${k}`), nofav: true, ...o }), dano = q.intensidade > 1;
     return [{ t: 'Todas as peças', grid: 2, c: [...Object.keys(EQUIP_CRIATURAS).map(id => C.bt('ps:eq' + id, ITEMS[id].nome, () => this.vestir(id), { nofav: true, on: () => this.usa(id) })), C.bt('ps:mat', 'Dar materiais de todas', () => { const M = {}; for (const id in EQUIP_CRIATURAS) for (const [k, v] of Object.entries(RECEITAS[EQUIP_CRIATURAS[id].receita]?.ingredientes || {})) M[k] = (M[k] || 0) + v; Bag.give(Object.entries(M)); }, { nofav: true }), C.bt('ps:conf', 'Conferir cadastro', () => { const L = EquipCriaturas.conferir(); Dev.say(L[0] || 'Tudo certo no cadastro'); }, { nofav: true }),
       C.rd('ps:on', 'Passivas ativas', () => Passivas.L.map(k => k.nome).join(' e ') || 'Nenhuma'), C.rd('ps:luta', 'Último gatilho', () => { const u = Passivas.hist[Passivas.hist.length - 1]; return u ? `${CONFIG_PASSIVAS[u[0]].nome}, há ${Math.max(0, Math.round(now - u[1]))} s` : 'Nenhum ainda'; }), C.opt('semPassivas', 'Desligar as passivas', { hint: 'Os bônus fixos das peças continuam' }), C.bt('ps:rec', 'Zerar recargas internas', () => { Passivas.rec = {}; }, { nofav: true }) ] },
@@ -25371,8 +25538,8 @@ const DiagCombate = { D: null,
 /* ---- LABORATÓRIO DE EQUIPAMENTOS → src/dev/DevEquip.js ----
    A aba "Equipamentos de criaturas": escolher, fabricar, vestir, editar, comparar versões e medir. Tudo passa pelos sistemas do jogo (Craft, Loja, Posse, Tune); nada tem regra própria. */
 /** Peça que já existia com outros números: o que muda para voltar a ela. Só para comparar no Laboratório. */
-const VERSAO_ORIGINAL = { armadura_3: { 'armaduras/3/def': .4, 'passivas/corpo_elastico/ativa': 0 } };
-const DevEquip = { c: 'slime_verde', id: 'armadura_3', texto: '',
+const VERSAO_ORIGINAL = { [itemArmadura(3, 'peitoral')]: { 'armaduras/3/def': .4, 'passivas/corpo_elastico/ativa': 0 } };
+const DevEquip = { c: 'slime_verde', id: itemArmadura(3, 'peitoral'), texto: '',
   get criaturas() { return [...new Set(Object.values(EQUIP_CRIATURAS).flatMap(E => E.criaturas))]; },
   escolher(id) { this.id = id; const E = EQUIP_CRIATURAS[id]; if (!E.criaturas.includes(this.c)) this.c = E.criaturas[0]; if (E.receita) DevDescoberta.r = E.receita; const q = ITEMS[id].propriedades.config.passiva; if (q) DevPassivas.q = q; },
   get receita() { return RECEITAS[EQUIP_CRIATURAS[this.id].receita]; },
@@ -25389,7 +25556,7 @@ const DevEquip = { c: 'slime_verde', id: 'armadura_3', texto: '',
   /** Fabrica já, com as mesmas contas do jogo: sem estação e sem espera. bram = paga o serviço dele. '' = deu certo. */
   fabricar(bram) { const r = this.receita; if (!r) return 'Esta peça é prêmio, não é fabricada'; this.liberar(); if (bram) return Loja.contratar('bram', r.id, 1); const e = opt.semEstacao; opt.semEstacao = true; try { const m = Craft.falta(r); if (m) return m; return Craft.make(r) ? '' : 'Não deu para fabricar'; } finally { opt.semEstacao = e; } },
   /** Tira a peça da mochila, para fabricar de novo. */
-  retirar() { const p = ITEMS[this.id].propriedades; if (this.id === 'arma_presas') return; if (this.vestida()) DevPassivas.vestir(this.id); if (p.arma) Posse.tirar('armas', p.arma); else Posse.tirar('armaduras', p.armadura); },
+  retirar() { if (!LS.lab) return; const p = ITEMS[this.id].propriedades; if (this.id === 'arma_presas') return; if (this.vestida()) DevPassivas.vestir(this.id); if (p.arma) Posse.tirar('armas', p.arma); else Posse.tirar('armaduras', this.id); },
   /** Original x oficial (a de 20% com passiva, escolhida em dez/2026). */
   versao(o) { const V = VERSAO_ORIGINAL[this.id]; if (!V) return; for (const p in V) Tune.set(p, o ? V[p] : Tune.orig(p)); },
   naOriginal() { const V = VERSAO_ORIGINAL[this.id]; return !!V && Object.keys(V).every(p => Tune.get(p) === V[p]); },
@@ -25399,7 +25566,20 @@ const DevEquip = { c: 'slime_verde', id: 'armadura_3', texto: '',
   /** O que mudou nesta peça, em texto para copiar e mandar. */
   resumo() { const L = this.mudou(); return `${ITEMS[this.id].nome}\n` + (L.length ? L.map(p => `${this.nome(p)}: ${+Tune.orig(p).toFixed(3)} -> ${+Tune.get(p).toFixed(3)}  (${p})`).join('\n') : 'Sem mudanças: números de fábrica.'); },
 
-  /** Peça por peça, sem exigir posse, e os números que saem disso. */
+  posseArmadura() {
+    const E = AjustesArmadura, id = () => itemArmadura(E.conjunto, E.slot);
+    const bancada = () => LS.lab && E.conjunto !== 'golem';
+    const dar = ids => { for (const k of ids) if (!Posse.peca(k)) Loja.receber(ITEMS[k], 1); };
+    return { t: 'Posse de armaduras no Laboratório', c: [
+      C.rd('pc:alvo', 'Seleção dos ajustes visuais', () => ITEMS[id()]?.nome || 'Máscara do Golem'),
+      C.rd('pc:possui', 'Na mochila', () => bancada() ? Posse.peca(id()) ? 'Disponível' : 'Sem a peça' : 'Recompensa única'),
+      C.bt('pc:ganhar', 'Conceder peça selecionada', () => { if (bancada()) dar([id()]); }, { nofav: true, when: bancada }),
+      C.bt('pc:ganhar5', 'Conceder as 5 peças do conjunto', () => { if (bancada()) dar(itensArmadura(E.conjunto)); }, { nofav: true, when: bancada }),
+      C.bt('pc:remover', 'Remover peça selecionada', () => { if (bancada() && Posse.peca(id())) Posse.tirar('armaduras', id()); }, { nofav: true, when: bancada })
+    ] };
+  },
+
+  /** Combinações visuais e atributos finais do herói no Laboratório. */
   combinar() { const A = ArmaduraPartes, ops = s => [[0, 'Nada'], ...Object.entries(PECAS_ARMADURA).map(([k, D]) => [+k, D.curto]), ...(s === 'capacete' && MascaraGolem.tem ? [['golem', 'Máscara do Golem']] : [])], txt = (L, f) => L.filter(f).map(k => `${k.n} ${k.t(k.v)}`).join(', ') || 'Nada', nu = { capacete: 0, peitoral: 0, luvas: 0, calcas: 0, botas: 0 };
     return [{ t: 'Combinar peças', c: [...SLOTS_ARMADURA.map(s => C.sel('pc:' + s, NOME_SLOT_ARMADURA[s], () => ops(s), () => A.garantir()[s], v => A.por(s, v), { nofav: true, redraw: true })), C.bt('pc:nada', 'Tirar as 5 peças', () => Cust.set('armor', 0, false), { nofav: true }), C.bt('pc:sorte', 'Sortear uma combinação', () => { for (const s of SLOTS_ARMADURA) A.por(s, 1 + Math.floor(random() * 7)); Dev.draw(); }, { nofav: true })] },
       { t: 'Atributos das armaduras', c: [C.rd('pc:base', 'Sem armadura', () => txt(Comparador.heroi(nu), k => k.v)), C.rd('pc:mod', 'As peças somam', () => A.resumo(A.soma()) || 'Nada'), C.rd('pc:fim', 'Finais', () => txt(Comparador.heroi(A.garantir()), k => k.v)), C.rd('pc:conj', 'Bônus de conjunto', () => { const c = A.completo(); return c ? PECAS_ARMADURA[c].conjunto.nome : 'Nenhum'; }), C.rd('pc:pas', 'Passivas ativas', () => { Passivas.sinc(); return Passivas.L.map(k => k.nome).join(' e ') || 'Nenhuma'; })] }]; },
@@ -25407,7 +25587,7 @@ const DevEquip = { c: 'slime_verde', id: 'armadura_3', texto: '',
     const porc = (path, nome, o) => C.num('ce:' + path, nome, () => Math.round((Tune.get(path) || 0) * 1000) / 10, v => Tune.set(path, v / 100), { def: Math.round((Tune.orig(path) || 0) * 1000) / 10, nofav: true, step: 1, ...o }), dr = this.drops(), um = { min: 0, max: 40, step: 1, inteiro: true, nofav: true };
     const pecas = Object.keys(EQUIP_CRIATURAS).filter(k => EQUIP_CRIATURAS[k].criaturas.includes(this.c)), SIT = { oculta: 'Oculta', revelada: 'Revelada', liberada: 'Receita conhecida', tem: 'Você tem' };
     return [
-      ...this.combinar(), AjustesArmadura.linhas(),
+      ...this.combinar(), AjustesArmadura.linhas(), ...(LS.lab ? [this.posseArmadura()] : []),
       { t: 'Peça', c: [C.sel('ce:cria', 'Criatura', () => this.criaturas.map(c => [c, CRIATURAS[c].nome]), () => this.c, v => { this.c = v; if (!EQUIP_CRIATURAS[this.id].criaturas.includes(v)) this.escolher(Object.keys(EQUIP_CRIATURAS).find(k => EQUIP_CRIATURAS[k].criaturas.includes(v))); }, { redraw: true, nofav: true }), C.sel('ce:peca', 'Equipamento', () => pecas.map(k => [k, ITEMS[k].nome]), () => this.id, v => this.escolher(v), { redraw: true, nofav: true }),
         C.rd('ce:sit', 'Situação', () => (r ? SIT[Receitas.situacao(r.id)] : Bag.count(this.id) ? 'Prêmio conquistado' : 'Prêmio da Voltriz') + (this.vestida() ? ', em uso' : '')), C.rd('ce:tier', 'Tier e conjunto', () => `${E.tier}, ${CONJUNTOS_CRIATURA[E.conjunto]}`), ...(r ? [C.rd('ce:tem', 'Materiais', () => { const L = Craft.custo(r); return `${L.filter(([k, n]) => Craft.tem(k) >= n).length} de ${L.length} prontos`; }), C.rd('ce:ac', 'Moedas', () => `${dinheiro(Economia.saldo)} de ${dinheiro(Loja.taxa('bram', r.id))} AC`)] : []),
         C.sw('ce:semac', 'Ignorar AC', () => opt.acInf, v => Dev.opt('acInf', v), { def: false, hint: 'Compras e serviços não descontam' }), C.sw('ce:semmat', 'Ignorar ingredientes', () => opt.craftFree, v => Dev.opt('craftFree', v), { def: false, hint: 'Fabricar não pede nem gasta materiais' }),
@@ -27933,7 +28113,7 @@ renderer.setAnimationLoop(t => { const raw = (t - prev) / 1000; prev = t; if (ra
   const obras = new Set(Object.values(OBRAS).flatMap(o => Object.keys(o.custo))), pede = {}, gosta = {}; for (const e of Object.values(ENCOMENDAS)) (pede[e.itemSolicitado] ||= []).push(e.npcSolicitante); for (const k in Afinidade.GOSTOS) for (const i of Afinidade.GOSTOS[k]) (gosta[i] ||= []).push(k);
   for (const i of Object.values(ITEMS)) { const V = loja(i.id);
     if (!i.origem && V.length) { const c = V[0], q = i.condicaoDesbloqueio.find(x => x.afinidade), o = COMERCIANTES[c].obra; i.origem = `À venda com ${nomes(V)}, depois de reconstruir: ${OBRAS[o].nome}${q ? `. Pede amizade: ${Afinidade.nome(q.afinidade)}` : ''}`; }
-    else if (!i.origem) i.origem = i.id === 'armadura_2' ? 'Só em aventuras antigas. Ainda não pode ser obtida em uma aventura nova' : 'Ainda não pode ser obtida na aventura';
+    else if (!i.origem) i.origem = 'Ainda não pode ser obtida na aventura';
     else if (V.length && !/venda/i.test(i.origem)) i.origem = i.origem.trim() + `. À venda com ${nomes(V)}`;
     if (/^(recursos_naturais|materiais_processados|materiais_criaturas)$/.test(i.categoria)) { const U = [...i.utilizacoes], mais = t => { if (!U.includes(t)) U.push(t); }; if (usaFerreiro.has(i.id) && !U.some(t => /Aprimorar/.test(t))) mais('Aprimorar armas no Bram'); if (obras.has(i.id)) mais('Reconstruir a vila'); if (pede[i.id]) mais(`Encomendas de ${nomes(pede[i.id])}`.replace('de Mãe', 'da Mãe')); if (gosta[i.id]) mais(`Presente preferido de ${nomes(gosta[i.id])}`); if (i.receitasRelacionadas.length && !U.some(t => /Fabrica|Forjar|Cozinhar|Pães/.test(t))) U.splice(0, 0, 'Fabricação'); if (!U.length) mais('Vender'); i.utilizacoes = U; } } }
 window.DEBUG = { ArmaduraPartes, SLOTS_ARMADURA, PECAS_ARMADURA, GolemBasalto, GolemBicho, CorpoGolem, RostoGolem, CONFIG_GOLEM, DevGolem, Cristalizacao, MascaraGolem, CorteExp2, FogoArma, CONFIG_FOGO_ARMA, FORMA_FOGO, CONFIG_PIRA_EXP2, FABRICA_PIRA_EXP2, CorteExp, CONFIG_PIRA_EXP, FABRICA_PIRA_EXP, PiraFogo, CONFIG_PIRA_FOGO, FABRICA_PIRA_FOGO, DevVFX, Mestres, Segredo, UltimaNoite, VoltaAmora, FalasAmora, Sitio, Basalsito, CorpoBasalsito, RostoBasalsito, CONFIG_BASALSITO, DevBasalsito, ESTADOS_BASALSITO, EXPRESSOES_BASALSITO, criaMonstro, NinhoMontaria, DevNinhoMontaria, CreatureVariationSystem, DevVariedade, applyMountVariation, SPECIES_COLOR_OVERRIDES, Caracol, PosesCaracol, SnailSlimeTrailSystem, HabCaracol, DevCaracol, CONFIG_CARACOL, ESTADOS_CARACOL, Escavador, CorpoEscavador, RostoEscavador, TunelEscavador, CONFIG_ESCAVADOR, DevEscavador, ESTADOS_ESCAVADOR, CONFIG_ARANHA, PosesAranha, OlhosAranha, TeiasCristal, Preso, TiroTeia, Aranha, OvoAranha, HabAranha, DevAranha, PATAS_ARANHA, ESTADOS_ARANHA, LabVFX, VFXR, VFX_RECIPES, playVFXRecipe, FORMAS_VFX, StylizedVFX, AtlasVFX, PALETA_VFX, DevVFX, spawnShot, shots, renderer_: renderer, OcultarPet, Marcas, FOLGA_MARCA, EscalaBase, Rato, CorpoRato, OlhosRato, LascasRato, TocaRato, CONFIG_RATO, DevRato, Morcego, CorpoMorcego, RostoMorcego, AneisSonicos, Poleiros, CONFIG_MORCEGO, DevMorcego, Gamba, CorpoGamba, RostoGamba, CaudaGamba, CuspeVeneno, CONFIG_GAMBA, DevGamba, SelaProcedural, SELAS, SELA_CORES, SELA_AJUSTE, MoldeSela, createProceduralSaddle, DevSela, FABRICA_VISUAL, Tamanhos, SIZE_TIER, DevLobo, OlhosLobo, ClipesLobo, GestosLobo, CONFIG_LOBO, MarcaLobo, CLIPES_LOBO, Slime, Slimes, CorpoSlime, RostoSlime, MalhaSlime, GelSlime, GotasSlime, FichaSlime, DevSlime, CONFIG_SLIMES, SLIME_VARIANTS, SLIME_TAMANHOS, Primata, CorpoPrimata, RostoPrimata, Sementes, DevPrimata, CONFIG_PRIMATA, OlhosBesouro, CONFIG_OLHOS_BESOURO, DevBesouro, ClipesBesouro, GestosBesouro, CONFIG_BESOURO, BESOURO_RESERVA, DEFAULT_VISUAL_CONFIG, VISUAL_PRESET_VERSION, PresetVisual, DevLebre, Afago, CONFIG_LEBRE, ClipesLebre, GestosLebre, RostoLebre, EXPRESSOES_LEBRE, CLIPES_LEBRE, LEBRE_RESERVA, AtaquePet, ATAQUES_PET, DevPets, Protagonista, DevHeroi, CONFIG_PROTAGONISTA, ESTADOS_HEROI, OFFSETS_ARMA_HEROI, PLAYER_MODEL_URL, MANUAL, CATS_MANUAL, MECANICAS_ILUSTRADAS, DESENHO_TUTORIAL, Tutorial, TUTORIAIS, TUT, CONFIG_TUTORIAL, ILUSTRA_TUTORIAL, DevTutorial, Tracos, CONFIG_TRACOS, Corpos, MASSA_CORPO, CAPSULA_CORPO, CONFIG_CORPOS, Arsenal, canUseArsenalSandbox, podeEquipar, kitSalvo, DevSalas, Casas, SALAS, Interiores, enterInterior, exitInterior, Morada, MORADA, Provacoes, PROVACOES, DevMorada, Copa, AMOREIRA, KIT_VILA, MARCOS, BLOCKOUT_VILA: BLOCKOUT, Pintura, CONFIG_PINTURA, Estilo, CONFIG_ESTILO, Dof, CONFIG_DOF, Mov, CONFIG_MOV, Flut, Restauro, Lente, Vinculo, Favs, Pesquisa, Viagem, Sigilo, FONTES_DESTINO, SelecaoDev, EDITOR_MONTARIA, ANEXO_DEV, CATEGORIAS_DEV, DESTINO_DEV, RegistroDev, Acessorios, DevAcessorios, CONFIG_ACESSORIOS, SOCKETS_ACESSORIO, PreviaMenu, COLUNA_BAG, RostoCoruja, AnimoCoruja, OrelhasCoruja, MarcaGarra, EXPRESSOES_CORUJA, PassadaCoruja, DevCoruja, SelaModular, RostoCavalo, CrinaCavalo, AnimoCavalo, OrelhasCavalo, CaudaCavalo, EXPRESSOES_CAVALO, Barulho, PassadaCavalo, ChaoMontaria, DevCavalo, GestosBisao, MountSeat, PosturaCavaleiro, MODELO_3D, AjusteVisual, FABRICA_VISUAL, ClipesMontaria, Decalque, RostoMontaria, EXPRESSOES_MONTARIA, DevBisao, CorpoMontaria, ModelosMontaria, Cavaleiro, VISUAL_MONTARIA, ANIMACOES_MONTARIA, DevVisualMontaria, Potro, CONFIG_POTRO, ETAPAS_POTRO, FIM_POTRO, DevPotro, Doma, CONFIG_DOMA, DOMA_ESPECIE, Raras, RARAS, DevDoma, IAMontaria, CONFIG_IA_MONTARIA, ORDENS_MONTARIA, Radial, DevIAMontaria, Atropelo, CONFIG_ATROPELO, DevHabMontaria, Evolucao, CONFIG_EVOLUCAO, RAMOS_MONTARIA, ARVORES_MONTARIA, DESAFIOS_MONTARIA, DevEvolucao, CONFIG_MONTARIAS_: CONFIG_MONTARIAS, Gates_: Gates, FOG_GATES_: FOG_GATES, Horta_: Horta, Montado, CONFIG_MONTADO, ACOES_MONTARIA, DevMontado, resolveCast_: resolveCast, Input_: Input, anim_: anim, EquipMontaria, EQUIPAMENTOS_MONTARIA, SLOTS_MONTARIA, DevEquipMontaria, Craft_: Craft, RECEITAS_: RECEITAS, ITEMS_: ITEMS, CONFIG_ITEMS_: CONFIG_ITEMS, Loja_: Loja, SECRET_: SECRET, SaudeMontaria, CONFIG_SAUDE_MONTARIA, DevSaude, spawnShot_: spawnShot, hurtPlayer_: hurtPlayer, Consumo_: Consumo, Receitas_: Receitas, CAM_: CAM, Amora_: Amora, RIGHT_: RIGHT, FWD_: FWD, paralyze_: paralyze, Cavalgada, FisicaMontaria, CONFIG_CAVALGADA, DevCavalgada, CONFIG_MONTARIAS, colliders, Estabulo, ESTABULO, CONFIG_ESTABULO, PECAS_ESTABULO, DevEstabulo, Conversa_: Conversa, Montarias, ESPECIES_MONTARIA, ESTADOS_MONTARIA, DevMontarias, Transferencia, DevArquivos, MenuP, Previa, Pausa, DevMenu, Retrato, Ajustes, PARTIDA, Heroi, Lugar, Aventuras, DevPersonagens, Cofre, CofreSave, Salvador, Resgate, DevSalvar, CONFIG_SALVAR, CONFIG_COFRE, MIGRACOES, VERSAO_SAVE, LS, get ABERTURA() { return ABERTURA; }, GolpeInicial, GOLPES_B, GESTOS_B, DevGolpes, resolveAim, shots, Interface, DevInterface, ETAPAS_HUD, Input, LayoutHud, tryCast, Ferrux, CONFIG_FERRUX, Registros, Porta, DevFerrux, colunaEntre, MINA_CRIAS, Teias, Perigos, Carrinho, PASSAGENS, BAU_MINA, TEIAS_MINA, TETO_FRACO, CONFIG_PERIGOS, DevPerigos, GOLPES, collide, Mina, MINA, MP, GALERIAS, TUNEIS, CONFIG_MINA, MINA_BOCA, MINA_FORA, PORTA_ATALHO, NICHO, miX, miZ, DevMina, Veg, DevMapa, DevSaida, KIT_TOBIAS, RODA_DESPEDIDA, FORA_DO_PORTAO, Tools, Tobias, ETAPAS_TOBIAS, CONFIG_TOBIAS, CASA_TOBIAS, HortaTobias, RUMORES, Rumores, DevTobias, IDENTIDADE_ARMAS, Identidade, Portao, DevPortao, Vivencia, CONFIG_PORTAO, CONFIG_XP_VILA, ESSENCIAIS, FABRICOS, XP_MISSOES, FALAS_CAPITULO, FALAS, Planta, Orienta, DICAS_JOGO, CONFIG_ORIENTA, Sugestoes, SUGESTOES, DevOrienta, TRILHA_VILA, TRILHA_JORNADA, Ensaio, STALLS, Craft, Avisos, CONFIG_AVISOS, DevAvisos, AtalhosArma, CONFIG_TOQUE, caminhoLivre, PASSAGEM, DiagCombate, DevEquip, Comparador, VERSAO_ORIGINAL, CONJUNTOS_CRIATURA, EXIGENCIAS, DevDescoberta, abalar, Passivas, CONFIG_PASSIVAS, EFEITOS_PASSIVA, LIMITES_PASSIVAS, GATILHOS, EQUIP_CRIATURAS, EquipCriaturas, DevPassivas, freio, VESTES, SlimeArmor, Disparo, CONFIG_DISPARO, DevDisparo, CORRIDA_MAOS, DevCorrida, CONFIG_SPRINT_KATANA, CONFIG_BRACOS, DevBracos, Folga, CONFIG_FOLGA, LayoutHud, HUD_LIMITES, USOS, CURATIVO, CONFIG_CURA, Consumo, Slots, CONFIG_CONSUMO, CONFIG_SLOTS, GRUPO_ITEM, Estamina, CONFIG_ESTAMINA, CONFIG_ESTAMINA_MONTARIA, ReservaEstamina, POSE_FOLEGO, Icones, PainelIcones, ICONES_ARTE, CONFIG_ICONES, Modificadores, CONSUMIVEIS, EFEITOS, AuditoriaItens, COMIDAS_: COMIDAS, Foice, DevFoice, posarHeroi, reachTo, Katana, DevKatana, AjustesVisuais, Vitrine, Miniaturas, Evolucoes, DevVisual, Telegraph, Energia, Rastros, CONFIG_ENERGIA, IDENTIDADES, CURVA_KATANA, Ascensao, Tiers, TIER_ORIGEM, CONFIG_TIERS, PERFIS_ASCENSAO, MODELOS_ASCENSAO, SUPORTES_3D, oficina, forge, equipModels, Corda, Revanche, Ferreiro, Diagnostico, CONFIG_FERREIRO, RECEITAS_APRIMORO, DevFerreiro, Maestria, addWeaponMasteryXP, CONFIG_MAESTRIA, ATRIBUTOS_MAESTRIA, ESPECIALIDADES, EXTRAS_MAESTRIA, TelaMaestria, DevMaestria, ID_ESQUIVA, canUseSkill, lockText, tryCast, skillId, Porte, AjustesPorte, EditorPorte, Inspecao, Env, Conversa, posarHeroi, CATEGORIAS_ARMA, PONTOS_FIXACAO, PORTE_ARMAS, PORTE_ARMADURAS, SUPORTES_3D, THREE, Bestiario, RELACOES_FUTURAS, DevCriaturas, GRUPOS_BESTIARIO, Obter, Encomendas, ENCOMENDAS, Loja, COMERCIANTES, Relatorio, Respawn, Colmeias, Ecossistema, CONFIG_RESPAWN, PONTOS, ACAO_CRIATURA, Reward, CRIATURAS, Monstro, Monstros, Veneno, CONFIG_VENENO, Charcos, GOLPES, premioDe, NOVAS, hurtDummy, dealDamage, hurtPlayer, DROPS, BUMBLEBEAR_EM, POIS_ENT: Entidades.pois, Bombarus, BombarusRosto, CONFIG_BOMBARUS, BOMBARUS_OSSOS, BOMBARUS_MEL, setBombarusExpression, Vespar, VesparRosto, CONFIG_VESPAR, VESPAR_OSSOS, setVesparExpression, Tune, Ordem, Soldados, CONFIG_SOLDADOS, DevOrdem, playerPet, Posse, Input, FICHA_ESSENCIA, Noite, Pocas, Vagalumes, SOL, WU, sun, hemi, Env, Luzes, Glow, LAMPS, Pacto, Elementalista, CONFIG_ELEMENTALISTA, ZefiroDoMonge, Zefiro3D, DevPacto, Pecas, Balao, Templo, TEMPLO, TP, PACTO_EM, MARCOS_PACTO, ROTEIRO, tpX, tpZ, cenaP, field, FIELD, shots, inside, Predios, inZone, colliders, Comida, Cozinha, COMIDAS, CONFIG_COMIDA, RECEITAS_CULINARIA, Pesca, PescaHud, PescaVisual, PontosPesca, Colecao, PEIXES, VARAS, ISCAS, CONFIG_PESCA, Guia, GuiaVisual, COR_GUIA, Horta, HortaVisual, PLANTACOES, CONFIG_HORTA, ESTADOS_CANTEIRO, RECEITAS_HORTA, Encomendas, ENCOMENDAS, Obter, Recompensas, PREMIOS_AC, Relatorio, SERVICOS_PAGOS, CONFIG_FONTES, Economia, Loja, CONFIG_ECONOMIA, COMERCIANTES, PRECOS, MATERIAL_OBRA, CONFIG_WEAPONS, LOOK, MISSOES_VILA, Missoes, OBRAS, Obras, Jornada, Afinidade, Achados, Indicadores, Quadro, DevJornada, Menu, Mini, Found, Gates, Sky, NPCS, NPCs, Rede, Relogio, Fatos, Conversa, LUGARES, ATIVIDADES, FALAS, ESTADOS_NPC, Habitante, Reward, Palco, PALCOS, Ensaio, Invasao, CONFIG_INVASAO, MAOS, Portal, Sombra, golpeDoGuerreiro, pousar, ETAPAS, CENAS_PROLOGO, getSkill, hurtPlayer, Cine, Dialogo, Entidades, Entidade, CONFIG_NPCS, Narrativa, PASSOS, ROTEIRO, Missao, MISSOES, Historia, Grupo, resetNarrativeState, Treino, Posse, Quintal, Medidor, Ajuste, ARMAS_INICIAIS, RECEITA_ARMA, CONFIG_QUINTAL, POIS_QUINTAL, BLOCKOUT, ARQUETIPOS, FICHAS, MATERIAIS, criarArma, Carga, Corda, arma, essencia, tipoArma, resolveAim, zonesOf, kitSalvo, KIT_INICIAL, WEAPON_ANIMATIONS, SKILL_SLOTS, Cena, CENAS, CENA_OBJ, Luzes, Fogo, Fumaca, Queimados, VU, AMB_PADRAO, ESTADOS_VILA, Amora, AMORA, Planta, PREDIOS, Predios, MODELOS_VILA, Bau, VP, caixaSd, colliders, RECEITAS, Receitas, Craft, Stations, CONFIG_ESTACOES, CURATIVO, CAMP, Veg, ITEMS, CONFIG_FONTES, Nodes, Gather, Bag, Tools, Cracks, World, tryCast, LS, Saves, Tune, Dev, Invoked, CREATURES, BOSSES, OPT_DEFAULT, METER, DevView, QUESTS, DevSel, DEV_TABS, SlimeArmor, CONFIG_SLIME, Gecko3D, GeckoFaceAnimator, GeckoTailEyesAnimator, GECKO_FACE_OFFSET, GECKO_MOUTH_OFFSET, GECKO_TAIL_EYES_OFFSET, CONFIG_GECKO_3D, Mare3D, MareFaceAnimator, MARE_FACE, MARE_FACE_OFFSET, CONFIG_MARE_3D, Basalto3D, BasaltoEyesAnimator, BASALTO_EYES, BASALTO_EYES_OFFSET, CONFIG_BASALTO_3D, Mascot, Zefiro3D, ZefiroEyeAnimator, ZEFIRO_EYE, ZEFIRO_EYE_OFFSET, CONFIG_ZEFIRO_3D, VOLTRIZ_MOUTH_BOX, CONFIG_MOUTH, MOUTH_STATES, Voltrix3D, VoltrizEyesAnimator, voltrizEyesOffset, VOLTRIZ_EYES, CONFIG_VOLTRIX_3D, VOLTRIX_BONES, Stepped, STEPPED_ANIM_FPS, GlbArmor, CONFIG_GLB, Face, FACE_FRAMES, towerfield, skeletons, CONFIG_TOWER, CONFIG_ARMOR, armorDef, hurtPlayer, equipIronArmor, IronKit, IRON_TONES, LOOK, Rigs, Sound, SLASH, TRAIL, BELTS, FOG_GATES, Gates, Quests, STALLS, reachTo, WORLD_STATE, WEATHER, Weather, Env, sun, hemi, ZONES, SPAWN_ZONES, POIS, POOLS, MAP, FIELD, field, walkSd, SLIT, NECK, GATE, SECRET, Veg, Found, Wisps, LAMPS, SEASONS, World, Sky, Mini, WU, Ambient, ARENA, Props, Glow, MOBS, Mugo, mugos, Sap, CONFIG_MUGO, MUGO_RIG_CONFIG, canUseSkill, skillId, baseId, Elem, ElTex, VFX3D, FxMat, FX, slashFx, ringFx, skyBolt, shockwave, burst, Prog, STATS, Menu, SKILLS, getSkill, CONFIG_RUNES, CONFIG_ITEMS, CONFIG_STATS, StormFx, trainers, Fight, Reward, voltriz, pups, clouds, CONFIG_VOLTRIZ, paralyze, StormCloud, Zone, FOREST, fitIn, inside, camPos, voltrix, Roster, CONFIG_VOLTRIX, zap, anim, WEAPON_ANIMATIONS, JOINT_LIMITS, LOOK, Cust, ART, Rigs, rig, HU, buildHero, CONFIG_SOCKETS, Armory, WEAPON_MODELS, Ribbon, equipModels, P, dummies, opt, Input, equip, tryCast, step, Hud, shots, fields, teles, temps, CONFIG_WEAPONS, CONFIG_ELEMENTS, RULES, renderer, scene, camera, colliders };
