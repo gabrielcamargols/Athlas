@@ -5260,7 +5260,7 @@ const J = O.map(([x, q, d]) => [[x, -.16, s * .004], [x * 1.05, -.2 - d, s * .00
       k.shell((u, v) => { const [x, z] = rim(u, 1); return [x, lerp(Y0 + .004, -.155, v) + up(x), z]; }, 32, 1, { wrap: true, th: .05, c: JOINT }); for (const [y, d] of [[Y0 + .004, 1], [-.155, -1]]) k.shell((u, v) => { const [x, z] = rim(u, v); return [x, y + up(x), z]; }, 32, 1, { wrap: true, th: .002, c: JOINT, out: [0, d, 0] }); k.weldTo(node(r['foot' + S], 'bota'), r.geos); } }
   return { nodes, follow, glove,
     /** A cada frame: ombreira, cotoveleira, joelheira e colarinho giram só parte da junta, e assim não furam o vizinho. Mão aberta mostra mais o dorso de frente. */
-    pose() { const q = this.q ||= new THREE.Quaternion(); for (const [g, b, k] of follow) g.quaternion.identity().slerp(q.copy(r[b].quaternion).invert(), k);
+    pose() { const q = this.q ||= new THREE.Quaternion(); for (const [g, b, k] of follow) if (!g.parent.osso) g.quaternion.identity().slerp(q.copy(r[b].quaternion).invert(), k);
       for (const [S, s] of [['L', -1], ['R', 1]]) glove[S][1].rotation.y = glove[S].dedos.rotation.y = r['open' + S].visible ? s * .62 : 0; } }; }
 
 /** Liga ou desliga a Armadura Inicial de Ferro Lisa no rig. Monta na primeira vez; depois é só mostrar e esconder.
@@ -5327,7 +5327,13 @@ const GlbArmor = { url: ARMOR_GLB_URL, key: 'armadura-glb', slot: 2, label: 'Cri
     g.computeBoundingBox(); const D = g.boundingBox.getSize(new THREE.Vector3()), U = 8000 / max(D.x, D.y, D.z), key = i => Math.round(P.getX(i) * U) * 1073741824 + Math.round(P.getY(i) * U) * 32768 + Math.round(P.getZ(i) * U), first = new Map(), par = new Uint32Array(n), same = new Uint32Array(n), find = i => { while (par[i] !== i) i = par[i] = par[par[i]]; return i; }; for (let i = 0; i < n; i++) { const k = key(i), f = first.get(k) ?? (first.set(k, i), i); same[i] = f; par[i] = i; } for (let i = 0; i < n; i++) par[i] = same[i];
     for (let i = 0; i < idx.length; i += 3) { const a = find(idx[i]); par[find(idx[i + 1])] = a; par[find(idx[i + 2])] = a; }
     const dom = new Array(n), stat = new Map(); for (let i = 0; i < n; i++) { let m = 0; for (let k = 1; k < 4; k++) if (W.getComponent(i, k) > W.getComponent(i, m)) m = k; dom[i] = names[J.getComponent(i, m)]; const c = find(i), t = stat.get(c) || stat.set(c, { n: 0, head: 0, L: 0, R: 0 }).get(c); t.n++; if (/^Head|headfront/.test(dom[i])) t.head++; if (/^Left(Hand|ForeArm)/.test(dom[i])) t.L++; if (/^Right(Hand|ForeArm)/.test(dom[i])) t.R++; }
-    const kind = i => { const t = stat.get(find(i)); return t.head > t.n * .5 || (t.n > n * .5 && /^Head/.test(dom[i])) ? 'head' : t.L > t.n * .9 ? 'L' : t.R > t.n * .9 ? 'R' : 'body'; }, parts = { body: [], L: [], R: [], head: [] }; for (let i = 0; i < idx.length; i += 3) parts[kind(idx[i])].push(idx[i], idx[i + 1], idx[i + 2]);
+    const kind = i => { const t = stat.get(find(i)); return t.head > t.n * .5 || (t.n > n * .5 && /^Head/.test(dom[i])) ? 'head' : t.L > t.n * .9 ? 'L' : t.R > t.n * .9 ? 'R' : 'body'; }, parts = { body: [], L: [], R: [], head: [], pes: [] };
+    const zona = this.extremidade && dom.map(this.extremidade);
+    for (let i = 0; i < idx.length; i += 3) {
+      const a = idx[i], b = idx[i+1], c = idx[i+2], z = zona?.[a];
+      const parte = !zona ? kind(a) : z && z === zona[b] && z === zona[c] ? z : kind(a) === 'head' ? 'head' : 'body';
+      parts[parte].push(a, b, c);
+    }
     const v = new THREE.Vector3(); if (this.cfg.helmet) parts.body = parts.body.concat(parts.head); else for (const i of new Set(parts.head)) K.headBox.expandByPoint(s.getVertexPosition(i, v).applyMatrix4(s.matrixWorld).applyQuaternion(K.turn));
     // solas: os pontos extremos de cada pé, presos ao osso que os move
     for (const S of ['Left', 'Right']) { const ends = {}; for (let i = 0; i < n; i++) { if (!dom[i].startsWith(S + 'Foot') && !dom[i].startsWith(S + 'Toe')) continue; s.getVertexPosition(i, v).applyMatrix4(s.matrixWorld); if (v.y > K.min + .03) continue; v.applyQuaternion(K.turn); for (const [k, x] of [['a', v.x], ['b', -v.x], ['c', v.z], ['d', -v.z]]) if (!ends[k] || x > ends[k][0]) ends[k] = [x, dom[i], v.clone()]; } for (const k in ends) { const b = K.bone[ends[k][1]], R = K.rest.get(b); K.soles.push({ k: ends[k][1], o: ends[k][2].sub(R.p).applyQuaternion(R.q.clone().invert()) }); } }
@@ -5336,7 +5342,7 @@ const GlbArmor = { url: ARMOR_GLB_URL, key: 'armadura-glb', slot: 2, label: 'Cri
     const map = src.map || null; if (map) { map.colorSpace = THREE.SRGBColorSpace; map.flipY = false; map.anisotropy = 8; map.needsUpdate = true; K.maps.add(map); }
     const toon = this.toon?.(map, src) || heroMat(map ? 0xffffff : src.color, this.cfg.shade, { map, side: src.side === THREE.DoubleSide ? THREE.DoubleSide : THREE.FrontSide }), S3 = v.setFromMatrixScale(s.matrixWorld).x, ink = new THREE.MeshBasicMaterial({ color: 0x000000, side: THREE.BackSide }), scale = { value: 1 }; ink.userData.k = scale; ink.userData.s = S3;
     ink.onBeforeCompile = q => { q.uniforms.uInk = HU.uInk; q.uniforms.uK = scale; q.vertexShader = q.vertexShader.replace('#include <common>', '#include <common>\nuniform float uInk,uK;').replace('#include <begin_vertex>', 'vec3 transformed=position+normal*uInk*uK;'); this.inkFx?.(q); }; ink.customProgramCacheKey = () => this.inkKey || 'glb-ink'; Tracos.liga(ink, 0, { tom: src.color?.clone(), map: g.attributes.uv && map });
-    const share = { skinIndex: J, skinWeight: W, position: P }, nInk = new THREE.BufferAttribute(sm, 3); for (const k of ['body', 'L', 'R']) { if (!parts[k].length) continue; for (const line of [false, true]) { const q = new THREE.BufferGeometry(); for (const a in share) q.setAttribute(a, share[a]); q.setAttribute('normal', line ? nInk : N); if (g.attributes.uv) q.setAttribute('uv', g.attributes.uv); q.setIndex(parts[k]); const m = new THREE.SkinnedMesh(q, line ? ink : toon); m.name = 'glb-' + k; m.userData.ink = line; m.frustumCulled = false; m.position.copy(s.position); m.quaternion.copy(s.quaternion); m.scale.copy(s.scale); s.parent.add(m); m.updateMatrixWorld(true); m.bind(s.skeleton, s.bindMatrix); K.meshes.push(m); if (k !== 'body') K.hands[k].push(m); } }
+    const share = { skinIndex: J, skinWeight: W, position: P }, nInk = new THREE.BufferAttribute(sm, 3); for (const k of ['body', 'L', 'R', 'pes']) { if (!parts[k].length) continue; for (const line of [false, true]) { const q = new THREE.BufferGeometry(); for (const a in share) q.setAttribute(a, share[a]); q.setAttribute('normal', line ? nInk : N); if (g.attributes.uv) q.setAttribute('uv', g.attributes.uv); q.setIndex(parts[k]); const m = new THREE.SkinnedMesh(q, line ? ink : toon); m.name = 'glb-' + k; m.userData.ink = line; m.frustumCulled = false; m.position.copy(s.position); m.quaternion.copy(s.quaternion); m.scale.copy(s.scale); s.parent.add(m); m.updateMatrixWorld(true); m.bind(s.skeleton, s.bindMatrix); K.meshes.push(m); if (k === 'L' || k === 'R') K.hands[k].push(m); } }
     s.parent.remove(s); src.dispose(); for (const k of ['normalMap', 'roughnessMap', 'metalnessMap', 'aoMap', 'emissiveMap']) src[k]?.dispose(); },
   /** Velocidade natural de um clipe (unidades do arquivo por segundo): o quanto o pé apoiado anda para trás. Serve para o passo não patinar. */
   pace(kit, clip) { const { mixer, acts, ghost, at } = kit, v = new THREE.Vector3(), N = 40, L = []; for (const a of new Set(Object.values(acts))) { a.reset().play(); a.setEffectiveWeight(a.getClip() === clip ? 1 : 0); } for (let i = 0; i <= N; i++) { mixer.setTime(clip.duration * i / N * .999); ghost.updateMatrixWorld(true); L.push(['LeftToeBase', 'RightToeBase'].map(k => (at[k] || at.LeftFoot).t.getWorldPosition(v).toArray())); } const low = min(...L.flat().map(p => p[1])), sp = []; for (let i = 1; i <= N; i++) for (const f of [0, 1]) if (L[i][f][1] < low + .05 && L[i - 1][f][1] < low + .05) sp.push((L[i - 1][f][2] - L[i][f][2]) / (clip.duration / N)); sp.sort((a, b) => a - b); const v0 = max(.3, sp[sp.length >> 1] || 1), hs = [];
@@ -5344,17 +5350,18 @@ const GlbArmor = { url: ARMOR_GLB_URL, key: 'armadura-glb', slot: 2, label: 'Cri
     for (let i = 1; i <= N; i++) { mixer.setTime(clip.duration * i / N * .999); ghost.updateMatrixWorld(true); ['Left', 'Right'].forEach((S, f) => { if (abs((L[i - 1][f][2] - L[i][f][2]) / (clip.duration / N) - v0) > v0 * .35) return; let y = 9; for (const s of kit.soles) if (s.k.startsWith(S)) y = min(y, at[s.k].t.localToWorld(v.copy(s.o)).y); hs.push(y); }); } hs.sort((a, b) => a - b); return { v: v0, y: (hs[hs.length >> 1] ?? kit.floor) - kit.floor }; },
 
   /** Veste ou tira, conforme LOOK.armor. Chamado sempre que o rig é refeito. */
-  dress() { this.undress(); const alvo = this.slot === 0 ? !ArmaduraPartes.temCorpo() : ArmaduraPartes.completo() === this.slot; if (!alvo || !this.kit) return; const r = rig, K = this.kit, c = this.cfg, z = r.size; this.on = r.bulky = true; this.spin = r.spin; [r.toe, r.heel, r.lift] = [.3, .13, 0]; r.bulk = bulkGuard(r);
+  dress() { this.undress(); const alvo = this.slot === 0 ? !GlbArmor.on && !SlimeArmor.on : ArmaduraPartes.completo() === this.slot; if (!alvo || !this.kit) return; const r = rig, K = this.kit, c = this.cfg, z = r.size; this.on = r.bulky = true; this.spin = r.spin; [r.toe, r.heel, r.lift] = [.3, .13, 0]; r.bulk = bulkGuard(r);
     // mesma altura do personagem: do chão ao topo da cabeça
     const tall = r.hip + .131 + .592 * z.kTor + HEAD_ROWS[0][0], k = this.k = tall / K.h * c.size; K.root.scale.setScalar(k); K.root.rotation.y = PI / 2; K.root.position.set(0, -r.hip - K.floor * k, 0); r.spin.add(K.root); for (const m of K.meshes) if (m.userData.ink) m.material.userData.k.value = c.ink / k / m.material.userData.s;
     // corpo base: sai da camada da câmera, sem mexer no visible que outros sistemas usam
-    this.hidden = []; const hide = o => { if (o === r.weaponSocket || o === r.offhandSocket || o === r.head || o === r.dorso || o === r.bacia) return; if (o.isMesh) { o.layers.set(31); this.hidden.push(o); } o.children.forEach(hide); }; hide(r.pelvis);
-    r.handL.matrixAutoUpdate = r.handR.matrixAutoUpdate = r.dorso.matrixAutoUpdate = r.bacia.matrixAutoUpdate = false; this.w = this.wa = this.wu = 0; if (c.helmet) { r.head.children.forEach(hide); return this.update(0); }   // capacete fechado: a cabeça do herói fica guardada dentro dele
+    this.hidden = []; const hide = o => { if (o.userData.slot || o === r.weaponSocket || o === r.offhandSocket || o === r.head || o === r.dorso || o === r.bacia) return; if (o.isMesh) { o.layers.set(31); this.hidden.push(o); } o.children.forEach(hide); }; hide(r.pelvis);
+    r.handL.matrixAutoUpdate = r.handR.matrixAutoUpdate = r.dorso.matrixAutoUpdate = r.bacia.matrixAutoUpdate = false; this.w = this.wa = this.wu = 0;    // capacete fechado: a cabeça do herói fica guardada dentro dele
     // cabeça: vai para dentro do osso Head, no mesmo lugar que ocupava em repouso
     const H = K.at.Head, R = H.R, m = new THREE.Matrix4(), bw = m.compose(new THREE.Vector3(R.p.x * k, R.p.y * k - r.hip - K.floor * k, R.p.z * k), R.q, new THREE.Vector3(k, k, k)).clone(), cx = K.head.isEmpty() ? 0 : (K.head.min.x + K.head.max.x) / 2 * k - .02, hp = new THREE.Vector3(cx + c.head.x, .131 + .592 * z.kTor + (tall * (c.size - 1)) + c.head.y, c.head.z);
     m.compose(hp, new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 0, 1), c.head.pitch * DEG), new THREE.Vector3(1, 1, 1).multiplyScalar(c.head.scale)).premultiply(bw.invert()); m.decompose(K.neck.position, K.neck.quaternion, K.neck.scale); K.neck.add(...r.head.children);
-    const ng = this.neckGeo = weld([sculpt([[.1, 0, 0], [.09, .06, .06], [.03, .068, .068], [-.05, .072, .072], [-.12, .08, .085], [-.16, 0, 0]], 14)]); const nm = this.neckMesh = new THREE.Mesh(ng, heroSkin); nm.position.x = -.03; K.neck.add(nm); this.update(0); },
-  undress() { if (!this.on) return; const K = this.kit, r = rig, own = r.spin === this.spin; this.on = r.bulky = false; this.neckMesh?.removeFromParent(); this.neckGeo?.dispose(); if (own) { if (K.neck.children.length) r.head.add(...K.neck.children); r.handL.matrixAutoUpdate = r.handR.matrixAutoUpdate = r.dorso.matrixAutoUpdate = r.bacia.matrixAutoUpdate = true; for (const o of this.hidden) o.layers.set(0); } else K.neck.clear(); this.hidden = []; K.root.removeFromParent(); },
+    if (c.helmet) { K.neck.children.forEach(hide); return this.update(0); }
+    const ng = this.neckGeo ||= weld([sculpt([[.1, 0, 0], [.09, .06, .06], [.03, .068, .068], [-.05, .072, .072], [-.12, .08, .085], [-.16, 0, 0]], 14)]); const nm = this.neckMesh ||= new THREE.Mesh(ng, heroSkin); nm.position.x = -.03; K.neck.add(nm); this.update(0); },
+  undress() { if (!this.on) return; const K = this.kit, r = rig, own = r.spin === this.spin; this.on = r.bulky = false; this.soltarPecas?.(); this.neckMesh?.removeFromParent(); if (own) { if (K.neck.children.length) r.head.add(...K.neck.children); r.handL.matrixAutoUpdate = r.handR.matrixAutoUpdate = r.dorso.matrixAutoUpdate = r.bacia.matrixAutoUpdate = true; for (const o of this.hidden) o.layers.set(0); } else K.neck.clear(); this.hidden = []; K.root.removeFromParent(); },
 
   /** Depois do Animator, com o mesmo passo dele (fixo em 1/12 s nas poses marcadas): clipes + pose procedural → esqueleto do arquivo → mãos do rig (que carregam as armas). */
   update(dt) { if (!this.on) return; const r = rig, K = this.kit, c = this.cfg, k = this.k, T = this.T ||= { q: {}, a: new THREE.Quaternion(), b: new THREE.Quaternion(), h: new THREE.Quaternion(), v: new THREE.Vector3(), u: new THREE.Vector3(), m: new THREE.Matrix4(), n: new THREE.Matrix4(), one: new THREE.Vector3(1, 1, 1) }, Q = T.q;
@@ -5386,7 +5393,7 @@ const GlbArmor = { url: ARMOR_GLB_URL, key: 'armadura-glb', slot: 2, label: 'Cri
     if ((Porte.acao || Katana.contato > 0) && !open) for (const [S, p, w] of Porte.contatos(true)) this.alcance(S, p, w, base, palm, set, Katana.cotovelo(S, true), Katana.pronta);
     const two = anim.cur.hold > .02 && armed ? min(1, anim.cur.hold) * (open ? 0 : 1) : 0; if (two) { const hR = r.handR, hL = r.handL, sock = r.weaponSocket; sock.updateMatrix(); T.rel ||= new THREE.Matrix4(); T.rel.compose(hR.position, hR.quaternion, hR.scale).premultiply(fore('R', T.n)).multiply(sock.matrix).invert(); T.rel.multiply(fore('L', T.n)).multiply(T.m.compose(hL.position, hL.quaternion, hL.scale)); }   // onde a esquerda segura, visto da arma
     const mR = wear('R', 1, 'RightHand'); if (two) this.reach(T.rel.premultiply(T.n.copy(mR).multiply(r.weaponSocket.matrix)), two, base, palm, knob, set); wear('L', -1, 'LeftHand');
-    const glove = armed && arma().tipo === 'manopla', swap = glove && c.swapGloves; for (const S of ['L', 'R']) for (const m of K.hands[S]) m.visible = !swap; if (glove && !swap) r.weaponSocket.visible = r.offhandSocket.visible = false; },
+    const glove = armed && arma().tipo === 'manopla', swap = glove && c.swapGloves; for (const S of ['L', 'R']) for (const m of K.hands[S]) m.visible = !swap && !(this.slot === 0 && LOOK.pecas.luvas === 1); if (glove && !swap) r.weaponSocket.visible = r.offhandSocket.visible = false; },
   /** Sprint com as mãos na katana ou com a arma sacada, por cima do clipe: quadril inclinado e coxa com mais curso. A canela fica como no clipe, então o joelho sobe e dobra mais. T.b = giro do osso no corpo. */
   sprint(o, S, k) { const T = this.T, K = this.kit, z = T.v.set(0, 0, 1); if (o === K.at.Hips) { T.b.premultiply(T.h.setFromAxisAngle(z, -S.inclina * DEG * k)); return; } const c = o === K.at.LeftUpLeg ? K.at.LeftLeg : o === K.at.RightUpLeg ? K.at.RightLeg : null; if (!c) return;
     T.v.copy(c.R.lp).applyQuaternion(T.b); const a = atan2(T.v.x, -T.v.y); T.b.premultiply(T.h.setFromAxisAngle(T.v.set(0, 0, 1), a * k * (a > 0 ? 1.3 * S.joelho - 1 : 1.4 * S.passada - 1))); },
@@ -5644,6 +5651,9 @@ const VESTES = {
 function vestirModular(r) {
   const p = ArmaduraPartes.garantir(), full = ArmaduraPartes.completo();
   const glbFull = (full === 2 && GlbArmor.kit) || (full === 3 && SlimeArmor.kit);
+  // Os elmos abertos deixam a franja sob a borda. O Slime fecha o crânio.
+  r.hairSocket.visible = p.capacete !== 3;
+  r.hairSocket.scale.setScalar(typeof p.capacete === 'number' && p.capacete ? .84 : 1);
   const usaFerro = !glbFull && SLOTS_ARMADURA.some(s => p[s] === 1);
   if (usaFerro && !r.armor) r.armor = buildIronArmor(r);
   if (r.armor) for (const g of r.armor.nodes) g.visible = !glbFull && p[g.userData.slot] === 1;
@@ -5653,7 +5663,7 @@ function vestirModular(r) {
     const id = +k, W = V[k]; let ativo = false;
     for (const g of W.nodes) { const vis = !glbFull && p[g.userData.slot] === id; g.visible = vis; if (vis) ativo = true; }
     if (ativo) {
-      W.posar ||= luva => { const q = W.q ||= new THREE.Quaternion(); for (const [g, b, f] of W.follow) g.quaternion.identity().slerp(q.copy(r[b].quaternion).invert(), f); for (const g of W.luvas) g.visible = !luva && ArmaduraPartes.de(g.userData.slot) === id; };
+      W.posar ||= luva => { const q = W.q ||= new THREE.Quaternion(); for (const [g, b, f] of W.follow) if (!g.parent.osso) g.quaternion.identity().slerp(q.copy(r[b].quaternion).invert(), f); for (const g of W.luvas) g.visible = !luva && ArmaduraPartes.de(g.userData.slot) === id; };
       r.vestesAtivas.push(W);
     }
   }
@@ -5699,6 +5709,13 @@ const Protagonista = { ...GlbArmor, url: PLAYER_MODEL_URL, key: 'protagonista-gl
   /* ---- arquivo ---- */
   async boot() { this.ler(); return this.original(); },
   async load(blob, custom) { const era = this.kit, ok = await GlbArmor.load.call(this, blob, custom); if (ok) { this.origem = custom || 'projeto'; this.now = ''; } else if (era) { this.kit = era; this.status = 'pronta'; } return ok; },
+  // A malha e o contorno compartilham os atributos. Só os índices das
+  // extremidades cobertas ficam separados, sem cortar braços ou canelas.
+  extremidade(nome) {
+    if (/^(Left|Right)(Foot|Toe)/.test(nome)) return 'pes';
+    if (/^LeftHand/.test(nome)) return 'L';
+    if (/^RightHand/.test(nome)) return 'R';
+  },
   /** Prévia de um arquivo do aparelho: só nesta sessão. */
   async local(file) { const u = URL.createObjectURL(file); try { return await this.load(await (await fetch(u)).blob(), file.name); } finally { URL.revokeObjectURL(u); } },
   toon(map) { const m = heroMat(0xffffff, SKIN_SHADE, { map }); m.name = 'protagonista'; this.mat = m; this.tingir(); return m; },
@@ -5738,14 +5755,98 @@ const Protagonista = { ...GlbArmor, url: PLAYER_MODEL_URL, key: 'protagonista-gl
     const a = this.atual, r = K.ritmo[n]; K.now = /^(walk|run)$/.test(this.st) && r ? this.st : ''; this.stA = this.st; if (this.fase !== null) { a.timeScale = 0; K.mixer.update(dt); a.time = clamp(this.fase, 0, a.getClip().duration - 1e-3); K.mixer.update(0); } else { a.timeScale = K.now ? clamp(speed / (r.v * this.k), ...c[K.now].rate) * (anim.back ? -1 : 1) : 1; K.mixer.update(dt); } },
   /* ---- mãos ---- */
   offset(id = P.weapon) { const q = this.pref.armas[id] || OFFSETS_ARMA_HEROI[id]; return q ? { p: [0, 0, 0], r: [0, 0, 0], s: 1, ...q } : null; },
-  update(dt) { if (!this.on) return; if (this.pele !== LOOK.skin) this.tingir(); GlbArmor.update.call(this, dt); this.ancorar(); },
+  update(dt) { if (!this.on) return; if (this.pele !== LOOK.skin) this.tingir(); GlbArmor.update.call(this, dt); this.ancorar(); this.posarPecas(rig); },
   /** As âncoras seguem os ossos das mãos; os soquetes de arma do jogo seguem as âncoras. Assim rastros, elementos, saque e bainha continuam saindo do mesmo lugar. */
   ancorar() { const r = rig, K = this.kit, k = this.k, T = this.X ||= { o: new THREE.Matrix4(), f: new THREE.Matrix4(), i: new THREE.Matrix4(), g: new THREE.Matrix4().makeRotationY(PI), b: new THREE.Matrix4(), e: new THREE.Euler(), q: new THREE.Quaternion(), p: new THREE.Vector3(), s: new THREE.Vector3() }, O = this.offset(), base = -r.hip - K.floor * k, fore = S => { T.f.identity(); for (const q of [r.pelvis, r.torso, r['arm' + S], r['forearm' + S]]) { q.updateMatrix(); T.f.multiply(q.matrix); } return T.f; };
     for (const [S, s, n, o] of [['R', 1, 'weaponRightAnchor', 'RightHand'], ['L', -1, 'weaponLeftAnchor', 'LeftHand']]) { const h = r['hand' + S]; if (O && (S === 'R' || r.offhandSocket.children.length)) { T.o.compose(T.p.set(O.p[0], -O.p[1], O.p[2] * s), T.q.setFromEuler(T.e.set(O.r[0] * DEG * s, O.r[1] * DEG * s, O.r[2] * DEG)), T.s.setScalar(O.s)); h.matrix.multiply(T.o); h.matrixWorldNeedsUpdate = true; }
       const F = fore(S); if (this.cfg.giro) { T.i.copy(F).invert().multiply(T.g).multiply(F); h.matrix.premultiply(T.i); h.matrixWorldNeedsUpdate = true; F.copy(fore(S)); }
       // mão do jogo no espaço do corpo → dentro do osso do arquivo
       const b = K.at[o]; T.b.compose(T.p.copy(b.p).setY(b.p.y + base), b.w, T.s.setScalar(k)); if (this.cfg.giro) T.b.premultiply(T.g); this.ancoras[n].matrix.copy(T.b.invert()).multiply(F).multiply(h.matrix); this.ancoras[n].matrixWorldNeedsUpdate = true; } },
-  dress() { GlbArmor.dress.call(this); if (this.on) { this.now = ''; this.atual = null; this.kit.mixer.stopAllAction(); if (this.cfg.giro) this.kit.root.rotation.y += PI; } },
+  // 03A. Cada suporte é filho do osso real. inv desfaz a orientação de
+  // repouso usada no retarget. Nenhuma peça depende do tempo do AnimationMixer.
+  soltarPecas() {
+    for (const a of this.suportes || []) {
+      for (const g of [...a.children]) a.origem.add(g);
+      a.removeFromParent();
+    }
+    this.suportes = []; this.juntas = [];
+  },
+  vestirPecas(r) {
+    const K = this.kit, k = this.k, at = K.at;
+    for (const m of K.meshes) if (m.name === 'glb-pes') m.visible = !LOOK.pecas.botas;
+    const mapa = new Map(), escala = r.spin.getWorldScale(new THREE.Vector3());
+    for (const o of K.list) if (o.d && !o.d2) mapa.set(r[o.d], o);
+    for (const [S, lado] of [['L','Left'], ['R','Right']]) {
+      for (const n of ['open','grip']) mapa.set(r[n+S], at[lado+'Hand']);
+    }
+    this.suportes = []; this.juntas = [];
+    const ativos = [r.armor, ...r.vestesAtivas];
+    for (const W of ativos) for (const g of W?.nodes || []) {
+      if (!g.visible || g.parent === K.neck) continue;
+      const origem = g.parent, o = mapa.get(origem);
+      if (!o) continue;
+      let a = origem.suporteMixamo;
+      if (!a) {
+        a = origem.suporteMixamo = new THREE.Group();
+        a.origem = origem;
+      }
+      if (!a.parent) {
+        a.name = 'modular-' + o.k; a.osso = o;
+        a.quaternion.copy(o.inv);
+        const unidade = escala.x / o.b.getWorldScale(a.scale).x;
+        const prox = at[GLB_BONES[o.k][4]], membro = /^(arm|forearm|thigh|shin)/.test(o.d);
+        const largura = membro ? 1.12 : o.d.startsWith('hand') ? r[o.d].scale.x : o.d.startsWith('foot') ? r.we * 1.08 : 1.1;
+        const altura = membro && prox ? prox.R.p.distanceTo(o.R.p) * k / Math.abs(r[prox.d].position.y) : largura;
+        a.ajuste ||= new THREE.Vector3();
+        a.ajuste.set(largura, membro ? altura : /^(torso|pelvis)$/.test(o.d) ? 1 : largura, largura);
+        a.scale.copy(a.ajuste).multiplyScalar(unidade);
+        a.position.set(0,0,0);
+        // Mesma origem de repouso dos encaixes dorso/bacia em GlbArmor.update.
+        if (o.d === 'torso' || o.d === 'pelvis') {
+          a.position.copy(o.R.p).multiplyScalar(-k);
+          a.position.y += r.hip + K.floor*k + (o.d === 'torso' ? .131 : 0);
+        } else if (origem === r.gripL || origem === r.gripR) a.position.copy(origem.position).multiply(a.ajuste);
+        a.position.multiplyScalar(unidade).applyQuaternion(o.inv);
+        o.b.add(a);
+        this.suportes.push(a);
+      }
+      // Ajusta a sola à altura do tornozelo no arquivo, inclusive com outra estatura.
+      if (o.d.startsWith('foot') && g.name.endsWith('-bota')) {
+        const geo = g.children.find(m => m.isMesh && !m.userData.ink)?.geometry;
+        if (geo && !geo.boundingBox) geo.computeBoundingBox();
+        const sola = -geo?.boundingBox?.min.y * g.scale.y - g.position.y;
+        if (sola > .01) a.scale.y *= clamp((o.R.p.y - K.floor) * k / (sola * a.ajuste.y), .75, 1.35);
+      }
+      a.add(g);
+    }
+    for (const W of ativos) for (const [g, , f] of W?.follow || []) {
+      if (!g.visible) continue;
+      const o = g.parent.osso;
+      if (!o) continue;
+      let pai = o.parent;
+      while (pai && !pai.inv) pai = pai.parent;
+      if (pai) this.juntas.push({ g, o, pai, f });
+    }
+    this.posarPecas(r);
+  },
+  posarPecas(r) {
+    // A rotação parcial das proteções usa a junta final, depois dos clipes e do IK.
+    const q = this.giroJunta ||= new THREE.Quaternion();
+    for (const { g, o, pai, f } of this.juntas || []) {
+      q.copy(o.w).multiply(o.inv).invert().multiply(pai.w).multiply(pai.inv);
+      g.quaternion.identity().slerp(q, f);
+    }
+    if (LOOK.pecas.luvas !== 1) return;
+    for (const S of ['L','R']) {
+      const dedos = r['open'+S].suporteMixamo, punho = r['grip'+S].suporteMixamo;
+      if (dedos?.parent) dedos.visible = r['open'+S].visible;
+      if (punho?.parent) {
+        punho.visible = r['fist'+S].visible;
+        punho.quaternion.copy(this.kit.at[S === 'L' ? 'LeftHand' : 'RightHand'].inv).multiply(r['grip'+S].quaternion);
+      }
+    }
+  },
+  dress() { GlbArmor.dress.call(this); if (this.on) { this.vestirPecas(rig); this.now = ''; this.atual = null; this.kit.mixer.stopAllAction(); if (this.cfg.giro) this.kit.root.rotation.y += PI; } },
   /* ---- calibração: do aparelho, fora dos saves ---- */
   ler() { let d; try { d = JSON.parse(localStorage.getItem(this.CH)); } catch {} const c = this.cfg, n = (v, a, b, p) => Number.isFinite(v) ? clamp(v, a, b) : p; c.size = n(d?.escala, .7, 1.3, 1); c.giro = d?.giro === true; c.trava = d?.trava !== false; c.rolar = d?.rolar !== false; c.golpe = /^(arma|misto|clipe)$/.test(d?.golpe) ? d.golpe : 'misto'; const P0 = this.pref = { mapa: {}, armas: {} }; for (const k in ESTADOS_HEROI) if (typeof d?.mapa?.[k] === 'string') P0.mapa[k] = d.mapa[k]; for (const k in d?.armas || {}) { const q = d.armas[k], v = L => Array.isArray(L) && L.length === 3 && L.every(Number.isFinite); if (CONFIG_WEAPONS[k] && v(q?.p) && v(q?.r)) P0.armas[k] = { p: q.p, r: q.r, s: n(q.s, .5, 1.5, 1) }; } },
   guardar() { const c = this.cfg; try { localStorage.setItem(this.CH, JSON.stringify({ escala: c.size, giro: c.giro, trava: c.trava, rolar: c.rolar, golpe: c.golpe, ...this.pref })); } catch {} } };
@@ -10549,7 +10650,7 @@ const CATEGORIAS_ARMA = {
      pos [frente, cima, direita] em metros | giro [X, Y, Z] em graus | afasta = metros a mais para longe do corpo | abre = graus que o braço do mesmo lado fica mais aberto com a arma guardada | escala = vezes | ponto */
 /** 2) Ajuste do modelo: só o que difere da categoria. */
 const PORTE_ARMAS = { presas: { supD: { pos: [0, .03, .02] }, supE: { pos: [0, .03, -.02] } } };
-/** 3) Ajuste da armadura vestida (LOOK.armor: 0 corpo base, 1 Ferro, 2 Cristal do Vazio, 3 Slime, 4 Lobo, 5 Morcego, 6 Besouro, 7 Mata) por categoria. O recuo principal vem medido da malha; aqui fica o que a medida não vê: ombreiras, luvas grandes e quadris largos. Não toca em nenhum atributo. */
+/** 3) Ajuste da peça no ponto de fixação (0 corpo base, 1 Ferro, 2 Cristal do Vazio, 3 Slime, 4 Lobo, 5 Morcego, 6 Besouro, 7 Mata) por categoria. O recuo principal vem medido da malha; aqui fica o que a medida não vê: ombreiras, luvas grandes e quadris largos. Não toca em nenhum atributo. */
 const PORTE_ARMADURAS = {
   0: { pistolas: { supD: { abre: 8 } }, katanas: { supD: { abre: 14 } } },
   1: { pistolas: { supD: { pos: [0, -.04, 0], afasta: .02, abre: 10 } }, katanas: { supD: { abre: 22 } } },
@@ -10571,7 +10672,14 @@ const AjustesPorte = { V: 1, d: { categorias: {}, armas: {}, armaduras: {} }, sa
     const alvo = q => { const o = {}; for (const k in q) { if (/^(sup|mao)[DE]$/.test(k)) { const p = peca(q[k]); if (Object.keys(p).length) o[k] = p; } else if (k === 'troca') { const p = {}; for (const n of ['sacar', 'guardar']) if (q[k][n] !== undefined) { const v = num(q[k][n], .1, .9); if (v !== null) p[n] = v; } if (Object.keys(p).length) o.troca = p; } else fora++; } return o; };
     const d = this.vazio(), poe = (onde, k, v) => { const o = alvo(v || {}); if (Object.keys(o).length) onde[k] = o; }; for (const k in j.categorias || {}) CATEGORIAS_ARMA[k] ? poe(d.categorias, k, j.categorias[k]) : fora++; for (const k in j.armas || {}) CONFIG_WEAPONS[k === 'katana_provisoria' ? 'katana' : k] ? poe(d.armas, k === 'katana_provisoria' ? 'katana' : k, j.armas[k]) : fora++; for (const a in j.armaduras || {}) { if (!CONFIG_ARMOR[a] && a !== '0') { fora++; continue; } for (const k in j.armaduras[a]) { if (!CATEGORIAS_ARMA[k]) { fora++; continue; } const o = {}; poe(o, k, j.armaduras[a][k]); if (o[k]) (d.armaduras[a] ||= {})[k] = o[k]; } } return { d, fora }; },
   /** As camadas que valem para uma peça, da mais geral para a mais específica. */
-  camadas(id, cat, chave) { const L = LS.lab ? this.d : null, r = this.rascunho, a = LOOK.armor; return [L?.categorias[cat]?.[chave], PORTE_ARMAS[id]?.[chave], L?.armas[id]?.[chave], PORTE_ARMADURAS[a]?.[cat]?.[chave], L?.armaduras[a]?.[cat]?.[chave], r && r.chave === chave ? r : r?.par && chave === r.chave.slice(0, 3) + 'E' ? this.espelhar(r) : null].filter(Boolean); },
+  camada(cat, chave, id = Porte.id) {
+    const L = LS.lab ? this.d : null;
+    const ponto = L?.armas[id]?.[chave]?.ponto || PORTE_ARMAS[id]?.[chave]?.ponto ||
+      L?.categorias[cat]?.[chave]?.ponto || CATEGORIAS_ARMA[cat]?.[chave.slice(-1)]?.ponto;
+    const slot = chave.startsWith('mao') ? 'luvas' : PONTOS_FIXACAO[ponto]?.raiz === 'bacia' ? 'calcas' : 'peitoral';
+    return LOOK.pecas?.[slot] ?? LOOK.armor;
+  },
+  camadas(id, cat, chave) { const L = LS.lab ? this.d : null, r = this.rascunho, a = this.camada(cat, chave, id); return [L?.categorias[cat]?.[chave], PORTE_ARMAS[id]?.[chave], L?.armas[id]?.[chave], PORTE_ARMADURAS[a]?.[cat]?.[chave], L?.armaduras[a]?.[cat]?.[chave], r && r.chave === chave ? r : r?.par && chave === r.chave.slice(0, 3) + 'E' ? this.espelhar(r) : null].filter(Boolean); },
   /** O mesmo ajuste para a peça da outra mão: vira de lado, então o X das adagas continua um X. */
   espelhar(q) { const o = { ...q }; if (q.pos) o.pos = [q.pos[0], q.pos[1], -q.pos[2]]; if (q.giro) o.giro = q.giro.map(v => -v); if (q.ponto) o.ponto = q.ponto.replace(/direita|esquerda/, m => m === 'direita' ? 'esquerda' : 'direita'); return o; },
   soma(id, cat, chave) { const o = { pos: [0, 0, 0], giro: [0, 0, 0], afasta: 0, abre: 0, escala: 1, ponto: '' }; for (const q of this.camadas(id, cat, chave)) { for (const k of ['pos', 'giro']) if (q[k]) for (let i = 0; i < 3; i++) o[k][i] += q[k][i]; o.afasta += q.afasta || 0; o.abre += q.abre || 0; o.escala *= q.escala || 1; if (q.ponto) o.ponto = q.ponto; } return o; },
@@ -10637,8 +10745,13 @@ const Porte = { pecas: [], movel: null, acao: null, pedido: null, emMaos: false,
 
   /* ---- corpo: medidas e pontos ---- */
   /** Pontos da malha vestida agora, no espaço do tronco e do quadril: corpo base e Ferro direto dos ossos; .glb pelo perfil lido no carregamento. */
-  malha() { const r = rig, G = GLB_ARMORS.find(a => a.on), D = [], B = []; if (G) { const k = G.k, f = G.kit.floor * k; for (const [L, O, y0] of [[G.kit.perfil.dorso, D, r.hip + .131], [G.kit.perfil.bacia, B, r.hip]]) for (let i = 0; i < L.length; i += 3) O.push([L[i] * k, L[i + 1] * k - f - y0, L[i + 2] * k]); return [D, B]; }
+  malha() { const r = rig, G = GLB_ARMORS.find(a => a.on), D = [], B = []; if (G) { const k = G.k, f = G.kit.floor * k; for (const [L, O, y0] of [[G.kit.perfil.dorso, D, r.hip + .131], [G.kit.perfil.bacia, B, r.hip]]) for (let i = 0; i < L.length; i += 3) O.push([L[i] * k, L[i + 1] * k - f - y0, L[i + 2] * k]); if (G !== Protagonista) return [D, B]; }
     const v = new THREE.Vector3(), go = (o, M, O, fora) => { if (fora.includes(o) || !o.visible) return; if (o.isMesh && !o.userData.ink && o.geometry.attributes.position) { const p = o.geometry.attributes.position, st = max(1, Math.floor(p.count / 1500)); for (let i = 0; i < p.count; i += st) { v.fromBufferAttribute(p, i).applyMatrix4(M); O.push([v.x, v.y, v.z]); } } for (const c of o.children) { if (c.matrixAutoUpdate) c.updateMatrix(); go(c, M.clone().multiply(c.matrix), O, fora); } };
+    if (G) {
+      for (const a of G.suportes) if (a.origem === r.torso || a.origem === r.pelvis)
+        for (const g of a.children) { g.updateMatrix(); go(g, new THREE.Matrix4().makeScale(...a.ajuste.toArray()).multiply(g.matrix), a.origem === r.torso ? D : B, []); }
+      return [D, B];
+    }
     go(r.torso, new THREE.Matrix4(), D, [r.head, r.armL, r.armR, r.dorso]); go(r.pelvis, new THREE.Matrix4(), B, [r.torso, r.thighL, r.thighR, r.bacia]); return [D, B]; },
   /** Põe os 7 pontos do corpo na superfície do que está vestido. Chamado ao vestir e ao mudar altura ou porte. */
   medir() { const { kTor, ww } = rig.size, [D, B] = this.malha(), borda = (L, ok, eixo, padrao) => { const q = L.filter(ok).map(eixo).sort((a, b) => a - b); return q.length ? q[Math.floor((q.length - 1) * .97)] : padrao; };
@@ -10874,7 +10987,7 @@ const SEM_LEVA = [0, 0, 0], Katana = { iai: null, cortes: [], mao: 0, forcar: ''
   /** Para que lado cada cotovelo aponta com as mãos na katana (espaço do tronco) e com que força: é o que o deixa fora do peito. */
   cotovelo(S, corpo) { const D = Porte.C?.pronta; if (!D || !(this.pronta > 0)) return null; const v = (this['q' + S] ||= new THREE.Vector3()).fromArray((rig.bulky && D.larga['cot' + S]) || D['cot' + S]); if (corpo) v.transformDirection(rig.torso.matrix).transformDirection(rig.pelvis.matrix); return v; },
   /** Vira e puxa a bainha na cintura: z do gesto de saque mais o quanto a mão esquerda a leva para a frente na corrida. O encaixe não muda. */
-  virar(z) { const G = Porte.C.pronta?.bainha, k = smooth01(this.pronta) * DEG, L = Porte.C.pronta?.leva, a = Porte.C.pronta?.armaduras[LOOK.armor] || SEM_LEVA, m = smooth01(this.pronta), o = rig.pontos.cintura_esquerda; if (!G) { o.rotation.set(0, 0, z); return; }
+  virar(z) { const G = Porte.C.pronta?.bainha, k = smooth01(this.pronta) * DEG, L = Porte.C.pronta?.leva, a = Porte.C.pronta?.armaduras[LOOK.pecas?.calcas ?? LOOK.armor] || SEM_LEVA, m = smooth01(this.pronta), o = rig.pontos.cintura_esquerda; if (!G) { o.rotation.set(0, 0, z); return; }
     o.rotation.set(G[0] * k, G[1] * k, z + (G[2] - opt.katBainha) * k); o.position.set((L[0] + a[0]) * m, PONTOS_FIXACAO.cintura_esquerda.alt + (L[1] + a[1]) * m, -Porte.medida.esq - .015 + (L[2] + a[2]) * m); },
 
   VISUAIS: { iai: 1, nevoa: 1 },
@@ -11384,6 +11497,12 @@ function posarHeroi(dt, time, forca) {
 /* ---- folga entre braço e arma guardada → src/animation/folga.js ----
    Braço que balança não atravessa cabo, bainha nem coldre. A cada quadro das poses, mede a distância do antebraço e da mão até o eixo da arma e, se faltar espaço, abre o braço para fora só o necessário.
    raio = distância mínima até o eixo da arma por armadura (0 corpo base, 1 Ferro, 2 Cristal, 3 Slime, 4 Lobo, 5 Morcego, 6 Besouro, 7 Mata), em metros | max = o quanto o braço pode abrir a mais, em graus | mao = até onde a mão vai depois do pulso */
+function camadaFolga() {
+  const p = LOOK.pecas, R = CONFIG_FOLGA.raio;
+  if (!p) return LOOK.armor;
+  const a = R[p.luvas] >= R[p.peitoral] ? p.luvas : p.peitoral;
+  return R[a] >= R[p.calcas] ? a : p.calcas;
+}
 const CONFIG_FOLGA = { raio: { 0: .09, 1: .15, 2: .16, 3: .12, 4: .12, 5: .12, 6: .14, 7: .12 }, max: 38, mao: .13 };
 const Folga = { v: Array.from({ length: 9 }, () => new THREE.Vector3()), k: { L: 0, R: 0 }, m: new THREE.Matrix4(), n: new THREE.Matrix4(), X: new THREE.Vector3(1, 0, 0), ex: [],
   /** Menor distância entre os trechos a-b e c-d. */
@@ -11392,7 +11511,7 @@ const Folga = { v: Array.from({ length: 9 }, () => new THREE.Vector3()), k: { L:
   eixos(corpo) { const L = this.ex; let n = 0; for (const p of Porte.pecas) { if (p.onde !== 'sup' || !p.sup) continue; const g = p.m.children[0].geometry, b = g.boundingBox || (g.computeBoundingBox(), g.boundingBox), meio = /pistolas|bestas/.test(Porte.cat), x = meio ? (b.min.x + b.max.x) / 2 : 0, z = meio ? (b.min.z + b.max.z) / 2 : 0, o = rig.pontos[p.ponto], R = o.parent, q = L[n] ||= [new THREE.Vector3(), new THREE.Vector3()], M = this.m; n++;
       o.updateMatrix(); if (R.matrixAutoUpdate) R.updateMatrix(); M.compose(p.sup.p, p.sup.q, this.v[8].setScalar(p.sup.s)).premultiply(o.matrix).premultiply(R.matrix); if (R === rig.dorso) { rig.torso.updateMatrix(); M.premultiply(rig.torso.matrix); } if (corpo) { rig.pelvis.updateMatrix(); M.premultiply(rig.pelvis.matrix); } q[0].set(x, b.min.y, z).applyMatrix4(M); q[1].set(x, b.max.y, z).applyMatrix4(M); } L.n = n; return n; },
   /** Giro q que leva o ponto do braço mais perto da arma direto para o lado de fora. O = ombro, C = cotovelo, H = ponta da mão. Abre na hora e fecha macio, para o braço não tremer. */
-  desvio(S, O, C, H, w, q) { const [c, h] = this.v, r = CONFIG_FOLGA.raio[LOOK.armor] ?? .1, e = this.e ||= new THREE.Vector3(), f = this.f ||= new THREE.Vector3(); let a = 0, d = 9, s = 0; const mede = () => { d = 9; for (let i = 0; i < this.ex.n; i++) { const x = this.dist(c, h, this.ex[i][0], this.ex[i][1]); if (x < d) { d = x; s = this.s; } } }; c.copy(C); h.copy(H); mede();
+  desvio(S, O, C, H, w, q) { const [c, h] = this.v, r = CONFIG_FOLGA.raio[camadaFolga()] ?? .1, e = this.e ||= new THREE.Vector3(), f = this.f ||= new THREE.Vector3(); let a = 0, d = 9, s = 0; const mede = () => { d = 9; for (let i = 0; i < this.ex.n; i++) { const x = this.dist(c, h, this.ex[i][0], this.ex[i][1]); if (x < d) { d = x; s = this.s; } } }; c.copy(C); h.copy(H); mede();
     e.copy(C).lerp(H, s).sub(O).cross(f.set(0, 0, S === 'L' ? -1 : 1)); if (e.lengthSq() < 1e-6) e.copy(this.X); e.normalize(); if (w > .02) while (d < r && a < CONFIG_FOLGA.max) { a += 2.5; c.copy(C).sub(O).applyAxisAngle(e, a * DEG).add(O); h.copy(H).sub(O).applyAxisAngle(e, a * DEG).add(O); mede(); }
     a = min(a, CONFIG_FOLGA.max) * DEG * w; a = this.k[S] = a > this.k[S] ? a : mlerp(this.k[S], a, .5); q.setFromAxisAngle(e, a); return a; },
   /** Corpo base e Ferro: chamado pelo Animator com os braços já postos. */
@@ -12125,10 +12244,10 @@ const Marcas = { U: { uT: { value: 0 }, uV: { value: 0 }, uP: { value: 0 } }, M:
       no('costas', ...par(this.rocha([['p', -.02, .16, 0, .14, .05, -1, .2, 0, R], ['p', -.02, .0, .06, .1, .045, -1, 0, .3, V], ['p', -.02, .01, -.07, .095, .045, -1, 0, -.3, E], ['p', -.02, -.12, 0, .08, .04, -1, -.2, 0, R], ['c', -.07, .2, 0, .05, .24, -1, .95, 0, A], ['c', -.06, .13, .09, .038, .17, -1, .55, .7, B], ['c', -.06, .13, -.09, .038, .17, -1, .55, -.7, B], ['c', -.06, .02, .02, .036, .15, -1, .2, .1, A], ['c', -.05, -.09, -.02, .026, .1, -1, -.05, -.2, B]]))); }
     return this.M[e] = O; },
   /** Prende cada peça no osso de agora. Corpo, armadura ou elemento novo: refaz só os encaixes. */
-  prende(e) { for (const g of this.L) g.removeFromParent(); this.L = e ? this.monta(e) : []; const z = rig.size || { kTor: 1, ww: 1 }, F = FOLGA_MARCA[LOOK.armor] || FOLGA_MARCA[0], y = .452 * z.kTor, w = .222 * (z.ww || 1); for (const g of this.L) { const o = g.userData.onde; (o === 'cabeca' ? rig.rosto?.parent || rig.head : rig.dorso).add(g); g.traverse(q => q.layers.set(0));
+  prende(e) { for (const g of this.L) g.removeFromParent(); this.L = e ? this.monta(e) : []; const z = rig.size || { kTor: 1, ww: 1 }, F = FOLGA_MARCA[LOOK.pecas?.peitoral ?? LOOK.armor] || FOLGA_MARCA[0], y = .452 * z.kTor, w = .222 * (z.ww || 1); for (const g of this.L) { const o = g.userData.onde; (o === 'cabeca' ? rig.rosto?.parent || rig.head : rig.dorso).add(g); g.traverse(q => q.layers.set(0));
       if (o === 'cabeca') g.position.set(0, .3, 0); else if (o === 'costas') g.position.set(-.15 * (z.ww || 1) - F.tras, e === 'pira' ? .16 * z.kTor : .27 * z.kTor, 0); else if (o !== 'peito') g.position.set(-.01, y + .075 + F.alto, (o === 'ombroR' ? 1 : -1) * (w - .02 + F.fora)); }
     const olho = e === 'zefiro' ? 'zefiro' : ''; if (Face.olhos !== olho) { Face.olhos = olho; Face.paint(); heroFace.emissive.set(olho ? 0xffffff : 0); heroFace.emissiveMap = olho ? Face.texture : null; heroFace.emissiveIntensity = olho ? .55 : 1; heroFace.needsUpdate = true; } },
-  update(dt) { const e = OcultarPet.marca, k = e && [e, rig.spin?.id, LOOK.armor, rig.rosto?.parent?.id].join(); if (k !== this.chave) { const troca = this.qual !== e; this.chave = k; this.qual = e; this.prende(e); if (troca) { this.pop = 0; if (e && OcultarPet.sai <= 0) { const o = OcultarPet.origem(this.v ||= new THREE.Vector3()); burst(o.x, o.y, o.z, CONFIG_ELEMENTS[e].color, 8, 2.2, 2.4, { size: 1, life: .4 }); } } } if (!e) return;
+  update(dt) { const e = OcultarPet.marca, k = e && [e, rig.spin?.id, LOOK.pecas?.peitoral ?? LOOK.armor, rig.rosto?.parent?.id].join(); if (k !== this.chave) { const troca = this.qual !== e; this.chave = k; this.qual = e; this.prende(e); if (troca) { this.pop = 0; if (e && OcultarPet.sai <= 0) { const o = OcultarPet.origem(this.v ||= new THREE.Vector3()); burst(o.x, o.y, o.z, CONFIG_ELEMENTS[e].color, 8, 2.2, 2.4, { size: 1, life: .4 }); } } } if (!e) return;
     const esc = P.shield > 0; if (esc !== this.tinha) { this.tinha = esc; this.pulso = 1; } this.pulso = max(0, this.pulso - dt * 1.5); if (this.pop < 1) this.pop = min(1, this.pop + dt / .32); const u = this.pop, s = max(.01, u + sin(u * PI) * .3); for (const g of this.L) g.scale.setScalar(s);
     const U = this.U; U.uV.value = damp(U.uV.value, min(1, hypot(P.vel.x, P.vel.z) / RULES.playerSpeed), 7, dt); if (Stepped.dt < 0) return; U.uT.value = now % 600; U.uP.value = e === 'mare' ? max(this.pulso, esc ? .45 + .25 * sin(now * 5) : 0) : clamp(Mascot.pulse * 2, 0, 1);
     if (e === 'pira' && P.moving && (this.brasa -= Stepped.dt) <= 0) { this.brasa = .22; const o = OcultarPet.origem(this.v ||= new THREE.Vector3()); StylizedVFX.chispas('pira', o.x, o.y, o.z, 1, { sp: .5, up: 2, g: -1, esp: 3, l: .6, s: .12 }); }
@@ -23423,7 +23542,7 @@ Object.assign(MascaraGolem, {
   update() {
     const on = this.tem && this.equipada && !P.dead;
     const pai = rig.rosto?.parent || rig.head;
-    const k = on ? [rig.spin?.id, LOOK.armor, pai?.id].join('|') : '';
+    const k = on ? [rig.spin?.id, LOOK.pecas?.capacete, pai?.id].join('|') : '';
     if (k === this.chave) return;
     this.chave = k;
     if (this.g) this.g.removeFromParent();
@@ -24786,7 +24905,7 @@ const EditorPorte = { arma: '', lado: 'DE', onde: 'sup', gesto: 'sacar', json: '
   mostrar() { if (!Porte.C || Porte.fixa) return; opt.portePausa = opt.porteRepete = false; opt.porteForca = this.onde === 'mao' ? 'combate' : 'exploracao'; Porte.firmar(); const q = this.onde; for (const p of Porte.pecas) { p.onde = q; Porte.por(p); } Porte.emMaos = q === 'mao'; Porte.abrir(); this.posar(); },
   /** Total que vale agora (categoria + camadas + rascunho) e o total sem o rascunho. */
   total(sem) { const r = AjustesPorte.rascunho; if (sem) AjustesPorte.rascunho = null; const S = AjustesPorte.soma(Porte.id, Porte.cat, this.chave); AjustesPorte.rascunho = r; const b = this.onde === 'sup' && Porte.C?.[this.lado[0]] || { pos: [0, 0, 0], giro: [0, 0, 0], ponto: '' }; return { pos: b.pos.map((v, i) => v + S.pos[i]), giro: b.giro.map((v, i) => v + S.giro[i]), afasta: S.afasta, abre: S.abre, escala: S.escala, ponto: S.ponto || b.ponto }; },
-  ras() { return AjustesPorte.rascunho ||= { chave: this.chave, par: this.lado.length > 1, cat: Porte.cat, id: Porte.id, armor: LOOK.armor, pos: [0, 0, 0], giro: [0, 0, 0], afasta: 0, abre: 0, escala: 1, ponto: '', troca: {} }; },
+  ras() { return AjustesPorte.rascunho ||= { chave: this.chave, par: this.lado.length > 1, cat: Porte.cat, id: Porte.id, armor: EditorPorte.camada, pos: [0, 0, 0], giro: [0, 0, 0], afasta: 0, abre: 0, escala: 1, ponto: '', troca: {} }; },
   por(k, i, v) { const r = this.ras(), t = this.total(); if (k === 'escala') r.escala *= v / t.escala; else if (k === 'ponto') r.ponto = v; else if (k === 'troca') r.troca[i] = v; else if (i === undefined) r[k] += v - t[k]; else r[k][i] += v - t[k][i]; Porte.reencaixar(); if (k === 'abre') this.posar(); },
   trocaDe(tipo, sem) { const G = Porte.C?.gesto?.[tipo]; if (!G) return .5; const r = AjustesPorte.rascunho; if (sem) AjustesPorte.rascunho = null; const v = AjustesPorte.troca(Porte.id, Porte.cat, tipo, G.L[G.troca][0]); AjustesPorte.rascunho = r; return v; },
   /** Com o jogo pausado o herói também precisa responder ao editor: refaz a pose sem o mundo andar. */
@@ -24795,14 +24914,15 @@ const EditorPorte = { arma: '', lado: 'DE', onde: 'sup', gesto: 'sacar', json: '
   enxuto() { const r = this.R, o = {}, tem = L => L.some(v => abs(v) > 1e-6), ar = L => L.map(v => +v.toFixed(4)); if (!r) return o; if (tem(r.pos)) o.pos = ar(r.pos); if (tem(r.giro)) o.giro = ar(r.giro); for (const k of ['afasta', 'abre']) if (abs(r[k]) > 1e-6) o[k] = +r[k].toFixed(4); if (abs(r.escala - 1) > 1e-6) o.escala = +r.escala.toFixed(4); if (r.ponto) o.ponto = r.ponto; return o; },
   /** Soma o rascunho à camada escolhida. */
   aplicar(nivel) { const r = this.R, d = AjustesPorte.d, q = this.enxuto(), tr = r?.troca || {}, temT = Object.keys(tr).length; if (!r || (!Object.keys(q).length && !temT)) return Dev.say('Nada para aplicar: mude algum valor primeiro'); if (nivel === 'arma' && !Porte.id) return;
-    const alvo = nivel === 'cat' ? d.categorias[Porte.cat] ||= {} : nivel === 'arma' ? d.armas[Porte.id] ||= {} : (d.armaduras[LOOK.armor] ||= {})[Porte.cat] ||= {}, junta = (chave, q) => { const o = alvo[chave] ||= {}; for (const n of ['pos', 'giro']) if (q[n]) o[n] = (o[n] || [0, 0, 0]).map((v, i) => +(v + q[n][i]).toFixed(4)); for (const n of ['afasta', 'abre']) if (q[n]) o[n] = +((o[n] || 0) + q[n]).toFixed(4); if (q.escala) o.escala = +((o.escala || 1) * q.escala).toFixed(4); if (q.ponto) o.ponto = q.ponto; };
+    const alvo = nivel === 'cat' ? d.categorias[Porte.cat] ||= {} : nivel === 'arma' ? d.armas[Porte.id] ||= {} : (d.armaduras[EditorPorte.camada] ||= {})[Porte.cat] ||= {}, junta = (chave, q) => { const o = alvo[chave] ||= {}; for (const n of ['pos', 'giro']) if (q[n]) o[n] = (o[n] || [0, 0, 0]).map((v, i) => +(v + q[n][i]).toFixed(4)); for (const n of ['afasta', 'abre']) if (q[n]) o[n] = +((o[n] || 0) + q[n]).toFixed(4); if (q.escala) o.escala = +((o.escala || 1) * q.escala).toFixed(4); if (q.ponto) o.ponto = q.ponto; };
     if (Object.keys(q).length) { junta(this.chave, q); if (r.par) junta(this.onde + 'E', AjustesPorte.espelhar(q)); }
     if (temT) { if (nivel === 'armadura') { Dev.say('O momento da troca vale para a categoria ou para a arma, não para a armadura'); if (!Object.keys(q).length) return; } else Object.assign(alvo.troca ||= {}, tr); } this.limpar(); Porte.reencaixar();
     Dev.say({ cat: `Aplicado em ${Porte.C.nome}: ${this.armas(Porte.cat).length} armas`, arma: `Aplicado só em ${this.nome(Porte.id)}`, armadura: `Aplicado em ${Porte.C.nome} com ${this.armadura()}` }[nivel] + '. Falta Salvar'); },
   /** Saiu da aba ou fechou a Central: câmera, pausa, forçar, movimento e rascunho param. O que foi aplicado continua. */
   sair() { Inspecao.ligar(false); this.limpar(); if (opt.porteAnda) Input.move = { x: 0, y: 0 }; Object.assign(opt, { porteForca: '', porteAnda: '', portePausa: false, porteRepete: false }); },
-  armadura: () => LOOK.armor ? CONFIG_ARMOR[LOOK.armor].name : 'corpo base',
-  apagar(nivel) { const d = AjustesPorte.d; this.limpar(); if (nivel === 'cat') delete d.categorias[Porte.cat]; else if (nivel === 'arma') { for (const k of this.arma ? [this.arma] : this.armas(Porte.cat)) delete d.armas[k]; } else if (nivel === 'armadura') { if (d.armaduras[LOOK.armor]) { delete d.armaduras[LOOK.armor][Porte.cat]; if (!Object.keys(d.armaduras[LOOK.armor]).length) delete d.armaduras[LOOK.armor]; } } else AjustesPorte.d = AjustesPorte.vazio(); Porte.reencaixar(); Dev.say({ cat: `${Porte.C?.nome}: categoria restaurada`, arma: this.arma ? `${this.nome(this.arma)}: sem ajuste individual` : 'Ajustes individuais da categoria removidos', armadura: `${this.armadura()}: ajuste removido nesta categoria`, tudo: 'Tudo no padrão do jogo' }[nivel] + '. Falta Salvar'); },
+  get camada() { return AjustesPorte.camada(Porte.cat, this.chave); },
+  armadura: () => EditorPorte.camada ? CONFIG_ARMOR[EditorPorte.camada].name : 'corpo base',
+  apagar(nivel) { const d = AjustesPorte.d; this.limpar(); if (nivel === 'cat') delete d.categorias[Porte.cat]; else if (nivel === 'arma') { for (const k of this.arma ? [this.arma] : this.armas(Porte.cat)) delete d.armas[k]; } else if (nivel === 'armadura') { if (d.armaduras[EditorPorte.camada]) { delete d.armaduras[EditorPorte.camada][Porte.cat]; if (!Object.keys(d.armaduras[EditorPorte.camada]).length) delete d.armaduras[EditorPorte.camada]; } } else AjustesPorte.d = AjustesPorte.vazio(); Porte.reencaixar(); Dev.say({ cat: `${Porte.C?.nome}: categoria restaurada`, arma: this.arma ? `${this.nome(this.arma)}: sem ajuste individual` : 'Ajustes individuais da categoria removidos', armadura: `${this.armadura()}: ajuste removido nesta categoria`, tudo: 'Tudo no padrão do jogo' }[nivel] + '. Falta Salvar'); },
   salvar() { if (AjustesPorte.store()) Dev.say(this.R && Object.keys(this.enxuto()).length ? 'Salvo. O que está nos controles ainda não foi aplicado' : 'Ajustes salvos no Laboratório'); },
   exportar() { this.json = JSON.stringify(JSON.parse(AjustesPorte.texto), null, 1); Dev.say('JSON pronto na caixa. Toque em Copiar'); },
   async copiar() { const t = this.json || AjustesPorte.texto; try { await navigator.clipboard.writeText(t); Dev.say('JSON copiado'); } catch { this.json = t; Dev.draw(); const T = document.getElementById('pjT'); T?.focus(); T?.select(); Dev.say(document.execCommand?.('copy') ? 'JSON copiado' : 'Texto selecionado: copie pelo teclado'); } },
@@ -25040,7 +25160,7 @@ const DevBracos = { r: 'correr',
     return { t: 'Braços com a arma guardada', c: [C.rd('br:v', 'Ombro direito e esquerdo', () => `${gr(anim.cur.armR)} e ${gr(anim.cur.armL)}`), C.rd('br:c', 'Cotovelo direito e esquerdo', () => `${gr(anim.cur.forearmR)} e ${gr(anim.cur.forearmL)}`), C.rd('br:o', 'Quem move os braços', () => Porte.pose.startsWith('pronta') ? 'As mãos na Katana' : !WEAPON_ANIMATIONS[Porte.pose]?.balanco ? 'Outra postura' : rig.bulky && !rig.armored || GLB_ARMORS.some(a => a.on) ? 'O modelo da armadura' : 'O balanço daqui'),
       C.sel('br:r', 'Ritmo', () => [['andar', 'Caminhada'], ['correr', 'Corrida'], ['sprint', 'Sprint']], () => r, v => { this.r = v; }, { seg: true, redraw: true, nofav: true }), g('ombro', 'Balanço do ombro (graus)', { max: 80 }), g('centro', 'Centro do balanço (graus)', { min: -40, max: 40 }), g('cotovelo', 'Dobra do cotovelo (graus)', { max: 130 }), g('dobra', 'Quanto o cotovelo mexe (graus)', { max: 60 }), g('torcao', 'Giro a mais dos ombros (graus)', { max: 25 }),
       t('entrada', 'Tempo para o balanço pegar (s)'), t('parada', 'Tempo para descansar ao parar (s)', { hint: 'Vale para todas as armaduras' }), t('atraso', 'Atraso do cotovelo (parte da passada)', { min: 0, max: .25, step: .01 }),
-      C.num('br:folga', 'Folga até a arma guardada (cm)', () => Math.round((CONFIG_FOLGA.raio[LOOK.armor] ?? .1) * 100), v => Tune.set('folga/raio/' + LOOK.armor, v / 100), { min: 0, max: 30, step: 1, def: Math.round((Tune.orig('folga/raio/' + LOOK.armor) ?? .1) * 100), nofav: true, hint: 'Da armadura vestida. O braço abre só o que faltar' }), C.bt('br:ver', 'Ver neste ritmo', () => { if (!P.weapon || Katana.corrida) equip({ weapon: 'espada' }); opt.porteForca = 'exploracao'; opt.porteAnda = { andar: 'anda', correr: 'corre', sprint: 'sprint' }[this.r]; }, { go: true, nofav: true }), C.bt('br:para', 'Parar', () => { opt.porteAnda = opt.porteForca = ''; Estamina.corre = null; Input.move = { x: 0, y: 0 }; }, { nofav: true }), C.bt('br:padrao', 'Restaurar balanço', () => { Tune.reset('bracos/'); Tune.reset('folga/'); Dev.draw(); Dev.say('Balanço de fábrica'); }, { nofav: true })] }; } };
+      C.num('br:folga', 'Folga até a arma guardada (cm)', () => Math.round((CONFIG_FOLGA.raio[camadaFolga()] ?? .1) * 100), v => Tune.set('folga/raio/' + camadaFolga(), v / 100), { min: 0, max: 30, step: 1, def: Math.round((Tune.orig('folga/raio/' + camadaFolga()) ?? .1) * 100), nofav: true, hint: 'Da armadura vestida. O braço abre só o que faltar' }), C.bt('br:ver', 'Ver neste ritmo', () => { if (!P.weapon || Katana.corrida) equip({ weapon: 'espada' }); opt.porteForca = 'exploracao'; opt.porteAnda = { andar: 'anda', correr: 'corre', sprint: 'sprint' }[this.r]; }, { go: true, nofav: true }), C.bt('br:para', 'Parar', () => { opt.porteAnda = opt.porteForca = ''; Estamina.corre = null; Input.move = { x: 0, y: 0 }; }, { nofav: true }), C.bt('br:padrao', 'Restaurar balanço', () => { Tune.reset('bracos/'); Tune.reset('folga/'); Dev.draw(); Dev.say('Balanço de fábrica'); }, { nofav: true })] }; } };
 /** Corrida e sprint com a arma na mão: números de cada tipo de arma e prévia. Tudo em CORRIDA_MAOS (Tune). A Katana fica na seção dela. */
 const DevCorrida = { r: 'corre', t: 'espada',
   NOMES: { espada: 'Espada', adagas: 'Adagas', presas: 'Presas', manopla: 'Manoplas', arco: 'Arco', lanca: 'Lança', besta: 'Besta', pistola: 'Pistola', foice_combate: 'Foice' },
@@ -25267,7 +25387,7 @@ const DEV_TABS = {
         ...(movel ? ['sacar', 'guardar'].map(k => C.num('pe:tr' + k, k === 'sacar' ? 'Troca ao sacar (%)' : 'Troca ao guardar (%)', () => E.trocaDe(k) * 100, v => E.por('troca', k, clamp(v, 10, 90) / 100), { min: 10, max: 90, step: 1, def: E.trocaDe(k, true) * 100, nofav: true, hint: 'momento em que a arma muda da mão para o suporte' })) : [])] },
       { t: 'Editor: aplicar e salvar', grid: 2, c: [C.rd('peC', 'Ajustes', () => E.conta()), C.rd('peS', 'Situação', () => E.R && Object.keys(E.enxuto()).length + Object.keys(E.R.troca).length ? 'Mudança ainda não aplicada' : AjustesPorte.pendente ? 'Aplicado, falta salvar' : 'Tudo salvo'),
         C.bt('peAc', 'Aplicar para toda a categoria', () => E.aplicar('cat'), { go: true, nofav: true }), C.bt('peAa', `Aplicar só em ${E.nome(W.id)}`, () => E.aplicar('arma'), { nofav: true }), C.bt('peAr', 'Aplicar ajuste da armadura', () => E.aplicar('armadura'), { nofav: true }), C.bt('peD', 'Descartar mudança', () => { E.limpar(); Dev.say('Mudança descartada'); }, { nofav: true, when: () => E.R }),
-        C.bt('peRc', 'Restaurar categoria', () => E.apagar('cat'), { nofav: true, when: () => AjustesPorte.d.categorias[W.cat] }), C.bt('peRa', 'Remover ajustes individuais', () => E.apagar('arma'), { nofav: true, when: () => (E.arma ? [E.arma] : E.armas(W.cat)).some(k => AjustesPorte.d.armas[k]) }), C.bt('peRr', 'Remover ajuste da armadura', () => E.apagar('armadura'), { nofav: true, when: () => AjustesPorte.d.armaduras[LOOK.armor]?.[W.cat] }),
+        C.bt('peRc', 'Restaurar categoria', () => E.apagar('cat'), { nofav: true, when: () => AjustesPorte.d.categorias[W.cat] }), C.bt('peRa', 'Remover ajustes individuais', () => E.apagar('arma'), { nofav: true, when: () => (E.arma ? [E.arma] : E.armas(W.cat)).some(k => AjustesPorte.d.armas[k]) }), C.bt('peRr', 'Remover ajuste da armadura', () => E.apagar('armadura'), { nofav: true, when: () => AjustesPorte.d.armaduras[EditorPorte.camada]?.[W.cat] }),
         C.bt('peSv', 'Salvar', () => E.salvar(), { go: true, nofav: true }), C.bt('pePd', 'Restaurar padrão', () => E.apagar('tudo'), { nofav: true, bad: true, ask: true })] },
       { t: 'JSON: exportar e importar', more: true, c: [{ id: 'peJson', type: 'pjson', nofav: true }] }] : [{ t: 'Editor', c: [C.bt('peArma', 'Equipar uma espada para editar', () => equip({ weapon: 'espada' }), { nofav: true })] }]),
       { t: 'Aparência das armas', c: [C.bt('av:ir', 'Abrir Ascensão Visual das Armas', () => { Dev.tab = 'ascensao'; Dev.store(); }, { nofav: true })] },
